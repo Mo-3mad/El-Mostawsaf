@@ -1,0 +1,209 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Graduation Project Book — El-Mostawsaf
+%% AI-Powered Smart Hospital Ecosystem
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass[12pt, a4paper]{report}
+
+%%% Packages %%%
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setmonofont{Consolas}
+\setlength{\headheight}{15pt}
+\usepackage{geometry}
+\geometry{left=3cm, right=2.5cm, top=2.5cm, bottom=2.5cm}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage[final]{microtype}   % Fixes Overfull hbox / overflowing words
+\setlength{\emergencystretch}{3em} % Fallback: allows extra stretch when needed
+\hyphenpenalty=10000            % Disable automatic word hyphenation
+\exhyphenpenalty=10000          % Disable explicit hyphen breaks too
+
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{enumitem}
+\setlist{itemsep=2pt, parsep=0pt, topsep=4pt, partopsep=0pt}
+\usepackage[tableposition=bottom]{caption}
+\usepackage{subcaption}
+
+\usepackage{amsmath, amssymb}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows, positioning, fit, calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage[backref=page]{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=black,
+    urlcolor=blue
+}
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\leftmark}
+\fancyfoot[C]{\thepage\ $|$ Page}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\usepackage[numbers]{natbib}
+\usepackage{url}
+\usepackage{xurl}
+
+%%% Code listing styles %%%
+\lstdefinestyle{pythonstyle}{
+    language=Python,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue}\bfseries,
+    stringstyle=\color{red},
+    commentstyle=\color{gray}\itshape,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    frame=single,
+    breaklines=true,
+    captionpos=b,
+}
+\lstdefinestyle{sqlstyle}{
+    language=SQL,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue}\bfseries,
+    stringstyle=\color{red},
+    commentstyle=\color{gray}\itshape,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    frame=single,
+    breaklines=true,
+    captionpos=b,
+}
+\lstdefinestyle{dartstyle}{
+    language=Java, % Use Java syntax highlighting for Dart/Flutter code if custom Dart is not defined
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{purple}\bfseries,
+    stringstyle=\color{blue},
+    commentstyle=\color{gray}\itshape,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    frame=single,
+    breaklines=true,
+    captionpos=b,
+}
+\lstdefinestyle{cppstyle}{
+    language=C++,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue}\bfseries,
+    stringstyle=\color{purple},
+    commentstyle=\color{gray}\itshape,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    frame=single,
+    breaklines=true,
+    captionpos=b,
+}
+
+
+%%% Custom colors matching DOCX %%%
+\usepackage{xcolor}
+\definecolor{colorchap}{HTML}{EE0000}       % Red for chapters
+\definecolor{colorsec}{HTML}{156082}        % Steel Blue for sections
+\definecolor{colorsubsec}{HTML}{00B050}     % Green for subsections
+\definecolor{colorsubsubsec}{HTML}{156082}  % Steel Blue for subsubsections
+
+%%% Chapter and Heading formats %%%
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\fontsize{16}{20}\bfseries\color{colorchap}}
+  {\chaptertitlename\ \thechapter}{10pt}{\fontsize{16}{20}\bfseries}
+
+\titleformat{\section}
+  {\normalfont\fontsize{14}{18}\bfseries\color{colorsec}}
+  {\thesection}{0.5em}{}
+
+\titleformat{\subsection}
+  {\normalfont\fontsize{13}{16}\bfseries\color{colorsubsec}}
+  {\thesubsection}{0.5em}{}
+
+\titleformat{\subsubsection}
+  {\normalfont\fontsize{13}{16}\bfseries\color{colorsubsubsec}}
+  {\thesubsubsection}{0.5em}{}
+
+%%% Body heading left indentation (spaces BEFORE the number) %%%
+\titlespacing*{\section}      {1.0em}{*2}{*1}   % 1.1  — indented
+\titlespacing*{\subsection}   {2.0em}{*2}{*1}   % 1.1.1 — more indented
+\titlespacing*{\subsubsection}{3.0em}{*2}{*1}   % 1.1.1.1 — most indented
+
+%%% List of Figures/Tables Alignment Fix %%%
+\usepackage{tocloft}
+\setlength{\cftfignumwidth}{3.2em} % Give more space for figure numbers like 5.34
+\setlength{\cfttabnumwidth}{3.2em} % Give more space for table numbers like 5.9
+\renewcommand{\cftfigleader}{\cftdotfill{\cftdotsep}} % Add dotted leaders for figures
+\renewcommand{\cfttableader}{\cftdotfill{\cftdotsep}} % Add dotted leaders for tables
+
+%%% TOC Indentation (before the number — indent from left margin) %%%
+\setlength{\cftchapindent}{0em}        % Chapter: flush left
+\setlength{\cftsecindent}{1.5em}       % 1.1  Section
+\setlength{\cftsubsecindent}{3.8em}    % 1.1.1  Subsection
+\setlength{\cftsubsubsecindent}{7.0em} % 1.1.1.1  Subsubsection
+
+%%% Custom command for page number label %%%
+\newcommand{\pagelabel}[1]{\label{#1}}
+
+\usepackage{polyglossia}
+\setdefaultlanguage{english}
+\setotherlanguage{arabic}
+\newfontfamily\arabicfont[Script=Arabic]{Times New Roman}
+\gappto\captionsenglish{\renewcommand{\bibname}{References}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+
+%% ─── TITLE PAGE ───────────────────────────────────────────
+\input{chapters/titlepage}
+
+%% ─── FRONT MATTER ─────────────────────────────────────────
+\pagenumbering{Roman}
+
+\input{chapters/abstract}
+\clearpage
+\input{chapters/acknowledgments}
+\clearpage
+
+%% ─── TABLE OF CONTENTS ───────────────────────────────────
+\tableofcontents
+\clearpage
+\listoftables
+\clearpage
+\listoffigures
+\clearpage
+
+\newpage
+\input{chapters/abbreviations}
+
+%% ─── MAIN CHAPTERS ───────────────────────────────────────
+\pagenumbering{arabic}
+
+\input{chapters/ch1_introduction}
+\input{chapters/ch2_related_work}
+\input{chapters/ch3_requirements}
+\input{chapters/ch4_design}
+\input{chapters/ch5_frontend}
+\input{chapters/ch6_ai_backend}
+\input{chapters/ch7_wearable}
+\input{chapters/ch8_testing_evaluation}
+\input{chapters/ch9_conclusion}
+
+%% ─── REFERENCES ──────────────────────────────────────────
+\nocite{*}
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

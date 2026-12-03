@@ -1,0 +1,166 @@
+\documentclass[20pt, a1paper, portrait, colspace=12mm, blockverticalspace=12mm]{tikzposter}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{multicol}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage[export]{adjustbox} % Supports valign option on \includegraphics
+\usepackage{helvet} % Formal Helvetica font
+\renewcommand{\familydefault}{\sfdefault} % Set default font family to sans-serif (Helvetica)
+
+% Disable LaTeX TikZposter watermark
+\tikzposterlatexaffectionproofoff
+
+% Custom Color Theme
+\definecolorstyle{ElMostawsafTheme}{
+  \definecolor{colorOne}{HTML}{0A4D68}       % Deep Navy/Teal
+  \definecolor{colorTwo}{HTML}{088395}       % Mid Teal
+  \definecolor{colorThree}{HTML}{05BFDB}     % Light Cyan
+  \definecolor{colorLight}{HTML}{FFFFFF}     % Background / Pure White
+  \definecolor{colorDark}{HTML}{051923}      % Text Color
+}{
+  % Background
+  \colorlet{backgroundcolor}{colorLight}
+  \colorlet{framecolor}{colorOne}
+  % Title
+  \colorlet{titlefgcolor}{white}
+  \colorlet{titlebgcolor}{colorOne}
+  % Block
+  \colorlet{blocktitlefgcolor}{white}
+  \colorlet{blocktitlebgcolor}{colorTwo}
+  \colorlet{blockbodyfgcolor}{colorDark}
+  \colorlet{blockbodybgcolor}{white}
+  % Inner block
+  \colorlet{innerblocktitlefgcolor}{colorDark}
+  \colorlet{innerblocktitlebgcolor}{colorThree!30}
+  \colorlet{innerblockbodyfgcolor}{colorDark}
+  \colorlet{innerblockbodybgcolor}{colorThree!10}
+}
+
+\usetheme{Simple}
+\usecolorstyle{ElMostawsafTheme}
+
+% Adjust margins via geometry package
+\geometry{margin=1.2cm}
+
+% Custom block style
+\useblockstyle{Slide} % Clean, rounded card-like containers
+
+% Custom title layout without manual \vspace shifts
+\settitle{
+  % Using 'm' columns guarantees vertical centering between the logo and text
+  % The @{} removes hidden LaTeX padding so the columns sum to exactly 100%
+  \begin{tabular}{@{} m{0.12\textwidth} @{} m{0.76\textwidth} @{} m{0.12\textwidth} @{}}
+    \centering\includegraphics[width=1.15\linewidth,keepaspectratio]{figures/logo1.png} &
+    \centering
+    {\fontsize{55}{65}\selectfont \bfseries \color{titlefgcolor} El-Mostawsaf \\[0.15em]}
+    {\fontsize{34}{40}\selectfont \bfseries \color{colorThree} AI-Powered Smart Hospital Ecosystem \\[0.4em]}
+    {\fontsize{20}{24}\selectfont \color{white} Graduation Project --- Communication \& Computer Engineering | Faculty of Engineering at Shoubra --- Benha University (2025--2026) \\[0.4em]}
+    {\fontsize{18}{22}\selectfont \color{white!90} \textbf{Team:} Mohamed Emad, Omar Masoud, Abdelrahman Tarek, Saif Emad, Abdelhakim Elsayed, Shady Mohamed \quad | \quad \textbf{Supervisor:} Dr. Shimaa Ibrahim }
+    &
+    % Empty column to perfectly counterbalance the logo column horizontally
+  \end{tabular}
+}
+
+\title{El-Mostawsaf}
+\author{Team Members}
+\institute{Benha University}
+
+\begin{document}
+% titleinnersep=6mm applies a perfect, mathematically uniform blue border around the title block
+\maketitle[titletotopverticalspace=0cm, titletoblockverticalspace=1.0cm, titleinnersep=6mm]
+
+\begin{columns}
+  % Column 1
+  \column{0.31}
+  \block{Abstract}{
+    \textbf{El-Mostawsaf} addresses major challenges in Egyptian healthcare, including fragmented medical records, limited specialist access in rural/remote areas, and delayed emergency responses.
+    
+    The platform integrates a cross-platform \textbf{Patient Mobile App}, \textbf{Cloud EMR}, \textbf{AI Diagnostics}, \textbf{Wearable IoT Monitoring}, a web-based \textbf{Doctor Dashboard}, and a comprehensive \textbf{Admin Dashboard} into one unified, intelligent, and secure healthcare ecosystem.
+  }
+  
+  \block{Problem Statement}{
+    \begin{itemize}[leftmargin=*,label=\color{colorTwo}\textbullet,itemsep=0.3em]
+      \item \textbf{Fragmented Records:} Patient medical records are fragmented and incompatible across healthcare facilities.
+      \item \textbf{Specialist Shortage:} Severe shortage of medical specialists in rural and remote regions of Egypt.
+      \item \textbf{Delayed Response:} Inefficient triage and delayed response times in emergency situations.
+      \item \textbf{Continuous Monitoring:} Lack of real-time patient health monitoring and automated alerts.
+      \item \textbf{Integration Gaps:} Limited AI and IoT wearable integration in existing Egyptian hospital management systems.
+    \end{itemize}
+  }
+
+  \block{Objectives}{
+    \begin{itemize}[leftmargin=*,label=\color{colorTwo}\checkmark,itemsep=0.3em]
+      \item \textbf{Centralized EMR:} Build a secure, cross-facility EMR system.
+      \item \textbf{Arabic AI Chatbot:} Provide symptom assessment and medical triage in Arabic.
+      \item \textbf{Automated Diagnostics:} Classify burns, fractures, and X-ray images via deep learning (CNNs).
+      \item \textbf{Wearable IoT Hub:} Continuous monitoring of vitals (heart rate, temp) via BLE and sensors.
+      \item \textbf{Clinical Dashboards:} Create dedicated AI-powered dashboards for doctors and admin staff.
+    \end{itemize}
+  }
+
+  % Column 2
+  \column{0.38}
+  \block{System Architecture}{
+    \textbf{El-Mostawsaf} features a modular, multi-tier system architecture designed to securely connect patients, wearable hardware, clinicians, and administrative oversight:
+    
+    \begin{itemize}[leftmargin=*,label=\color{colorTwo}\textbullet,itemsep=0.35em]
+      \item \textbf{Client Interfaces}: A cross-platform Patient Mobile App developed in Flutter for appointment management, Arabic AI consultation, and health tracking, paired with web portals (Admin + Doctor) using HTML5, CSS3, Bootstrap 5, and JavaScript.
+      \item \textbf{Edge IoT \& Wearables}: Continuous capture of key physiological vitals (heart rate, SpO$_2$, temperature) via ESP32 microcontrollers using MAX30102 and MAX30205 sensors, transmitting normalized packets securely via Bluetooth Low Energy (BLE 5.0) to the mobile client.
+      \item \textbf{AI \& Diagnostic Layer}: Integrates state-of-the-art NLP models (Gemini API) and RAG for conversational Arabic triage, alongside custom Convolutional Neural Networks (CNNs) for instant image classification (burns, fractures, X-ray anomalies) and automated lab report OCR digitization.
+      \item \textbf{Secure Cloud Backend}: Powered by Node.js and Express.js with a PostgreSQL database managed via Supabase. Enforces database Row-Level Security (RLS) policies, AES-256 data-at-rest encryption, and JWT-based role-based access control.
+    \end{itemize}
+  }
+  
+  \block{Web \& Mobile App Previews}{
+    \centering
+    
+    % --- Top: Web Dashboard ---
+    \includegraphics[width=0.9\linewidth,keepaspectratio]{figures/image24.png} \\[0.2cm]
+    \textit{\small Doctor Dashboard showing clinical insights} \\[0.6cm]
+    
+    % --- Bottom: Mobile Apps ---
+    \begin{tabular}{@{}c@{\hspace{0.5cm}}c@{}}
+      \includegraphics[width=0.35\linewidth,keepaspectratio]{figures/Screenshot_20260615-013821.png} &
+      \includegraphics[width=0.35\linewidth,keepaspectratio]{figures/Screenshot_20260615-013841.png}
+    \end{tabular} \\[0.2cm]
+    \textit{\small Mobile App Previews}
+  }
+
+  % Column 3
+  \column{0.31}
+  \block{Key Features}{
+    \begin{description}[leftmargin=*,itemsep=0.3em]
+      \item[Unified EMR:] Instant, secure sharing of clinical records across different clinics and hospitals.
+      \item[Arabic AI Bot:] Natural language symptom triage tailored for Egyptian dialect.
+      \item[Medical Image Analysis:] Automatic diagnosis of fractures, burns, and X-ray abnormalities in seconds.
+      \item[Wearable Integration:] Real-time monitoring of vitals with instant alerts for critical thresholds.
+      \item[Doctor \& Admin Dashboards:] Advanced analytics, resource tracking, and clinical insights.
+    \end{description}
+  }
+  
+  \block{Technologies Used}{
+    \begin{description}[leftmargin=*,itemsep=0.25em]
+      \item[Frontend:] Flutter (Mobile), HTML5, CSS3, Bootstrap 5, JavaScript (Web)
+      \item[Backend:] Node.js, Express.js, PostgreSQL (via Supabase), REST APIs
+      \item[AI \& ML:] Gemini API, RAG, custom CNNs (burns, fractures, X-ray), NLP, ChromaDB
+      \item[IoT \& Sensors:] BLE 5.0, ESP32, MAX30102, MAX30205, MPU-6050
+      \item[Security:] AES-256 Encryption, JWT Authentication, HTTPS/TLS, RLS
+    \end{description}
+  }
+  
+  \block{Results \& Impact}{
+    \begin{itemize}[leftmargin=*,label=\color{colorTwo}\textbullet,itemsep=0.3em]
+      \item \textbf{Unified History:} Seamless access to medical histories, avoiding repeated or conflicting tests.
+      \item \textbf{Faster Triage:} Prelim AI assessment reduces doctor workload and triage queue.
+      \item \textbf{Continuous Care:} IoT monitoring enables early detection of chronic conditions or sudden vitals drop.
+      \item \textbf{Scalable Solution:} Modular, cost-effective design tailored to the infrastructure of Egyptian hospitals.
+    \end{itemize}
+  }
+
+\end{columns}
+
+\end{document}

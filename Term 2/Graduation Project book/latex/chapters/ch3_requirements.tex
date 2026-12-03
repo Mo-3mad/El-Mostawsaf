@@ -1,0 +1,80 @@
+%% Chapter 3: Requirement Analysis
+\chapter{Requirement Analysis}\label{ch:requirements}
+\markboth{CHAPTER 3 REQUIREMENT ANALYSIS}{CHAPTER 3 REQUIREMENT ANALYSIS}
+
+\section{Functional Requirements}\label{sec:functional_requirements}
+
+Functional requirements define the core features and actions the system must perform to meet the project objectives:
+
+
+\begin{longtable}{p{0.08\textwidth} p{0.70\textwidth} p{0.14\textwidth}}
+\toprule
+\textbf{ID} & \textbf{Requirement Description} & \textbf{Priority} \\
+\midrule
+\endhead
+FR1 & Patient registration in the app with identity verification and linkage to medical records & High \\
+FR2 & Upload and store laboratory and radiology reports in the EMR & High \\
+FR3 & Provide an interactive AI chatbot for preliminary symptom assessment and diagnosis suggestions & High \\
+FR4 & Escalate critical cases to a doctor through the system & High \\
+FR5 & Integrate wearable devices to monitor real-time vital signs & High \\
+FR6 & Generate smart alerts when abnormal patterns are detected in vital signs & High \\
+FR7 & Doctor dashboard to monitor patients, view AI reports, and conduct remote consultations & High \\
+FR8 & Maintain secure audit trail for all interactions with patient records & High \\
+FR9 & Provide smart recommendations based on previous reports and historical data & Medium \\
+FR10 & Manage and schedule appointments between patients and doctors & Medium \\
+FR11 & Enable doctors to add notes to patient records & Medium \\
+FR12 & Multi-factor authentication and secure login & High \\
+\bottomrule
+\caption{System Functional Requirements}\label{tab:table1}\\
+\end{longtable}
+
+\pagebreak
+\section{Non-Functional Requirements}\label{sec:nonfunctional_requirements}
+
+Non-functional requirements specify quality, performance, and constraints for the system:
+
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{l X l}
+\toprule
+\textbf{ID} & \textbf{Requirement Description} & \textbf{Priority} \\
+\midrule
+NFR1 & Data security: encrypt data in transit and at rest & High \\
+NFR2 & Availability: system must be operational 24/7 for patients and doctors & High \\
+NFR3 & Performance: response time <2 seconds for critical operations & High \\
+NFR4 & Scalability: support millions of users without performance degradation & Medium \\
+NFR5 & Compatibility: support iOS and Android devices & High \\
+NFR6 & Compliance: meet HIPAA and GDPR standards & High \\
+NFR7 & Reliability: minimize system errors and log all events & High \\
+NFR8 & Usability: intuitive and user-friendly interface & High \\
+NFR9 & Maintainability: easy updates and modifications & Medium \\
+\bottomrule
+\end{tabularx}
+\caption{System Non-Functional Requirements}\label{tab:table2}
+\end{table}
+
+\section{Use Case List}\label{sec:use_case_list}
+
+A list of the main system use cases with actors and descriptions:
+
+
+\begin{longtable}{p{0.12\textwidth} p{0.20\textwidth} p{0.16\textwidth} p{0.44\textwidth}}
+\toprule
+\textbf{Use Case ID} & \textbf{Use Case Name} & \textbf{Actors} & \textbf{Description} \\
+\midrule
+\endhead
+UC1 & Patient Registration & Patient, System & Register patient and link to EMR \\
+UC2 & Upload Medical Reports & Patient & Upload lab tests, radiology, and other medical reports \\
+UC3 & AI Symptom Checking & Patient, Chatbot & Assess symptoms and provide preliminary diagnosis \\
+UC4 & Escalate Critical Case & Chatbot, Doctor & Escalate urgent cases to a physician \\
+UC5 & Wearable Data Streaming & Wearable, System & Collect and stream real-time vital signs \\
+UC6 & Alert Generation & System, Patient, Doctor & Trigger alerts for abnormal vital signs \\
+UC7 & Doctor Dashboard Monitoring & Doctor & Monitor patients, view AI insights, conduct teleconsultations \\
+UC8 & Lab Report Analysis & AI Module, System & Parse and analyze lab reports for trends and anomalies \\
+UC9 & Appointment Scheduling & Patient, Doctor & Schedule appointments and consultations \\
+UC10 & Authentication \& Authorization & Patient, Doctor, Admin & Secure login and access control \\
+\bottomrule
+\caption{System Use Case List}\label{tab:table3}\\
+\end{longtable}
+

@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Settings - El-Mostawsaf Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" crossorigin="anonymous"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@23.0.12/build/css/intlTelInput.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/main.css">
+    <style>
+        .settings-sidebar { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 1.5rem; }
+        .settings-nav { list-style: none; padding: 0; margin: 0; }
+        .settings-nav li { margin-bottom: 0.5rem; }
+        .settings-nav a { display: flex; align-items: center; padding: 0.75rem 1rem; color: var(--text-primary); text-decoration: none; border-radius: 8px; transition: all 0.3s; }
+        .settings-nav a:hover, .settings-nav a.active { background: linear-gradient(135deg, #7C3AED, #9333EA); color: white; }
+        .settings-nav i { margin-right: 0.75rem; width: 20px; }
+        .settings-content { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 2rem; }
+        .setting-item { display: flex; justify-content: space-between; align-items: center; padding: 1.25rem 0; border-bottom: 1px solid var(--border-color); }
+        .setting-item:last-child { border-bottom: none; }
+        .setting-item h5 { margin: 0 0 0.25rem; font-size: 0.95rem; }
+        .setting-item p { margin: 0; color: var(--text-secondary); font-size: 0.85rem; }
+        .toggle-switch { position: relative; width: 60px; height: 30px; background: #ccc; border-radius: 15px; cursor: pointer; transition: background 0.3s; }
+        .toggle-switch.active { background: #00BCD4; }
+        .toggle-switch::after { content: ''; position: absolute; width: 26px; height: 26px; background: white; border-radius: 50%; top: 2px; left: 2px; transition: transform 0.3s; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+        .toggle-switch.active::after { transform: translateX(30px); }
+        .info-card { background: rgba(0, 188, 212, 0.05); border: 1px solid rgba(0, 188, 212, 0.2); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; }
+        .info-card h5 { color: #00BCD4; margin-bottom: 1rem; }
+        .info-row { display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--border-color); font-size: 0.9rem; }
+        .info-row:last-child { border-bottom: none; }
+        .info-row span:first-child { color: var(--text-secondary); }
+        .info-row span:last-child { font-weight: 600; }
+        .iti { width: 100%; }
+    </style>
+</head>
+<body>
+    <script>
+        let userRole = null;
+        let TOKEN = null;
+        let userObj = {};
+
+        (function() {
+            if (localStorage.getItem('theme') === 'dark') {
+                document.body.setAttribute('data-theme', 'dark');
+            }
+            try {
+                const docToken = localStorage.getItem('token');
+                let docUser = {};
+                try {
+                    docUser = JSON.parse(localStorage.getItem('user') || '{}') || {};
+                } catch(e) {}
+
+                if (docToken && docUser && docUser.role === 'doctor') {
+                    TOKEN = docToken;
+                    userObj = docUser;
+                } else {
+                    window.location.href = 'doctor-login.html';
+                }
+                localStorage.setItem('active_portal', 'doctor');
+            } catch (err) {
+                console.error("Auth guard error:", err);
+                window.location.href = 'doctor-login.html';
+            }
+        })();
+
+        function renderNavbar() {
+            const nav = document.getElementById('dynamic-navbar');
+            if (!nav) return;
+
+            const themeIcon = localStorage.getItem('theme') === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+            nav.innerHTML = `
+                <div class="nav-left">
+                    <div style="display:flex;align-items:center;gap:0.75rem;">
+                        <h4 class="logo">El-Mostawsaf</h4>
+                        <span class="admin-badge-nav" style="margin:0;">DOCTOR</span>
+                    </div>
+                    <ul class="nav-links" style="margin-left:1.5rem;">
+                        <li><a href="doctor-dashboard.html" style="color:white;">Dashboard</a></li>
+                        <li><a href="doctor-appointments.html" style="color:white;">Appointments</a></li>
+                        <li class="active"><a href="doctor-profile.html" style="color:white;">Profile</a></li>
+                    </ul>
+                </div>
+                <div class="nav-right" style="display:flex; align-items:center; gap: 1rem;">
+                    <a href="doctor-profile.html" style="text-decoration:none; color:white; font-weight: 600; font-size: 0.95rem; display: flex; align-items: center; gap: 0.5rem; transition: opacity 0.2s;" onmouseover="this.style.opacity=0.8" onmouseout="this.style.opacity=1">
+                        ${userObj.profile_photo ? 
+                            `<img src="${userObj.profile_photo}" alt="Doctor" id="nav-profile-img" style="width:32px; height:32px; border-radius:50%; object-fit:cover; border:2px solid rgba(255,255,255,0.2);">` : 
+                            `<i class="fas fa-user-md" id="nav-profile-icon" style="font-size: 1.1rem; color: #E0F7FA; padding:0; background:transparent;"></i>`
+                        }
+                        Dr. <span id="nav-doctor-name">${userObj.name || 'Doctor'}</span>
+                    </a>
+                    <div style="width: 1px; height: 24px; background: rgba(255,255,255,0.2);"></div>
+                    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Theme">
+                        <i class="${themeIcon}" id="theme-icon"></i>
+                    </button>
+                    <i class="fa-solid fa-right-from-bracket" onclick="handleLogout()" style="cursor:pointer; margin-left:0.25rem;" title="Logout"></i>
+                </div>
+            `;
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = 'doctor-login.html';
+        }
+    </script>
+
+    <div class="container mt-3">
+        <nav class="navbar admin-navbar" id="dynamic-navbar">
+            <!-- Nav contents rendered dynamically -->
+        </nav>
+    </div>
+
+    <div class="page-header">
+        <div class="container">
+            <h1>Profile Settings</h1>
+            <p>Manage your personal and professional information</p>
+        </div>
+    </div>
+
+    <section class="container mt-4 mb-4">
+        <div class="row">
+            <div class="col-lg-3" id="settings-sidebar-col">
+                <div class="settings-sidebar" style="position: sticky; top: 100px;">
+                    <ul class="settings-nav">
+                        <li><a href="#basic-info" class="active"><i class="fas fa-user"></i> Basic Info</a></li>
+                        <li><a href="#professional-info"><i class="fas fa-user-md"></i> Professional Info</a></li>
+                        <li><a href="#security-info"><i class="fas fa-lock"></i> Security</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="col-lg-9" id="settings-content-col">
+                <div class="settings-content">
+                    <!-- Profile Photo Section -->
+                    <div class="d-flex align-items-center mb-4 pb-4" style="border-bottom: 1px solid var(--border-color);">
+                        <div style="position: relative; width: 100px; height: 100px; margin-right: 1.5rem;">
+                            <img id="profile-photo-preview" src="" alt="Profile Photo" style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; background: var(--gray-light); display: none;">
+                            <div id="profile-photo-fallback" style="width: 100px; height: 100px; border-radius: 50%; background: var(--gray-light); display: flex; align-items: center; justify-content: center; font-size: 2rem; color: var(--text-secondary);">
+                                <i class="fas fa-user-md"></i>
+                            </div>
+                            <label for="profile-photo-upload" style="position: absolute; bottom: 0; right: 0; background: var(--primary-color); color: white; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">
+                                <i class="fas fa-camera" style="font-size: 0.8rem;"></i>
+                            </label>
+                            <input type="file" id="profile-photo-upload" accept="image/*" style="display: none;" onchange="handlePhotoUpload(event)">
+                        </div>
+                        <div>
+                            <h4 id="display-name" style="margin: 0 0 0.25rem;">Doctor Name</h4>
+                            <p style="color: var(--text-secondary); margin: 0; font-size: 0.9rem;">Upload a new profile photo</p>
+                        </div>
+                    </div>
+
+                    <!-- Basic Info -->
+                    <h4 class="mb-3" id="basic-info">Basic Information</h4>
+                    <form id="basic-info-form" onsubmit="saveProfile(event)">
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label">Full Name</label>
+                                <input type="text" id="full_name" class="form-control" required style="background:var(--bg-primary);color:var(--text-primary);border-color:var(--border-color);">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Phone Number</label>
+                                <input type="tel" id="phone" class="form-control" style="background:var(--bg-primary);color:var(--text-primary);border-color:var(--border-color);">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Date of Birth</label>
+                                <div style="display:flex; gap:8px; align-items:center;">
+                                    <input type="text" id="dob_day"
+                                        placeholder="DD" maxlength="2" inputmode="numeric"
+                                        style="width:60px; padding:8px; border-radius:8px; border:1px solid var(--border-color); background:var(--card-bg); color:var(--text-primary); font-size:1rem; text-align:center;"
+                                        oninput="this.value=this.value.replace(/[^0-9]/g,''); if(this.value.length===2) document.getElementById('dob_month').focus();">
+                                    <span style="color:var(--text-secondary); font-weight:600;">/</span>
+                                    <input type="text" id="dob_month"
+                                        placeholder="MM" maxlength="2" inputmode="numeric"
+                                        style="width:60px; padding:8px; border-radius:8px; border:1px solid var(--border-color); background:var(--card-bg); color:var(--text-primary); font-size:1rem; text-align:center;"
+                                        oninput="this.value=this.value.replace(/[^0-9]/g,''); if(this.value.length===2) document.getElementById('dob_year').focus();">
+                                    <span style="color:var(--text-secondary); font-weight:600;">/</span>
+                                    <input type="text" id="dob_year"
+                                        placeholder="YYYY" maxlength="4" inputmode="numeric"
+                                        style="width:80px; padding:8px; border-radius:8px; border:1px solid var(--border-color); background:var(--card-bg); color:var(--text-primary); font-size:1rem; text-align:center;"
+                                        oninput="this.value=this.value.replace(/[^0-9]/g,'');">
+                                </div>
+                                <small style="color:var(--text-secondary); font-size:0.8rem;">Day / Month / Year</small>
+                            </div>
+                        </div>
+
+                        <!-- Professional Info -->
+                        <h4 class="mt-4 mb-3" id="professional-info">Professional Information</h4>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label">Career Start Date <small style="color:var(--text-secondary);">(used to calculate experience)</small></label>
+                                <div style="display:flex; gap:8px; align-items:center;">
+                                    <input type="text" id="csd_day"
+                                        placeholder="DD" maxlength="2" inputmode="numeric"
+                                        style="width:60px; padding:8px; border-radius:8px; border:1px solid var(--border-color); background:var(--card-bg); color:var(--text-primary); font-size:1rem; text-align:center;"
+                                        oninput="this.value=this.value.replace(/[^0-9]/g,''); if(this.value.length===2) document.getElementById('csd_month').focus();">
+                                    <span style="color:var(--text-secondary); font-weight:600;">/</span>
+                                    <input type="text" id="csd_month"
+                                        placeholder="MM" maxlength="2" inputmode="numeric"
+                                        style="width:60px; padding:8px; border-radius:8px; border:1px solid var(--border-color); background:var(--card-bg); color:var(--text-primary); font-size:1rem; text-align:center;"
+                                        oninput="this.value=this.value.replace(/[^0-9]/g,''); if(this.value.length===2) document.getElementById('csd_year').focus();">
+                                    <span style="color:var(--text-secondary); font-weight:600;">/</span>
+                                    <input type="text" id="csd_year"
+                                        placeholder="YYYY" maxlength="4" inputmode="numeric"
+                                        style="width:80px; padding:8px; border-radius:8px; border:1px solid var(--border-color); background:var(--card-bg); color:var(--text-primary); font-size:1rem; text-align:center;"
+                                        oninput="this.value=this.value.replace(/[^0-9]/g,'');">
+                                </div>
+                                <small style="color:var(--text-secondary); font-size:0.8rem;">Day / Month / Year</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Consultation Fee (EGP)</label>
+                                <input type="number" id="consultation_fee" class="form-control" style="background:var(--bg-primary);color:var(--text-primary);border-color:var(--border-color);">
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label">Clinic Address</label>
+                                <input type="text" id="clinic_address" class="form-control" style="background:var(--bg-primary);color:var(--text-primary);border-color:var(--border-color);">
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label">Professional Bio</label>
+                                <textarea id="bio" class="form-control" rows="4" style="background:var(--bg-primary);color:var(--text-primary);border-color:var(--border-color);"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 pb-4" style="border-bottom: 1px solid var(--border-color);">
+                            <button type="submit" id="btn-save-profile" class="btn-primary-custom" style="background:linear-gradient(135deg,#0288D1,#00BCD4);">
+                                Save Profile Changes
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Security Info -->
+                    <h4 class="mt-4 mb-3" id="security-info">Security</h4>
+                    <form id="password-form" onsubmit="updatePassword(event)">
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-12">
+                                <label class="form-label">Current Password</label>
+                                <input type="password" id="current_password" class="form-control" required style="background:var(--bg-primary);color:var(--text-primary);border-color:var(--border-color);">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">New Password</label>
+                                <input type="password" id="new_password" class="form-control" required style="background:var(--bg-primary);color:var(--text-primary);border-color:var(--border-color);">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Confirm New Password</label>
+                                <input type="password" id="confirm_password" class="form-control" required style="background:var(--bg-primary);color:var(--text-primary);border-color:var(--border-color);">
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <button type="submit" id="btn-save-password" class="btn-primary-custom" style="background:linear-gradient(135deg,#7C3AED,#9333EA);">
+                                Update Password
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@23.0.12/build/js/intlTelInput.min.js"></script>
+    <script>
+        const API   = 'https://el-mostawsaf-backend.vercel.app/api';
+        let base64Photo = null;
+        let phoneIti = null;
+
+        function toggleTheme() {
+            const body = document.body; const icon = document.getElementById('theme-icon');
+            if (body.getAttribute('data-theme') === 'dark') { body.removeAttribute('data-theme'); icon.className = 'fas fa-moon'; localStorage.setItem('theme', 'light'); }
+            else { body.setAttribute('data-theme', 'dark'); icon.className = 'fas fa-sun'; localStorage.setItem('theme', 'dark'); }
+        }
+
+        async function loadProfile() {
+            try {
+                const res = await fetch(`${API}/settings/profile`, {
+                    headers: { 'Authorization': `Bearer ${TOKEN}` }
+                });
+                const data = await res.json();
+                
+                if (data.success) {
+                    const p = data.data;
+                    document.getElementById('display-name').textContent = `Dr. ${p.full_name || 'Doctor'}`;
+                    document.getElementById('full_name').value = p.full_name || '';
+                    
+                    const phoneInput = document.getElementById('phone');
+                    phoneIti = window.intlTelInput(phoneInput, {
+                        initialCountry: "jo",
+                        preferredCountries: ["jo", "ps", "ae", "sa"],
+                        separateDialCode: true,
+                        utilsScript: "https://cdn.jsdelivr.net/npm/intl-tel-input@23.0.12/build/js/utils.js",
+                    });
+                    
+                    if (p.phone) {
+                        phoneIti.setNumber(p.phone);
+                    }
+
+                    // Add real-time visual validation
+                    const validatePhone = () => {
+                        if (phoneInput.value.trim()) {
+                            if (!phoneIti.isValidNumber()) {
+                                phoneInput.style.border = '2px solid #ef4444';
+                                phoneInput.style.boxShadow = '0 0 0 0.2rem rgba(239,68,68,0.25)';
+                            } else {
+                                phoneInput.style.border = '2px solid #10b981';
+                                phoneInput.style.boxShadow = 'none';
+                            }
+                        } else {
+                            phoneInput.style.border = '1px solid var(--border-color)';
+                            phoneInput.style.boxShadow = 'none';
+                        }
+                    };
+                    phoneInput.addEventListener('blur', validatePhone);
+                    phoneInput.addEventListener('keyup', validatePhone);
+                    phoneInput.addEventListener('countrychange', validatePhone);
+
+                    if (p.date_of_birth) {
+                        const dob = new Date(p.date_of_birth);
+                        document.getElementById('dob_day').value   = String(dob.getUTCDate()).padStart(2, '0');
+                        document.getElementById('dob_month').value = String(dob.getUTCMonth() + 1).padStart(2, '0');
+                        document.getElementById('dob_year').value  = dob.getUTCFullYear();
+                    }
+
+                    if (p.career_start_date) {
+                        const csd = new Date(p.career_start_date);
+                        document.getElementById('csd_day').value   = String(csd.getUTCDate()).padStart(2, '0');
+                        document.getElementById('csd_month').value = String(csd.getUTCMonth() + 1).padStart(2, '0');
+                        document.getElementById('csd_year').value  = csd.getUTCFullYear();
+                    }
+                    document.getElementById('consultation_fee').value = p.consultation_fee || '';
+                    document.getElementById('clinic_address').value = p.clinic_address || '';
+                    document.getElementById('bio').value = p.bio || '';
+
+                    if (p.profile_photo) {
+                        base64Photo = p.profile_photo;
+                        document.getElementById('profile-photo-preview').src = p.profile_photo;
+                        document.getElementById('profile-photo-preview').style.display = 'block';
+                        document.getElementById('profile-photo-fallback').style.display = 'none';
+                    }
+                }
+            } catch (err) {
+                console.error("Error loading profile:", err);
+            }
+        }
+
+        async function handlePhotoUpload(event) {
+            let file = event.target.files[0];
+            if (!file) return;
+
+            // Show compressing indicator
+            const preview = document.getElementById('profile-photo-preview');
+            const fallback = document.getElementById('profile-photo-fallback');
+            const photoContainer = preview.parentElement;
+            let overlay = document.getElementById('photo-compress-overlay');
+            if (!overlay) {
+                overlay = document.createElement('div');
+                overlay.id = 'photo-compress-overlay';
+                overlay.style.cssText = 'position:absolute;top:0;left:0;width:100px;height:100px;border-radius:50%;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;z-index:10;';
+                overlay.innerHTML = '<i class="fas fa-spinner fa-spin" style="color:white;font-size:1.2rem;"></i>';
+                photoContainer.appendChild(overlay);
+            }
+            overlay.style.display = 'flex';
+
+            try {
+                // Convert HEIC to JPEG if needed
+                if (file.name.toLowerCase().endsWith('.heic') || file.type === 'image/heic') {
+                    if (typeof heic2any !== 'undefined') {
+                        try {
+                            const convertedBlob = await heic2any({
+                                blob: file,
+                                toType: "image/jpeg",
+                                quality: 0.7
+                            });
+                            const blobToUse = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob;
+                            file = new File([blobToUse], file.name.replace(/\.heic$/i, '.jpg'), { type: 'image/jpeg' });
+                        } catch (e) {
+                            console.error("HEIC conversion failed", e);
+                        }
+                    }
+                }
+
+                // Compress image client-side to fit under 2MB
+                const compressed = await compressImage(file, 2 * 1024 * 1024);
+                base64Photo = compressed;
+                preview.src = base64Photo;
+                preview.style.display = 'block';
+                fallback.style.display = 'none';
+            } catch (err) {
+                console.error('Image compression failed:', err);
+                alert('Could not process this image. Please try another file.');
+            } finally {
+                overlay.style.display = 'none';
+            }
+        }
+
+        /**
+         * Compress an image file to fit within maxBytes using canvas.
+         * Iteratively reduces quality and dimensions until the result fits.
+         */
+        function compressImage(file, maxBytes) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                const url = URL.createObjectURL(file);
+
+                img.onload = () => {
+                    URL.revokeObjectURL(url);
+
+                    // Start with original dimensions, cap at 1200px max side
+                    let { width, height } = img;
+                    const MAX_DIMENSION = 1600;
+                    if (width > MAX_DIMENSION || height > MAX_DIMENSION) {
+                        const ratio = Math.min(MAX_DIMENSION / width, MAX_DIMENSION / height);
+                        width = Math.round(width * ratio);
+                        height = Math.round(height * ratio);
+                    }
+
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+
+                    // Try decreasing quality steps first, then shrink dimensions
+                    const qualities = [0.92, 0.85, 0.78, 0.7, 0.6, 0.5];
+                    let scaleFactor = 1;
+
+                    for (let attempt = 0; attempt < 12; attempt++) {
+                        const w = Math.round(width * scaleFactor);
+                        const h = Math.round(height * scaleFactor);
+                        canvas.width = w;
+                        canvas.height = h;
+                        ctx.clearRect(0, 0, w, h);
+                        ctx.drawImage(img, 0, 0, w, h);
+
+                        const quality = qualities[Math.min(attempt, qualities.length - 1)];
+                        const dataUrl = canvas.toDataURL('image/jpeg', quality);
+
+                        // Estimate byte size from base64 (data:image/jpeg;base64, is ~23 chars of prefix)
+                        const base64Length = dataUrl.length - dataUrl.indexOf(',') - 1;
+                        const byteSize = Math.ceil(base64Length * 3 / 4);
+
+                        if (byteSize <= maxBytes) {
+                            resolve(dataUrl);
+                            return;
+                        }
+
+                        // After exhausting quality levels, start shrinking dimensions
+                        if (attempt >= qualities.length - 1) {
+                            scaleFactor *= 0.75;
+                        }
+                    }
+
+                    // Final fallback: return whatever we have at lowest quality/size
+                    resolve(canvas.toDataURL('image/jpeg', 0.4));
+                };
+
+                img.onerror = () => {
+                    URL.revokeObjectURL(url);
+                    reject(new Error('Failed to load image'));
+                };
+
+                img.src = url;
+            });
+        }
+
+        async function saveProfile(e) {
+            e.preventDefault();
+            const submitBtn = document.getElementById('btn-save-profile');
+            
+            if (phoneIti && !phoneIti.isValidNumber()) {
+                alert('Please enter a valid phone number for the selected country.');
+                return;
+            }
+
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+            submitBtn.disabled = true;
+
+            const dobDay   = document.getElementById('dob_day').value.trim();
+            const dobMonth = document.getElementById('dob_month').value.trim();
+            const dobYear  = document.getElementById('dob_year').value.trim();
+            let dateOfBirth = null;
+            if (dobDay && dobMonth && dobYear && dobYear.length === 4) {
+                const d = dobDay.padStart(2, '0');
+                const m = dobMonth.padStart(2, '0');
+                dateOfBirth = `${dobYear}-${m}-${d}`;
+            }
+
+            const csdDay   = document.getElementById('csd_day').value.trim();
+            const csdMonth = document.getElementById('csd_month').value.trim();
+            const csdYear  = document.getElementById('csd_year').value.trim();
+            let careerStartDate = null;
+            if (csdDay && csdMonth && csdYear && csdYear.length === 4) {
+                careerStartDate = `${csdYear}-${csdMonth.padStart(2,'0')}-${csdDay.padStart(2,'0')}`;
+            }
+
+            const payload = {
+                full_name: document.getElementById('full_name').value,
+                phone: phoneIti ? phoneIti.getNumber() : document.getElementById('phone').value,
+                date_of_birth: dateOfBirth,
+                career_start_date: careerStartDate,
+                consultation_fee: parseFloat(document.getElementById('consultation_fee').value) || 0,
+                clinic_address: document.getElementById('clinic_address').value,
+                bio: document.getElementById('bio').value,
+            };
+
+            if (base64Photo) {
+                payload.profile_photo = base64Photo;
+            }
+
+            try {
+                const res = await fetch(`${API}/settings/profile`, {
+                    method: 'PUT',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${TOKEN}` 
+                    },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                
+                if (data.success) {
+                    alert('Profile updated successfully!');
+                    // Update userObj in localStorage
+                    userObj.name = payload.full_name;
+                    if (base64Photo) userObj.profile_photo = base64Photo;
+                    localStorage.setItem('user', JSON.stringify(userObj));
+                    
+                    document.getElementById('display-name').textContent = `Dr. ${payload.full_name}`;
+                    if (document.getElementById('nav-doctor-name')) {
+                        document.getElementById('nav-doctor-name').textContent = payload.full_name;
+                    }
+                    if (base64Photo && document.getElementById('nav-profile-img')) {
+                        document.getElementById('nav-profile-img').src = base64Photo;
+                    }
+                } else {
+                    alert(data.message || 'Error updating profile');
+                }
+            } catch (err) {
+                alert('Network error');
+            } finally {
+                submitBtn.innerHTML = 'Save Profile Changes';
+                submitBtn.disabled = false;
+            }
+        }
+
+        async function updatePassword(e) {
+            e.preventDefault();
+            const current = document.getElementById('current_password').value;
+            const newPass = document.getElementById('new_password').value;
+            const confirm = document.getElementById('confirm_password').value;
+
+            if (newPass !== confirm) {
+                alert('New passwords do not match!');
+                return;
+            }
+
+            if (newPass.length < 8) {
+                alert('Password must be at least 8 characters');
+                return;
+            }
+
+            const btn = document.getElementById('btn-save-password');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Updating...';
+            btn.disabled = true;
+
+            try {
+                const res = await fetch(`${API}/settings/password`, {
+                    method: 'PUT',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${TOKEN}` 
+                    },
+                    body: JSON.stringify({
+                        current_password: current,
+                        new_password: newPass
+                    })
+                });
+                const data = await res.json();
+                
+                if (data.success) {
+                    alert('Password updated successfully!');
+                    document.getElementById('password-form').reset();
+                } else {
+                    alert(data.message || 'Error updating password');
+                }
+            } catch (err) {
+                alert('Network error');
+            } finally {
+                btn.innerHTML = 'Update Password';
+                btn.disabled = false;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderNavbar();
+            if (localStorage.getItem('theme') === 'dark') { document.body.setAttribute('data-theme', 'dark'); document.getElementById('theme-icon').className = 'fas fa-sun'; }
+            
+            // Sidebar smooth scrolling logic
+            document.querySelectorAll('.settings-nav a').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href').substring(1);
+                    const targetEl = document.getElementById(targetId);
+                    if (targetEl) {
+                        window.scrollTo({
+                            top: targetEl.offsetTop - 120,
+                            behavior: 'smooth'
+                        });
+                        document.querySelectorAll('.settings-nav a').forEach(l => l.classList.remove('active'));
+                        this.classList.add('active');
+                    }
+                });
+            });
+
+            loadProfile();
+        });
+    </script>
+</body>
+</html>

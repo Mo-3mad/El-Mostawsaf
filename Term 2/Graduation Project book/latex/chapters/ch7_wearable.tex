@@ -1,0 +1,366 @@
+%% Chapter 7: Wearable Device and IoT Integration
+\chapter{Wearable Device and IoT Integration}\label{ch:wearable_device_iot_integration}
+\markboth{CHAPTER 7 WEARABLE DEVICE AND IOT INTEGRATION}{CHAPTER 7 WEARABLE DEVICE AND IOT INTEGRATION}
+
+\section{Chapter Overview}\label{sec:wearable_overview}
+
+This chapter delineates the communication topology, software integration vectors, and end-to-end data pipeline connecting the El-Mostawsaf Band embedded hardware to the mobile application tier. To enable context-aware real-time processing alongside aggressive power-conservation parameters, this integration moves away from legacy SPP (Serial Port Profile) configurations. Instead, it utilizes an asynchronous, event-driven Bluetooth Low Energy (BLE 5.0) architecture optimized for continuous background operations and high-speed dashboard responsiveness.
+
+\section{Hardware Architecture \& Decoupled Vitals Matrix}\label{sec:hardware_architecture}
+
+To optimize physical wrist placement, assure high clinical accuracy, and leverage components readily available in the local Egyptian electronics market, the El-Mostawsaf Band embedded architecture utilizes a decoupled multi-sensor topology driven by the ESP32-S3 Super Mini microcontroller (Dual-Core Xtensa LX7).
+
+\subsection{Hardware Component Selection (BOM)}\label{sec:hardware_bom}
+
+The hardware footprint comprises the following selected components:
+\begin{enumerate}
+    \item \textbf{Microcontroller:} ESP32-S3 Super Mini, providing robust processing power, low power modes, and integrated BLE 5.0 transceiver capabilities.
+    \item \textbf{Blood Oxygen Sensor:} MAX30102 Oximeter Core (Address \texttt{0x57}), configured exclusively to pulse its Red and Infrared (IR) LEDs for stable $SpO_2$ saturation measurements.
+    \item \textbf{Heart Rate Sensor:} Analog Green-Light Pulse Sensor Amped, connected directly to GPIO 11 for dedicated pulse wave extraction (BPM).
+    \item \textbf{Contact Body Temperature:} MAX30205 Clinical Grade Contact Temperature Sensor (Address \texttt{0x48}) for medical-grade skin thermal tracking.
+    \item \textbf{Pedometer \& Motion Isolation:} MPU-6050 3-Axis Accelerometer and Gyroscope (Address \texttt{0x68}) for step tracking and sleep movement capture.
+    \item \textbf{Power Delivery:} Shared 3.3V regulated rail, common ground plane, and a 3.7V 300mAh Lithium-Polymer cell.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[t]{0.28\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/ESP32-S3 Supermini.png}
+    \caption{\fontsize{8.5}{10}\selectfont ESP32-S3 Super Mini}
+    \label{fig:hw_esp32}
+\end{subfigure}%
+\hspace{1.5em}%
+\begin{subfigure}[t]{0.28\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/MAX30102.png}
+    \caption{\fontsize{8.5}{10}\selectfont MAX30102 PPG Sensor}
+    \label{fig:hw_max30102}
+\end{subfigure}%
+\hspace{1.5em}%
+\begin{subfigure}[t]{0.28\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/MAX30205.png}
+    \caption{\fontsize{8.5}{10}\selectfont MAX30205 Clinical Temp}
+    \label{fig:hw_max30205}
+\end{subfigure}
+\\ \vspace{1em}
+\begin{subfigure}[t]{0.28\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/MPU-6050.png}
+    \caption{\fontsize{8.5}{10}\selectfont MPU-6050 IMU Sensor}
+    \label{fig:hw_mpu6050}
+\end{subfigure}%
+\hspace{1.5em}%
+\begin{subfigure}[t]{0.28\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/Pulse Sensor Amped.png}
+    \caption{\fontsize{8.5}{10}\selectfont Pulse Sensor Amped}
+    \label{fig:hw_pulse}
+\end{subfigure}%
+\hspace{1.5em}%
+\begin{subfigure}[t]{0.28\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/Li-Po 3.7V (300mAh).png}
+    \caption{\fontsize{8.5}{10}\selectfont Li-Po 3.7V (300mAh)}
+    \label{fig:hw_lipo}
+\end{subfigure}
+\caption{Embedded hardware components utilized in the El-Mostawsaf Band IoT integration.}\label{fig:hardware_components}
+\end{figure}
+
+\subsection{Engineering Rationale: Decoupled Telemetry vs. Motion Artifacts}\label{sec:engineering_rationale}
+
+A major challenge in reflective photoplethysmography (PPG) at the wrist is motion-induced noise. Red and Infrared wavelengths used in oximetry penetrate deeper into tissue, making them highly susceptible to wrist motion artifacts and mechanical shears during physical activity. 
+
+By decoupling vital functions—allocating the MAX30102 exclusively for stationary $SpO_2$ tracking and using a surface-level, high-absorption Analog Green-Light Pulse Sensor for active heart rate monitoring—the device isolates and ignores physical wrist shears. This hybrid approach improves signal integrity while maintaining market availability and minimizing development costs.
+
+\section{The BLE Network \& Data Telemetry Topology}\label{sec:ble_network_topology}
+
+The network architecture is established using a strict Master-Slave (Client-Server) topology. The ESP32-S3 Super Mini acts as the GATT Server (Peripheral), advertising its availability and hosting the biological metric attributes. The Flutter Mobile Application behaves as the GATT Client (Central), initiating connection handshakes, managing service discovery, and subscribing to data mutations.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=1.0cm,
+    outerbox/.style={draw=blue!40, fill=blue!5, thick, rounded corners, minimum width=14.0cm, minimum height=3.6cm, align=center},
+    innerbox/.style={draw=gray!30, fill=white, rounded corners=2pt, minimum width=13.0cm, text width=12.6cm, align=left, font=\footnotesize\ttfamily},
+    arrow/.style={-latex, thick, draw=black!70}
+]
+
+    % GATT Server Box
+    \node[outerbox, minimum height=3.8cm] (server) {};
+    \node[anchor=north west, font=\bfseries\color{blue!80!black}] at ($(server.north west)+(0.3,-0.2)$) {GATT SERVER (ESP32-S3 Peripheral)};
+    
+    % Nested items inside Server
+    \node[innerbox, below=1.0cm of server.north] (srv) {Custom Medical Service [UUID: 12345678-...]};
+    \node[innerbox, below=0.1cm of srv, fill=green!5, draw=green!20] (char1) {  Notify Characteristic [UUID: abcd1234...] --> (Tx Matrix)};
+    \node[innerbox, below=0.1cm of char1, fill=orange!5, draw=orange!20] (char2) {  Control Characteristic [UUID: 66666666...] <-- (Rx Command)};
+
+    % GATT Client Box
+    \node[outerbox, below=2.2cm of server, minimum height=2.0cm] (client) {};
+    \node[anchor=north west, font=\bfseries\color{blue!80!black}] at ($(client.north west)+(0.3,-0.2)$) {GATT CLIENT (Flutter Central)};
+    \node[innerbox, below=1.0cm of client.north] (cli) {[Bluetooth Service Wrapper] <--> [Background Service Stack]};
+
+    % Connections
+    \draw[arrow] (server.south) -- (client.north)
+        node[midway, right, align=left, font=\small] {Asynchronous Asymmetrical Duplex \\ Using Attenuation Handshakes}
+        node[midway, left, align=right, font=\small] {BLE 5.0 Wireless Link \\ (Connection Interval: 45ms)};
+
+\end{tikzpicture}
+\caption{BLE 5.0 GATT Master-Slave (Client-Server) Telemetry Topology}\label{fig:ble_topology}
+\end{figure}
+
+\subsection{GATT Service and Attribute Definitions}\label{sec:gatt_definitions}
+
+The firmware exposes a unified Primary Service containing two distinct, cryptographically isolated Characteristics designed to pipeline inbound telemetry and outbound state triggers independently:
+
+\begin{enumerate}
+    \item \textbf{Primary Medical Service UUID:}\\ \texttt{12345678-1234-1234-1234-1234567890ab}
+    \item \textbf{Vitals Notification Characteristic UUID:}\\ \texttt{abcd1234-5678-90ab-cdef-1234567890ab}
+    \begin{itemize}
+        \item \textbf{Properties:} \texttt{PROPERTY\_NOTIFY}
+        \item \textbf{Role:} Streams the packed binary biomedical matrix from the band to the smartphone asynchronously without waiting for explicit client polling read requests.
+    \end{itemize}
+    \item \textbf{Hardware Control Characteristic UUID:}\\ \texttt{66666666-1234-1234-1234-1234567890ab}
+    \begin{itemize}
+        \item \textbf{Properties:} \texttt{PROPERTY\_WRITE} | \texttt{PROPERTY\_WRITE\_NR}
+        \item \textbf{Role:} Accepts hardware command injections from the mobile screen layer (e.g., triggering live mode or entering deep sleep).
+    \end{itemize}
+\end{enumerate}
+
+\section{Binary Telemetry Serialization (The 14-Byte Envelope)}\label{sec:binary_serialization}
+
+To preserve maximum bandwidth and limit the radio transmission windows of the 300mAh battery layer, the system strictly avoids verbose text data payloads (such as JSON strings). Instead, data is packed directly into memory using a raw C++ binary struct utilizing strict compile-time attributes (\texttt{\_\_attribute\_\_((\_\_packed\_\_))}). 
+
+This maps exactly 14 bytes of data, which are transmitted over the air as an un-encoded byte array block.
+
+\subsection{Architectural Byte Alignment Matrix}\label{sec:byte_alignment_matrix}
+
+Table~\ref{tab:byte_alignment} specifies the technical data schema transmitted across the \texttt{PROPERTY\_NOTIFY} pipeline:
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{p{1.8cm} p{2.2cm} p{2.2cm} >{\raggedright\arraybackslash}p{3.2cm} X}
+\toprule
+\textbf{Byte Offset} & \textbf{C++ Native Type} & \textbf{Flutter Decoder} & \textbf{Structural Metric Mapped} & \textbf{Resolution / Scale} \\
+\midrule
+0 - 3   & \texttt{float}     & \texttt{Float32} & Body Temperature         & $\pm0.1^\circ\text{C}$ accurate skin temperature \\
+4 - 7   & \texttt{uint32\_t}  & \texttt{Uint32}  & Pedometer Steps          & $0 \rightarrow 4,294,967,295$ step counter \\
+8 - 9   & \texttt{uint16\_t}  & \texttt{Uint16}  & Heart Rate (BPM)         & $0$ (Off-wrist) $\rightarrow 220\text{ BPM}$ \\
+10      & \texttt{uint8\_t}   & \texttt{Uint8}   & Blood Oxygen ($SpO_2$)   & $0 \rightarrow 100\%$ saturation concentration \\
+11      & \texttt{uint8\_t}   & \texttt{Uint8}   & Sleep Score              & $0 \rightarrow 100$ efficiency rating \\
+12      & \texttt{uint8\_t}   & \texttt{Uint8}   & Battery Level            & $0 \rightarrow 100\%$ remaining Li-Po charge \\
+13      & \texttt{uint8\_t}   & \texttt{Uint8}   & System Status Mode       & 0=Sleep, 1=Cached/Scheduled, >1=Live \\
+\bottomrule
+\end{tabularx}
+\caption{14-Byte Packed Telemetry Struct Memory Mapping}\label{tab:byte_alignment}
+\end{table}
+
+\section{Flutter Asynchronous Stream Decoding Architecture}\label{sec:flutter_decoding}
+
+Upon receiving the 14-byte raw buffer array, the Flutter BLE layer passes the payload through a byte manipulation utility. This bypasses high-level casting errors by pulling bytes directly from the underlying system cache via an explicit \texttt{ByteData} view sublist utilizing Little-Endian architecture.
+
+\begin{lstlisting}[style=dartstyle, caption={Dart Telemetry Decoder Implementation}]
+// Production Blueprint for the IoT Packet Decoder
+void parseIncomingVitalsEnvelope(List<int> rawPayload) {
+  if (rawPayload.length != 14) return; // Integrity check
+
+  final bytes = Uint8List.fromList(rawPayload);
+  final buffer = ByteData.sublistView(bytes);
+
+  // Extract structured variables matching memory offset footprints
+  double skinTemp =
+      buffer.getFloat32(0, Endian.little); // Bytes 0-3
+  int steps =
+      buffer.getUint32(4, Endian.little);  // Bytes 4-7
+  int bpm =
+      buffer.getUint16(8, Endian.little);  // Bytes 8-9
+  int spo2 = buffer.getUint8(10);          // Byte 10
+  int sleep = buffer.getUint8(11);         // Byte 11
+  int battery = buffer.getUint8(12);       // Byte 12
+  int status = buffer.getUint8(13);        // Byte 13
+
+  // Broadcast to State Management Layer (BLoC / Provider)
+  _vitalsStreamController.add(MedicalMetricsModel(
+    temp: skinTemp,
+    steps: steps,
+    bpm: bpm,
+    spo2: spo2,
+    sleep: sleep,
+    battery: battery,
+    status: status
+  ));
+}
+\end{lstlisting}
+
+\section{Background Lifecycle Management \& Device Keep-Alives}\label{sec:lifecycle_management}
+
+A major architectural problem in health wearables is handling persistent tracking when the user closes the mobile application interface. The El-Mostawsaf Band ecosystem addresses this through an asymmetrical background service routine tied directly to mobile application view lifecycles.
+
+\subsection{Background Tracking Operations (App in Background/Closed)}\label{sec:background_tracking}
+
+When the user exits the application dashboard, the app’s background service thread continues executing natively within the mobile operating system (Android Foreground Service / iOS Background Processing Task).
+
+\begin{itemize}
+    \item \textbf{Bandwidth Throttle:} The mobile app remains passively connected and listens to the notification line. The ESP32 firmware notes the lack of incoming control bytes, flags a state transition (status = 0), shuts down the battery-heavy MAX30102 optical LEDs and Analog Pulse Sensor, and slows data transmissions down to a 5-second transmission interval.
+    \item \textbf{Passive Syncing:} Pedometer steps, battery state, and localized background sleep calculations are continually written to local app databases (SQLite / Hive) without waking up the main user interface or draining wristband power.
+\end{itemize}
+
+\subsection{Screen-Aware Hardware Wake-Up and Granular Power Modes}\label{sec:screen_wakeup}
+
+The moment the user navigates back onto the Live Dashboard, the EHR Medical Records Screen, or a specific metric view, a strict handshake routine is initialized to transition the band from background mode to targeted live-streaming modes. Instead of a simple binary active/inactive state, the system employs a granular power-state architecture governed by three main live mode definitions: \texttt{MODE\_LIVE\_HR} (ASCII '1' / \texttt{0x31}), \texttt{MODE\_LIVE\_SPO2} (ASCII '2' / \texttt{0x32}), and \texttt{MODE\_LIVE\_TEMP} (ASCII '3' / \texttt{0x33}). The band acts like a dynamic smart-switch, activating only the exact hardware and routing power exclusively to the components corresponding to the sensor of interest in the user interface.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=1.0cm and 1.5cm,
+    stepbox/.style={draw, rectangle, rounded corners, fill=green!5, draw=green!40, thick, minimum width=6.2cm, minimum height=0.8cm, font=\small, align=center},
+    espbox/.style={draw, rectangle, rounded corners, fill=orange!5, draw=orange!40, thick, minimum width=5.2cm, minimum height=0.8cm, font=\small, align=center},
+    arrow/.style={-latex, thick, draw=black!70}
+]
+
+    % Flutter Left Column
+    \node[stepbox] (s1) { [Flutter UI: Target Screen Resumed] };
+    \node[stepbox, below=of s1] (s2) { [Execute Control Write: Mode Byte] \\ \relax (e.g., \texttt{0x31} / \texttt{0x32} / \texttt{0x33}) };
+    \node[stepbox, below=of s2] (s3) { [Spin up Periodic 4s Heartbeat Timer] };
+    \node[stepbox, below=of s3] (s4) { [Write Control Byte Sent Over BLE] };
+
+    % ESP32 Right Column
+    \node[espbox, right=2cm of s2] (e2) { [ESP32 Callback catches Mode Byte] };
+    \node[espbox, below=of e2] (e3) { [Update targeted active power state] };
+    \node[espbox, below=of e3] (e4) { [Reset 8s Watchdog Window] \\ \relax [Activate Only Requested Sensor] \\ \relax [Tx Interval Drops to 1.5s] };
+
+    % Connections
+    \draw[arrow] (s1.south) -- (s2.north);
+    \draw[arrow] (s2.south) -- (s3.north);
+    \draw[arrow] (s3.south) -- (s4.north);
+    
+    \draw[arrow] (s2.east) -- (e2.west);
+    \draw[arrow] (e2.south) -- (e3.north);
+    \draw[arrow] (e3.south) -- (e4.north);
+    \draw[arrow] (s4.east) -- (e4.west) node[midway, above, font=\tiny] {Loop every 4s};
+
+\end{tikzpicture}
+\caption{Screen-Aware Handshake and Keep-Alive Workflow}\label{fig:keep_alive}
+\end{figure}
+
+\begin{enumerate}
+    \item \textbf{Granular Injection:} The UI lifecycle controller fires an immediate Write Request injecting the specific mode byte depending on the dashboard panel currently in focus. Writing \texttt{0x31} switches the device to \texttt{MODE\_LIVE\_HR}, \texttt{0x32} switches to \texttt{MODE\_LIVE\_SPO2}, and \texttt{0x33} switches to \texttt{MODE\_LIVE\_TEMP}.
+    \item \textbf{The Heartbeat Timer:} A specialized periodic background loop runs every 4 seconds, reinforcing the active mode command code to prevent the device watchdog from timing out.
+    \item \textbf{Hardware Reaction and Power Optimization:} On the ESP32 side, catching this command resets an internal safety variable (\texttt{lastLiveKeepAlive = millis()}). Based on the received byte, the system selectively wakes and powers the appropriate sensor. For example, in \texttt{MODE\_LIVE\_SPO2}, only the oximeter registers are initialized and driven, leaving the Analog Pulse Sensor and temperature module dormant. This targeted power management strategy minimizes average current draw and prevents heat buildup.
+    \item \textbf{The Watchdog Safety Net:} If the app is force-closed, crashes, or the user navigates away from the monitoring panels, the heartbeat timer stops instantly. Once 8 seconds of silence pass on the control characteristic, the ESP32 firmware trips its internal watchdog safety loop, safely dropping all sensors back to zero current to guarantee battery survival.
+\end{enumerate}
+
+This framework ensures that the El-Mostawsaf Band functions as a reliable, production-ready IoT medical device. It successfully keeps data pipeline speeds high while keeping battery overhead low, ensuring secure real-time tracking for patient dashboards.
+
+\subsection{Offline Edge Caching and Circular Memory Buffer}\label{sec:offline_caching}
+
+A critical vulnerability in mobile health networks is data loss during periods of physical separation or Bluetooth connection drops. To guarantee high clinical data integrity, the ESP32-S3 firmware integrates an offline edge caching subsystem utilizing a circular FIFO (First-In, First-Out) memory buffer structure allocated in the internal Static RAM (SRAM).
+
+When a BLE disconnect event is triggered, the device automatically transitions into an autonomous offline logging state. Instead of dropping medical records, the background system saves vital readings to the circular buffer:
+\begin{itemize}
+    \item \textbf{Capacity and Window:} The circular buffer holds up to 144 full telemetry packets. At a standard background logging interval of 5 minutes, this buffer guarantees 12 hours of continuous offline data caching without requiring external flash storage.
+    \item \textbf{Overwriting Strategy:} If the disconnection persists beyond 12 hours, the circular buffer wraps around, overwriting the oldest entries to ensure the most recent medical readings are preserved.
+    \item \textbf{Bulk Connection Sync:} Upon reconnection, the Flutter client detects the presence of cached records by reading a sync counter characteristic. The app then triggers a bulk dump handshake, sequentially transferring all 144 historical records from the RAM buffer to the local SQLite database on the mobile device, ensuring an uninterrupted medical history log.
+\end{itemize}
+
+\section{Sensor Firmware Integration and I2C Data Acquisition}\label{sec:firmware_integration}
+
+To achieve reliable multi-sensor tracking without data collisions or latency spikes, the firmware implements a strictly timed, non-blocking I$^2$C polling architecture inside the MCU’s main loop. This section details the low-level firmware abstraction layers required to initialize, configure, and extract metrics from the synchronized sensor array.
+
+\subsection{Hardware Bus Initialization and Register Configuration}\label{sec:hardware_bus_init}
+
+Upon system boot, the ESP32-S3 establishes its role as the I$^2$C Master at a designated hardware clock speed of 400 kHz (Fast-Mode). This speed is necessary to prevent data bottlenecks when handling high-frequency raw optical samples alongside accelerometer vectors.
+
+\begin{lstlisting}[style=cppstyle, caption={Low-Level I$^2$C Configuration Routine}]
+// Low-Level I2C Configuration Routine
+// Assign SDA to GPIO 12, SCL to GPIO 13
+Wire.begin(12, 13);
+// Set Fast-Mode I2C Clock Speed to 400kHz
+Wire.setClock(400000);
+\end{lstlisting}
+
+Once the bus is stable, the firmware invokes specific driver handshakes to verify the physical presence and device IDs of the peripherals before entering operational states:
+
+\begin{enumerate}
+    \item \textbf{MAX30102 Setup:} Initialized via the \texttt{pulseOX.begin()} handshake at address \texttt{0x57}. The internal registers are set to pulse exclusively the Red and IR LEDs for SpO$_2$ extraction, with the internal heart rate computation routines fully disabled.
+    \item \textbf{Analog Pulse Sensor Setup:} Initialized via ADC configuration on GPIO 11 with a target sampling frequency of 500 Hz.
+    \item \textbf{MPU-6050 Setup:} Initialized via \texttt{mpu.initialize()} at address \texttt{0x68}. The full-scale range of the accelerometer is configured to $\pm2g$ to maximize resolution for slow human walking patterns.
+    \item \textbf{MAX30205 Setup:} Initialized at address \texttt{0x48}, configuring its internal 16-bit Sigma-Delta ADC to run continuously for real-time biological thermal conversion.
+\end{enumerate}
+
+\subsection{FreeRTOS Multicore Concurrency Control and Mutex Synchronization}\label{sec:freertos_safety}
+
+Due to the dual-core architecture of the ESP32-S3 microcontroller, the firmware is configured to run on a symmetric multiprocessing (SMP) FreeRTOS foundation. To prevent race conditions, memory corruption, and simultaneous write contentions, the firmware separates network operations from primary sensor execution:
+\begin{itemize}
+    \item \textbf{Task Allocation:} The BLE 5.0 stack and incoming control GATT characteristic write callbacks are pinned to Core 0. High-frequency physical sensor polling, step filtering, and biological digital signal processing (DSP) algorithms are pinned to Core 1.
+    \item \textbf{Mutex Serialization:} Concurrency safety is achieved via a dedicated FreeRTOS mutex semaphore (\texttt{SemaphoreHandle\_t modeMutex}). When the GATT server on Core 0 receives a state transition command (such as changing the system mode to live-streaming), it must request and take the mutex using \texttt{xSemaphoreTake(modeMutex, portMAX\_DELAY)} before modifying shared configuration variables. 
+    \item \textbf{Thread Safety Enforcement:} Simultaneously, the main sensor polling loop running on Core 1 secures the same mutex before reading the current mode state or updating the global telemetry struct. This strict locking hierarchy ensures that telemetry streams remain atomized, preventing half-written or corrupted structures from being dispatched over the air.
+\end{itemize}
+
+\subsection{Asynchronous Sensor Polling and Power-State Interlocking}\label{sec:sensor_polling}
+
+The system avoids the use of blocking delays (\texttt{delay()}) which would freeze the BLE stack and trigger link disconnects. Instead, it utilizes an asynchronous time-slice routine based on the hardware \texttt{millis()} clock.
+
+The data acquisition loop isolates the sensors into two distinct operational frequency matrices based on the active power state:
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.8cm and 1.5cm,
+    block/.style={draw, rectangle, rounded corners, fill=blue!5, draw=blue!40, thick, minimum width=4.5cm, minimum height=1.0cm, font=\small, align=center},
+    decision/.style={draw, rectangle, fill=red!5, draw=red!40, thick, minimum width=3.8cm, minimum height=0.8cm, font=\small, align=center},
+    arrow/.style={-latex, thick, draw=black!70}
+]
+
+    % Nodes
+    \node[block] (main) {\textbf{MAIN FIRMWARE LOOP} \\ (Every Loop Cycle)};
+    \node[block, below left=1.2cm and 0.5cm of main] (mpu) {\textbf{MPU-6050 POLLING} \\ Reads Raw Accel X,Y,Z \\ Executes Pedometer \\ Motion Accumulator};
+    \node[block, below right=1.2cm and 0.5cm of main] (temp) {\textbf{MAX30205 POLLING} \\ (Every 1500ms or 5000ms) \\ Reads Raw Core Temp \\ Maps to Float32};
+    \node[block, below=1.0cm of mpu] (max) {\textbf{MAX30102 \& ANALOG} \\ \textbf{PULSE POLLING} \\ (If \texttt{isReading == True}) \\ Reads SpO2 via I2C \\ Samples GPIO 11 for BPM};
+    \node[block, below=1.0cm of temp] (notify) {\textbf{BLE NOTIFY PACKET} \\ Compiles 16-Byte Model \\ Fires \texttt{PNotify->notify()}};
+
+    % Paths
+    \draw[arrow] (main.south) -| (mpu.north) node[midway, above left] {continuous};
+    \draw[arrow] (main.south) -| (temp.north) node[midway, above right] {timed interval};
+    \draw[arrow] (mpu.south) -- (max.north) node[midway, right] {interlocked};
+    \draw[arrow] (temp.south) -- (notify.north);
+
+\end{tikzpicture}
+\caption{Non-Blocking Asynchronous Sensor Polling Architecture}\label{fig:sensor_polling}
+\end{figure}
+
+\begin{enumerate}
+    \item \textbf{Continuous Background Polling (Every Loop Cycle):}
+    The MPU-6050 is polled continuously during every execution cycle of the \texttt{loop()}. Raw acceleration values ($A_x, A_y, A_z$) are extracted to update the step-counting filtering matrix and populate the \texttt{motionAccumulator} for sleep quality indexing. This constant monitoring ensures no physical footsteps are dropped, consuming negligible micro-amperes when the optical channels are locked.
+    \item \textbf{Conditional Interlocked Polling (Vitals State Machine):}
+    The MAX30102 oximeter and the Analog Pulse Sensor are governed strictly by the system's central \texttt{currentMode} enumeration, which controls the power state of each individual subsystem.
+    \begin{itemize}
+        \item \textbf{State Synchronization:} When transitioning from an idle background state into active measuring, the MCU checks the active mode within the \texttt{currentMode} enum, executes a forced hardware register re-sync (\texttt{pulseOX.setup()}), and enables analog sampling. This instantly overrides the power-down state of the optical registers and wakes up the physical LEDs of the required sensors.
+        \item \textbf{BPM Calculation Algorithm:} The analog pulse sensor signal is read non-blockingly at 500 Hz using \texttt{analogRead(11)}. To compute stable heart rate (BPM) values, the firmware implements an Exponential Moving Average (EMA) baseline tracker on GPIO 11. This algorithm dynamically tracks the DC offset baseline of the raw AC pulse wave, allowing the software to isolate true systolic wave peaks from low-frequency baseline wander and breathing artifacts.
+        \item \textbf{Proximity Threshold Guard:} To prevent the accumulation of corrupt data when the band is off-wrist, the firmware implements an automated IR proximity filter. If the raw Infrared reflection reading from the MAX30102 drops below a minimum threshold (\texttt{irValue < 50000}), the system knows no tissue is present. It clears the output variables (\texttt{heartRate = 0, spo2 = 0}) to maintain clinical baseline integrity, but keeps the LEDs active to look for immediate skin reconnection.
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Data Aggregation, Edge Averaging, and Memory Mapping}\label{sec:data_aggregation}
+
+To satisfy both real-time dashboard responsiveness and low-power telemetry requirements, the firmware divides data aggregation into two main operational protocols: Live Streaming and Scheduled Background Averaging. 
+
+In Live Streaming modes, the ESP32-S3 serializes raw measurements at high frequency (transmitting packets every 1.5 seconds) to feed the live graphical interfaces in the mobile application. However, continuous telemetry transmission under background conditions would deplete the device's battery in a matter of hours. To achieve long-term continuous health monitoring, the firmware implements an edge-computing scheduled averaging routine:
+\begin{itemize}
+    \item \textbf{Localized Data Acquisition Window:} When operating in background mode, continuous telemetry transmission is suspended. Instead, at a pre-configured duty cycle (e.g., every 5 minutes), the microcontroller activates the targeted sensors for a localized 30-second measurement window.
+    \item \textbf{Edge Mathematical Averaging:} High-frequency raw data collected during the active 30-second window is parsed directly on-chip. The firmware filters out mechanical noise and outlier readings, then calculates the mathematical average for skin temperature, heart rate, and oxygen saturation ($SpO_2$).
+    \item \textbf{Single Packet Transmission:} Once computed, these averaged values are packed into a single 14-byte telemetry envelope, dispatched as a single notification packet over the BLE channel, and the sensors are immediately returned to sleep. This edge-computing approach reduces the RF transceiver's active duty cycle by over 90\%, significantly extending the battery lifetime of the wearable band.
+\end{itemize}
+
+Once the data is calculated and prepared, it is written directly to the packed global telemetry struct instance (\texttt{myData}):
+
+\begin{itemize}
+    \item \textbf{Ambient to Skin Decoupling:} The sensor driver reads the MAX30205 directly, updating \texttt{myData.temp} as a clean 4-byte IEEE floating-point value.
+    \item \textbf{Pedometer Aggregation:} The accumulated \texttt{stepCount} integer updates \texttt{myData.steps}.
+    \item \textbf{Metabolic Conversion Engine:} The steps are passed through the integrated calorie module, where the fractional accumulation is written into the 2-byte \texttt{myData.calories} integer buffer.
+    \item \textbf{PPG Metrics Compilation:} True isolated systolic heart rate values and stable oxygen metrics are piped into \texttt{myData.heartRate} and \texttt{myData.spo2}.
+\end{itemize}
+
+Once this memory footprint is structured, the pointers are safely cast directly into a raw binary buffer stream (\texttt{(uint8\_t*)\&myData}), allowing the BLE service layer to distribute the 16-byte IoT packet cleanly across the wireless channel without further serialization overhead.

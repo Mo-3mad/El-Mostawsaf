@@ -1,0 +1,496 @@
+%% Chapter 6: AI and Backend Implementation
+\chapter{AI and Backend Implementation}\label{ch:ai_backend_implementation}
+\markboth{CHAPTER 6 AI AND BACKEND IMPLEMENTATION}{CHAPTER 6 AI AND BACKEND IMPLEMENTATION}
+
+\section{Data Acquisition and Preprocessing}\label{sec:data_acquisition_and_preprocessing}
+
+A significant challenge encountered during the development of this project was the scarcity of structured, high-quality medical datasets in the Arabic language. To address this, our data acquisition strategy was divided into three distinct pipelines: Narrative Textual Data, Structured Laboratory Data, and Visual Data.
+
+\subsection{Textual Data Construction}\label{sec:textual_data_construction}
+
+To build a robust knowledge base for the model, we focused on gathering authentic medical inquiries and responses.
+
+\begin{itemize}
+    \item Source Identification: We identified "Altibbi," a prominent medical platform, as a primary source, specifically targeting the Q\&A (Questions and Answers) section.
+    \item Acquisition Methodology: We utilized custom Web Scraping scripts to extract medical questions and their corresponding professional answers.
+    \item Storage and Embedding: The extracted data was converted into vector embeddings and stored in Chroma DB, a specialized vector database. This setup serves as the retrieval backend for our Retrieval-Augmented Generation (RAG) system.
+    \item Dataset Size: The final textual dataset consists of approximately 136,000 balanced records, ensuring comprehensive coverage of general medical inquiries.
+\end{itemize}
+
+\subsection{Dataset Categorization and Balancing}\label{sec:dataset_categorization_and_balancing}
+
+To ensure the model generalizes effectively across diverse medical domains and to mitigate the risk of class imbalance, we curated a perfectly balanced subset of the textual data. The dataset was structured into 20 distinct medical categories.
+
+As shown in our data analysis, each category contains exactly 6,800 records. This uniform distribution is critical for preventing the model from becoming biased toward frequently occurring diseases while neglecting rarer specialties.
+
+\begin{longtable}{p{0.40\textwidth} p{0.36\textwidth} p{0.16\textwidth}}
+\toprule
+\textbf{Medical Category (Arabic Source)} & \textbf{Specialization (English)} & \textbf{Record Count} \\
+\midrule
+\endhead
+\textarabic{الامراض الجلدية} & Dermatology & 6,800 \\
+\textarabic{الامراض الجنسية} & Sexual Health \& STDs & 6,800 \\
+\textarabic{الاورام الخبيثة والحميدة} & Oncology & 6,800 \\
+\textarabic{الطب العام} & General Medicine & 6,800 \\
+\textarabic{امراض الاطفال} & Pediatrics & 6,800 \\
+\textarabic{امراض الجهاز التنفسي} & Pulmonology & 6,800 \\
+\textarabic{امراض الجهاز الهضمي} & Gastroenterology & 6,800 \\
+\textarabic{امراض الدم} & Hematology & 6,800 \\
+\textarabic{امراض العضلات والعظام} & Orthopedics & 6,800 \\
+\textarabic{امراض العيون} & Ophthalmology & 6,800 \\
+\textarabic{امراض الغدد الصماء} & Endocrinology & 6,800 \\
+\textarabic{امراض القلب والشرايين} & Cardiology & 6,800 \\
+\textarabic{امراض المسالك البولية} & Urology & 6,800 \\
+\textarabic{امراض باطنية} & Internal Medicine & 6,800 \\
+\textarabic{امراض نسائية} & Gynecology & 6,800 \\
+\textarabic{امراض نفسية وعصبية} & Psychiatry \& Neurology & 6,800 \\
+\textarabic{انف واذن وحنجرة} & ENT (Otorhinolaryngology) & 6,800 \\
+\textarabic{جراحة تجميل} & Plastic Surgery & 6,800 \\
+\textarabic{جراحة عامة} & General Surgery & 6,800 \\
+\textarabic{طب الاسنان} & Dentistry & 6,800 \\
+Total & -- & 136,000 \\
+\bottomrule
+\caption{Dataset Categorization and Balancing Across 20 Medical Specialties}\label{tab:dataset_balancing}\\
+\end{longtable}
+
+\subsection{Text Preprocessing Pipeline}\label{sec:text_preprocessing_pipeline}
+
+To ensure high-quality representations and improve the performance of the RAG pipeline, a comprehensive text preprocessing pipeline was applied to the collected Arabic medical text data before embedding. This process involved the following specific steps:
+
+\begin{itemize}
+    \item Text Normalization (Orthographic Normalization): Unifying Arabic characters (e.g., converting “\textarabic{أ}”, “\textarabic{إ}”, “\textarabic{آ}” to “\textarabic{ا}”, and “\textarabic{ى}” to “\textarabic{ي}”) and normalizing different forms of the same character to a single standard representation.
+    \item Removal of Stop Words: Filtering out prepositions, conjunctions, and filler words that do not contribute meaningful semantic information.
+    \item Removal of Special Characters \& Emojis: Stripping punctuation marks, special symbols, and emojis to reduce noise.
+    \item Removal of Repeated Words: Detecting and removing consecutive duplicate tokens to prevent redundancy.
+    \item Numerical Processing: Converting numerical values into their Arabic textual representations (e.g., "3" becomes "\textarabic{ثلاثة}") to maintain linguistic consistency.
+    \item Removal of Religious Phrases: Filtering distinct religious formulas (e.g., "\textarabic{بسم الله}") to eliminate domain-irrelevant content and reduce linguistic bias.
+    \item Handling Missing Values: Identifying and removing null values and exact duplicates to ensure dataset cleanliness.
+\end{itemize}
+
+Example of Transformation:
+
+The following table illustrates the cumulative effect of the preprocessing pipeline on a raw medical query:
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{p{2.1cm} X}
+\toprule
+\textbf{Stage} & \textbf{Text Content} \\
+\midrule
+Raw Input & "\textarabic{بسم الله الرحمن الرحيم، يا دكتور أنا عندي ألم شديد شديد في المعدة بقالي} 3 \textarabic{أيام}!! \textarabic{ومش عارف أنام}" \\
+Processed Output & "\textarabic{عندي الم شديد المعدة بقالي ثلاثة ايام مش عارف انام}" \\
+\bottomrule
+\end{tabularx}
+\caption{Cumulative Effect of the Preprocessing Pipeline on a Raw Medical Query}\label{tab:preprocessing_effect}
+\end{table}
+
+Outcome: These preprocessing steps significantly reduced noise and enhanced retrieval accuracy within the Chroma DB vector store.
+
+\subsection{Structured Laboratory Knowledge Base}\label{sec:structured_laboratory_knowledge_base}
+
+Beyond narrative Q\&A, the system was enriched with a Structured Laboratory Knowledge Base. We constructed a specialized dataset specifically for interpreting medical analysis reports (Lab Results).
+
+This module enables the AI to parse user-uploaded test results and provide an immediate interpretation based on standard reference ranges. The dataset schema includes:
+
+\begin{itemize}
+    \item Test Name: Covers essential biomarkers such as Hemoglobin, WBC, Glucose, Creatinine, Liver Enzymes (ALT/AST), and Lipid Profiles.
+    \item Normal Range: Defines the healthy reference intervals (e. g., Glucose: 70-110 mg/dL).
+    \item Diagnostic Logic:
+    \item High\_Meaning: Explains the medical implication if the value exceeds the upper limit (e. g., "Infection" for high WBC).
+    \item Low\_Meaning: Explains the implication if the value falls below the lower limit (e. g., "Anemia" for low Hemoglobin). This structured layer allows the system to act as a "Virtual Pathologist," providing precise feedback on blood tests.
+\end{itemize}
+
+\subsection{Visual Data and Localization}\label{sec:visual_data_and_localization}
+
+For the computer vision component, we faced a limitation where most available open-source medical image datasets contain annotations solely in English.
+
+\begin{itemize}
+    \item Localization Pipeline: We engineered a solution using the Gemini API. We developed a specific prompt to process existing image datasets, translating and converting the English descriptions into Simplified Egyptian Arabic. This ensures the model's output is culturally relevant and understandable to the local user demographic.
+    \item Data Augmentation: To enhance the model's diagnostic capabilities in dermatology, we specifically curated and augmented the dataset with images of burns, categorized by severity (First, Second, and Third-degree burns).
+    \item Dataset Size: The processed visual dataset comprises approximately 1,500 captioned images prepared for training and fine-tuning.
+\end{itemize}
+
+\subsection{Proposed System Architecture}\label{sec:proposed_system_architecture}
+
+The system utilizes a Dynamic Router-Based Multimodal Architecture, accessed via a mobile interface, designed to handle diverse medical inputs by routing them to specialized processing engines.
+
+\subsubsection{Interaction and Orchestration Layer}\label{sec:interaction_and_orchestration_layer}
+
+\begin{itemize}
+    \item User Interface (Mobile App): The primary entry point is a user-friendly Mobile Application, allowing patients to easily upload images, scan lab reports, or type text queries directly from their smartphones.
+    \item Query Analyzer \& Router: This intelligent module acts as the system's "Traffic Controller." It analyzes the user's intent and input type to direct the request to one (or more) of the four processing branches.
+\end{itemize}
+
+\subsubsection{The Four Processing Branches}\label{sec:the_four_processing_branches}
+
+The Router distributes tasks across four distinct pipelines:
+
+\begin{itemize}
+    \item Q\&A RAG Pipeline (Static Medical Knowledge):
+    \begin{itemize}
+        \item Function: Handles general medical questions.
+        \item Mechanism: Queries the ChromaDB (Medical QA) collection to retrieve verified medical answers from our curated dataset of 136,000 records.
+    \end{itemize}
+    \item Lab RAG Pipeline (Structured Diagnostics):
+    \begin{itemize}
+        \item Function: Interprets medical laboratory tests.
+        \item Mechanism: Extracts values from reports and queries the ChromaDB (Lab Tests) collection to find specific interpretation rules (e. g., normal ranges, indications of high/low values).
+    \end{itemize}
+    \item Vision Pipeline (Fine-Tuned Model):
+    \begin{itemize}
+        \item Function: Analyzes medical imagery (e. g., skin lesions, burns).
+        \item Mechanism: Utilizes a Fine-Tuned Vision Model, specialized in dermatological classification, to extract diagnostic features from user-uploaded photos.
+    \end{itemize}
+    \item Web Search Pipeline (Dynamic Knowledge):
+    \begin{itemize}
+        \item Function: Handles queries requiring up-to-date information not found in the static dataset.
+        \item Mechanism: Integrates Tavily Search API to perform real-time web retrieval, ensuring the system covers recent medical developments.
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{Fusion and Reasoning Core}\label{sec:fusion_and_reasoning_core}
+
+\begin{itemize}
+    \item LLM Aggregator (Gemini): The outputs from all active branches flow into the central Large Language Model (Gemini). This core engine fuses the retrieved context (from ChromaDB), the visual findings (from the Vision Model), and external information (from Tavily) to reason and generate a coherent response.
+    \item Final Output: The system generates a structured Medical Report \& Text, providing a clear diagnosis summary and actionable advice.
+\end{itemize}
+
+\section{AI Technical Implementation}\label{sec:ai_technical_implementation}
+
+\subsection{Introduction}\label{sec:ai_introduction}
+
+This section provides a rigorous technical exposition of the AI services within the El-Mostawsaf platform. The implementation focuses on the integration of heterogeneous technologies—ranging from Large Language Models (LLMs) and fine-tuned Computer Vision (CV) models to medical record generation. The system architecture is designed to address the critical challenges of modern digital health: accuracy in medical information retrieval and specialized visual diagnostics.
+
+The development of El-Mostawsaf is grounded in three core technological pillars. First, a Hybrid RAG Engine provides a multilingual retrieval-augmented generation system for clinical knowledge. Second, the MedGemma-4B Vision Pipeline utilizes a fine-tuned vision-language model for specialized medical image interpretation. Finally, a Clinical Decision Support (CDS) layer implements rule-based analysis for laboratory reports.
+
+\subsection{Development Environment and Technology Stack}\label{sec:development_environment_and_technology_stack}
+
+\subsubsection{Runtime and Infrastructure}\label{sec:runtime_and_infrastructure}
+
+The platform was developed using Python 3.10, managed within a virtualized Conda environment to ensure dependency isolation and environment reproducibility. This specific version was selected to maintain compatibility across the deep learning stack, particularly for PyTorch 2.2.2 and Transformers 4.46.3. Local development was conducted on Windows Subsystem for Linux (WSL2), providing a Linux-native environment on Windows hardware, while model training and high-memory inference testing utilized Google Colab (T4 GPU) for cloud-based acceleration.
+
+\subsubsection{Core Frameworks and Libraries}\label{sec:core_frameworks_and_libraries}
+
+The technology stack was selected based on performance, scalability, and robust support for Arabic natural language processing. Table~\ref{tab:tech_stack} outlines the critical components of the system and the engineering rationale behind their selection.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{p{2.0cm} l l X}
+\toprule
+\textbf{Category} & \textbf{Component} & \textbf{Version} & \textbf{Engineering Rationale} \\
+\midrule
+API Framework & FastAPI & Latest & Utilized for high-performance, asynchronous handling of concurrent medical requests. \\
+Orchestration & LangChain & 0.3.27 & Provides modular agentic workflows, tool management, and conversation memory. \\
+Inference Engine & Transformers & 4.46.3 & Essential for optimized loading and execution of the MedGemma-4B model. \\
+Vector Database & FAISS-CPU & 1.9.0 & Enables high-efficiency dense vector similarity search for the RAG engine. \\
+Keyword Search & Rank-BM25 & 0.2.2 & Implements probabilistic retrieval to ensure accuracy in exact medical terminology. \\
+Fine-Tuning & PEFT / TRL & 0.10.0 & Facilitates Parameter-Efficient Fine-Tuning using Low-Rank Adaptation (LoRA). \\
+PDF Generation & ReportLab & 4.2.5 & Used for programmatic generation of styled, multi-page clinical reports. \\
+NLP Utilities & Arabic-Reshaper & 3.0 & Handles contextual shaping for professional Arabic RTL text rendering. \\
+\bottomrule
+\end{tabularx}
+\caption{Development Environment and Technology Stack Components}\label{tab:tech_stack}
+\end{table}
+
+\subsubsection{Dependency Conflict Resolution}\label{sec:dependency_conflict_resolution}
+
+A significant engineering challenge involved the version intersection of Gradio 5.x and the Transformers library. While the MedGemma vision model required transformers >= 4.49, Gradio 5.x imposed a constraint of transformers < 5.0. Furthermore, regressions in sentence-transformers 5.x created incompatibilities with earlier transformer versions. The environment was stabilized by pinning transformers == 4.46.3, which satisfied the vision model's architectural requirements while maintaining compatibility with the Gradio interface. Additionally, huggingface-hub was constrained to the [0.33.5, 1.0) range to prevent breaking changes in model downloading logic.
+
+\subsection{System Architecture}\label{sec:ai_system_architecture}
+
+\subsubsection{Unified API Gateway and Orchestration}\label{sec:unified_api_gateway_and_orchestration}
+
+The system adopts a Unified Gateway Pattern, where a single FastAPI instance serves as the central orchestration layer. This architecture eliminates Cross-Origin Resource Sharing (CORS) complexities and allows for seamless tool invocation across different sub-systems. RESTful endpoints are managed via APIRouter for modularity, while the frontend is integrated through a Gradio Blocks interface mounted directly onto the FastAPI application. This configuration provides a low-latency bridge between the user interface and the underlying logic.
+
+\subsubsection{Data Flow and Agentic Logic}\label{sec:data_flow_and_agentic_logic}
+
+The interaction flow follows an asynchronous, agent-driven model. When a user submits a multi-modal request, the backend appends relevant metadata and passes the payload to the LangChain AgentExecutor. The LLM then analyzes the user's intent and selects the optimal tool from the specialized registry. Once the selected tools—such as the RAG engine or vision pipeline—complete their execution, the agent synthesizes the structured results into a professional Arabic response, which is then streamed back to the user via Server-Sent Events (SSE).
+
+\subsection{Retrieval-Augmented Generation (RAG) Engine}\label{sec:retrievalaugmented_generation_rag_engine}
+
+\subsubsection{Knowledge Base Construction}\label{sec:knowledge_base_construction}
+
+To ensure the chatbot provides grounded, non-hallucinatory information, a custom knowledge base was engineered using curated clinical Q\&A pairs and platform specifications. Documents were processed using pdfplumber for text extraction and segmented using a RecursiveCharacterTextSplitter. A sliding window approach was implemented with a chunk size of 512 tokens and a 64-token overlap, resulting in over 10,000 searchable segments that maintain contextual continuity.
+
+\subsubsection{Hybrid Retrieval Strategy}\label{sec:hybrid_retrieval_strategy}
+
+The system employs a Hybrid Ensemble Retriever to maximize both semantic depth and keyword precision. Dense retrieval is handled by FAISS using multilingual-e5-small embeddings to capture semantic meaning across Arabic and English. This is complemented by BM25 sparse retrieval, which provides exact keyword matching for specific medical terms. A weighted ensemble model was implemented to merge these results:
+$$Score = (0.7 \times \text{FAISS\_Score}) + (0.3 \times \text{BM25\_Score})$$
+This weighting strategy prioritizes semantic similarity while ensuring that critical medical identifiers are not overlooked during the retrieval process.
+
+\subsubsection{LangChain Agent and Tool Orchestration}\label{sec:langchain_agent_and_tool_orchestration}
+
+The conversational logic is implemented as a LangChain OpenAI Tools Agent powered by GPT-OSS-120B, served through the Groq API. The agent is equipped with seven specialized tools, each with a precise description that guides the LLM in selecting the correct tool for each user request. Table~\ref{tab:agent_tools} details the purpose of each tool:
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{p{4.4cm} X}
+\toprule
+\textbf{Tool Name} & \textbf{Purpose} \\
+\midrule
+company\_knowledge\_tool & RAG retrieval from the El-Mostawsaf knowledge base. \\
+Tavily\_Search\_Tool & Real-time web search for medical queries. \\
+get\_current\_datetime\_tool & Retrieves Egypt timezone datetime for appointment validation. \\
+book\_consultation\_tool & Facilitates structured appointment booking with validation. \\
+analyze\_lab\_report & Interprets blood/urine test results against clinical ranges. \\
+analyze\_medical\_image\_tool & Performs MedGemma vision analysis of X-rays, burns, and wounds. \\
+generate\_medical\_report & Generates and serializes structured Arabic PDF medical reports. \\
+\bottomrule
+\end{tabularx}
+\caption{Specialized LangChain Tools Registered with the AI Agent}\label{tab:agent_tools}
+\end{table}
+
+\subsubsection{Memory Management and Token Budget}\label{sec:memory_management_and_token_budget}
+
+The agent utilizes ConversationBufferWindowMemory with a window size of four messages. This configuration was empirically tuned to stay within the 8,000 Tokens Per Minute (TPM) limit imposed by the Groq free tier for GPT-OSS-120B. The token budget is meticulously allocated as outlined in Table~\ref{tab:token_budget}.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{p{9.3cm} X}
+\toprule
+\textbf{Budget Component} & \textbf{Approximate Token Allocation} \\
+\midrule
+Arabic system prompt (compact) & \textasciitilde{}435 tokens \\
+Tool schemas (7 tools) & \textasciitilde{}800 tokens \\
+Conversation window (4 messages) & \textasciitilde{}800 tokens \\
+Maximum generated response & \textasciitilde{}800 tokens \\
+Available for user input and retrieved context & \textasciitilde{}5,165 tokens \\
+\bottomrule
+\end{tabularx}
+\caption{Token Budget Allocation for AI Agent Interaction}\label{tab:token_budget}
+\end{table}
+
+A custom \_trim\_input() function enforces a 4,000-character hard limit on user messages to prevent 413 Payload Too Large errors from the Groq API under high-load conditions.
+
+\subsubsection{Agent Configuration for Vision Tasks}\label{sec:agent_configuration_for_vision_tasks}
+
+Given that the vision inference pipeline on CPU can take between two and five minutes per image, the AgentExecutor was configured with max\_iterations=3 and max\_execution\_time=600 seconds. The early\_stopping\_method parameter was intentionally omitted due to incompatibility with the installed LangChain version. The system prompt explicitly instructs the agent to invoke analyze\_medical\_image\_tool exactly once and return its result directly, thereby preventing unnecessary additional tool-call iterations within the same request.
+
+\subsection{Medical Vision System (MedGemma-4B)}\label{sec:medical_vision_system_medgemma4b}
+
+\subsubsection{Model Rationale and Selection}\label{sec:model_rationale_and_selection}
+
+MedGemma-4B-IT was selected as the foundational Vision-Language Model (VLM). This model was pre-trained on a large corpus of annotated medical images and clinical text, making it uniquely suited to the domain of medical image interpretation. The 4-billion parameter scale provides an appropriate balance between inference quality and the computational constraints of the target deployment environment—specifically, CPU-only machines and entry-level CUDA GPUs. Its instruction-tuned variant (IT) was selected to ensure that the model responds to structured prompts in a reliable, deterministic manner.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/image1.jpg}
+\caption{MedGemma-4B Vision-Language Model Architectural Framework.}\label{fig:medgemma_framework}
+\end{figure}
+
+\subsubsection{Model Performance Benchmarks}\label{sec:model_performance_benchmarks}
+
+Table~\ref{tab:table9} compares the performance of the base Gemma 3 4B model against the medically pre-trained MedGemma-4B across a range of standard clinical benchmarks. The results demonstrate consistent and substantial improvements across all evaluation domains, validating the selection of MedGemma as the vision backbone for El-Mostawsaf.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{X l l}
+\toprule
+\textbf{Benchmark Task \& Metric} & \textbf{Gemma 3 4B} & \textbf{MedGemma 4B} \\
+\midrule
+MIMIC CXR — Macro F1 (top-5 chest conditions) & 81.2 & 88.9 \\
+CheXpert CXR — Macro F1 (top-5 chest conditions) & 32.6 & 48.1 \\
+CXR14 — Macro F1 (3 conditions) & 32.0 & 50.1 \\
+PathMCQA (histopathology) — Accuracy & 37.1 & 69.8 \\
+US-DermMCQA (dermatology) — Accuracy & 52.5 & 71.8 \\
+EyePACS (fundus imaging) — Accuracy & 14.4 & 64.9 \\
+SLAKE (radiology VQA) — Tokenised F1 & 40.2 & 72.3 \\
+VQA-RAD (radiology VQA) — Tokenised F1 & 33.6 & 49.9 \\
+MedXpertQA (clinical reasoning) — Accuracy & 16.4 & 18.8 \\
+\bottomrule
+\end{tabularx}
+\caption{Performance comparison of base Gemma 3 4B vs. MedGemma-4B across standard clinical benchmarks.}\label{tab:table9}
+\end{table}
+
+\subsubsection{Fine-Tuning with LoRA}\label{sec:finetuning_with_lora}
+
+To adapt the model to the specific clinical requirements of El-Mostawsaf, Supervised Fine-Tuning (SFT) was performed using Low-Rank Adaptation (LoRA) on the custom dataset Ab00D/Arabic\_elmostawsaf\_image\_text, which contains 1,530 annotated medical image-text pairs in Arabic. Training was conducted on a Kaggle T4 GPU using the TRL library. The key training hyperparameters were as follows:
+
+\begin{itemize}
+    \item Training framework: TRL SFTTrainer with SFTConfig.
+    \item LoRA configuration: Rank $r=8$, alpha $\alpha=16$, targeting all attention projection layers (q\_proj, k\_proj, v\_proj, o\_proj).
+    \item Batch size: 1, with gradient accumulation steps = 8 (effective batch size = 8).
+    \item Learning rate: $2 \times 10^{-4}$ with a linear decay scheduler and 3\% warmup steps.
+    \item Quantization: 4-bit NF4 quantisation via BitsAndBytesConfig to minimize VRAM consumption during training.
+    \item Training duration: 1 epoch, producing a final checkpoint at step 192.
+\end{itemize}
+The resulting LoRA adapter (approximately 50 MB) was uploaded to HuggingFace Hub at Ab00D/Arabic\_ElMostawsaf and subsequently cached locally to eliminate runtime download delays during inference.
+
+\subsubsection{Inference Pipeline}\label{sec:inference_pipeline}
+
+The vision module follows a singleton pattern to ensure the model and processor are loaded exactly once per process lifecycle. The loading sequence—base model initialisation, LoRA adapter application, and adapter fusion—is managed inside the application container memory.
+
+\subsubsection{Two-Stage LLM Refinement Pipeline}\label{sec:twostage_llm_refinement_pipeline}
+
+The raw output of MedGemma-4B represents a direct transcription of visible anatomical and pathological features, which can be repetitive and insufficiently structured for clinical use. A post-processing refinement stage was therefore added, which forwards the raw output to the Groq LLM with a structured prompt instructing it to rewrite the analysis as a professional Arabic medical report. This two-stage approach deliberately separates medical visual grounding (performed by the specialized vision model) from fluent, context-aware Arabic prose generation (performed by the large general-purpose LLM).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/image2.png}
+\caption{Specialized Medical Vision Interface for Radiographic Interpretation.}\label{fig:radiographic_interface}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/image3.png}
+\caption{Integrated Multi-modal Analysis: X-ray Interpretation and Clinical Guidance.}\label{fig:xray_guidance}
+\end{figure}
+
+\subsubsection{CPU and GPU Execution Strategy}\label{sec:cpu_and_gpu_execution_strategy}
+
+The system was engineered to operate transparently on both CPU and GPU hardware. On CPU, the dtype is set to float32 (the only supported floating-point type), no quantisation is applied, and the vision tool executes inside a concurrent.futures.ThreadPoolExecutor with a 480-second timeout to prevent blocking the asynchronous FastAPI event loop. On CUDA-enabled GPUs, bfloat16 or float16 is selected based on hardware capability, and optional 4-bit NF4 quantisation (via the bitsandbytes library) reduces VRAM consumption from approximately 8 GB to approximately 3.5 GB—enabling deployment on GPUs with as little as 4 GB VRAM, such as the NVIDIA GeForce GTX 1650.
+
+\subsection{Clinical Laboratory Report Analysis}\label{sec:clinical_laboratory_report_analysis}
+
+\subsubsection{Design Philosophy: Rule-Based Clinical Decision Support}\label{sec:design_philosophy_rulebased_clinical_decision_support}
+
+The laboratory report analysis tool implements a rule-based clinical decision support system (CDSS) rather than a statistical machine learning model, for two fundamental reasons: interpretability and reliability. Medical reference ranges are well-established, internationally standardized values that do not require probabilistic inference to apply correctly. Encoding them as explicit deterministic rules ensures that the system never hallucinates a normal range—a failure mode that would constitute a critical patient safety risk in a clinical context.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/image4.png}
+\caption{Automated Clinical Decision Support for Laboratory Report Interpretation.}\label{fig:lab_interpretation}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/image5.png}
+\caption{Multi-biomarker Analysis and Reference Range Validation.}\label{fig:biomarker_validation}
+\end{figure}
+
+\subsubsection{Reference Range Database}\label{sec:reference_range_database}
+
+The tool defines a LAB\_REFERENCE dictionary mapping each biomarker name (in lowercase English, matching common laboratory report formats) to its clinical reference range, measurement unit, sex-specific thresholds where applicable, and the Arabic display name. This database covers 22 biomarkers, including hematological, metabolic, hepatic, renal, thyroid, and nutritional panels.
+
+\subsubsection{Advanced Parsing and False Positive Mitigation}\label{sec:advanced_parsing_and_false_positive_mitigation}
+
+A significant technical challenge was the ambiguity of abbreviations across different test types. For instance, RBC (Red Blood Cells) appears in both hematology (blood) and urinalysis reports, but with vastly different reference scales (millions/µL vs. cells/HPF). To mitigate this, the parsing engine implements Sectional Contextualization. The raw text is pre-processed to identify specific markers like "Urine Analysis" or "Microscopic Examination," allowing the engine to split the text into discrete buffers. Hematological rules are then applied only to the blood-related buffer, while urinalysis rules are restricted to the microscopic buffer, effectively eliminating cross-contamination of results.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/image6.png}
+\caption{Context-Aware Parsing for Differentiating Hematological and Urinalysis Biomarkers.}\label{fig:context_aware_parsing}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/image7.png}
+\caption{AI-Generated Clinical Recommendations and Lifestyle Guidance.}\label{fig:clinical_recommendations}
+\end{figure}
+
+\subsection{Medical PDF Report Generation}\label{sec:medical_pdf_report_generation}
+
+\subsubsection{Architectural Framework}\label{sec:architectural_framework}
+
+The report generation engine is built on the ReportLab Platypus framework. It serves as the final output stage of the clinical pipeline, transforming digital analysis into a portable, professional document. The module is invoked both from the generate\_medical\_report LangChain tool (which saves the report data as a JSON file in the system temporary directory) and from the Gradio interface (which reads that JSON file when the user clicks the Download PDF button).
+
+\subsubsection{Multilingual Rendering Challenges}\label{sec:multilingual_rendering_challenges}
+
+Standard PDF libraries often struggle with the complex ligatures and Right-to-Left (RTL) nature of the Arabic script. The El-Mostawsaf engine implements a three-tier rendering pipeline:
+
+\begin{itemize}
+    \item Contextual Shaping: Using arabic-reshaper to select correct character forms based on position.
+    \item Bi-Directional Reordering: Using the python-bidi algorithm to handle mixed Arabic and English (e.g., medical units) correctly.
+    \item Font Family Registration: A custom registry ensures that Bold and Regular weights are correctly mapped to the same font family, preventing the common "Font Family Not Found" exceptions in ReportLab.
+\end{itemize}
+
+\subsubsection{Agent-Gradio Data Bridge}\label{sec:agentgradio_data_bridge}
+
+A two-part bridge was implemented to connect the LangChain agent's report generation with the Gradio PDF download button. When the agent invokes generate\_medical\_report, the tool serializes all report fields (patient name, age, gender, consultation summary, lab results, image findings, and recommendations) as a JSON file at a fixed temporary path (/tmp/elmostawsaf\_last\_report.json). When the user clicks the Gradio PDF button, generate\_report\_gradio() first attempts to read this JSON file; if found, it passes the structured data directly to pdf\_generator.py, producing an exact PDF rendition of the agent's report. If the file is absent (no report has been generated in the current session), the function falls back to reconstructing the report content from the Gradio chat history.
+
+\subsection{System Integration and Deployment}\label{sec:system_integration_and_deployment}
+
+\subsubsection{Containerization with Docker}\label{sec:containerization_with_docker}
+
+To ensure "Write Once, Run Anywhere" portability, the entire platform is containerized using a multi-stage Dockerfile based on python:3.10-slim. PyTorch is installed separately from the rest of the requirements to leverage Docker layer caching. Model weights are excluded from the image (via .dockerignore) and mounted as read-only Docker volumes, keeping the image size below 3 GB. A docker-compose.gpu.yml override file enables NVIDIA GPU passthrough through the nvidia-container-toolkit when available.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{figures/image9.png}
+\caption{Docker Containerization and Image Management for the El-Mostawsaf Platform.}\label{fig:docker_containerization}
+\end{figure}
+
+\subsubsection{Cloud Deployment (Modal Labs)}\label{sec:cloud_deployment_modal_labs}
+
+For robust, scalable, and cost-effective deployment, El-Mostawsaf leverages Modal Labs as its serverless cloud infrastructure. Modal provides a Python-native platform for deploying and scaling AI applications, abstracting away complex infrastructure management. While initial experimentation and model fine-tuning were conducted on Google Colab to leverage its free GPU resources, Modal serves as the production-grade environment for the platform.
+
+Modal's architecture facilitates:
+
+\begin{itemize}
+    \item Serverless Orchestration: The FastAPI backend and the MedGemma vision model are deployed as independent serverless functions, allowing for dynamic scaling based on demand.
+    \item GPU Provisioning: Modal dynamically provisions A10G GPUs for inference tasks, ensuring high performance for the MedGemma model without requiring persistent GPU instances, thereby optimizing operational costs.
+    \item Persistent Volumes: Model weights and other large assets are stored in Modal's persistent volumes, enabling rapid cold starts and efficient loading of the MedGemma model (approximately 45 seconds for 4-bit quantized MedGemma-4B on an A10G GPU, with inference completing in 10–15 seconds per image).
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/image10.png}
+\caption{Serverless Cloud Deployment and Orchestration on Modal Labs.}\label{fig:cloud_deployment}
+\end{figure}
+
+\subsection{Gradio Front-end}\label{sec:gradio_frontend}
+
+\subsubsection{Unified Conversational Interface}\label{sec:unified_conversational_interface}
+
+A specialized Gradio front-end interface, mounted via gr.mount\_gradio\_app(), provides an accessible, Right-to-Left (RTL) supported Arabic environment for medical users. This interface facilitates multi-modal interactions, allowing users to chat via text or upload medical documents/images for automated analysis. The system also incorporates guardrails, such as a disclaimer advising users that the assistant is for educational purposes and not a substitute for professional medical advice.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/image11.png}
+\caption{El-Mostawsaf Unified Arabic Conversational Interface.}\label{fig:arabic_conversational_interface}
+\end{figure}
+
+\subsubsection{Intent Classification and Domain Restriction Guardrails}\label{sec:intent_classification_and_domain_restriction_guardrails}
+
+The AgentExecutor is configured to perform Intent Classification, ensuring that it only invokes medical tools (like company\_knowledge\_tool or analyze\_lab\_report) when relevant. A "Hard Refusal" mechanism is integrated for out-of-domain queries (e.g., sports results or cooking instructions) to preserve the professional integrity of the healthcare platform. This prevents the generation of non-professional content and ensures that the token budget is strictly reserved for healthcare-related processing.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/image12.png}
+\caption{Implementation of Domain-Specific Guardrails and Intent Classification.}\label{fig:domain_guardrails}
+\end{figure}
+
+\subsubsection{Automated Appointment Booking System}\label{sec:automated_appointment_booking_system}
+
+A specialized book\_consultation\_tool within the LangChain Agent orchestrates an automated appointment booking system. This tool validates user inputs such as specialty, date, and contact information, and successfully generates a structured booking summary including a unique Reference ID, ensuring data integrity before passing it to the healthcare platform’s backend.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/image13.png}
+\caption{Automated Clinical Consultation Booking and Validation Workflow.}\label{fig:booking_workflow}
+\end{figure}
+
+\subsection{Technical Challenges and Engineering Resolutions}\label{sec:technical_challenges_and_engineering_resolutions}
+
+\begin{longtable}{p{0.30\textwidth} p{0.62\textwidth}}
+\toprule
+\textbf{Technical Challenge} & \textbf{Resolution Strategy} \\
+\midrule
+\endhead
+CUDA bf16 support check crashes on CPU-only PyTorch builds & Wrapped torch.cuda.is\_bf16\_supported() inside an explicit if DEVICE == "cuda": guard to prevent module-level execution on CPU-only environments. \\
+early\_stopping\_method="generate" not supported in installed LangChain version & Removed the unsupported parameter entirely; compensated with max\_iterations=3 and explicit system prompt directives preventing multi-step tool loops. \\
+MedGemma LoRA adapter incorrectly treated as a standalone model (404 error) & Corrected the loading sequence: load the base model with AutoModelForImageTextToText, then apply PeftModel.from\_pretrained, followed by merge\_and\_unload(). \\
+Vision inference blocks the async FastAPI event loop (2–5 min per image on CPU) & Executed all vision inference inside concurrent.futures.ThreadPoolExecutor with a 480-second timeout to prevent event loop starvation. \\
+RBC false positive: urine RBC/HPF incorrectly flagged against blood RBC range & Implemented section-aware report splitting: hematological biomarker parsing is restricted to the text preceding the first urine section marker. \\
+413 Payload Too Large errors from Groq API (8,000 TPM free-tier limit) & Implemented compact system prompt (\textasciitilde{}435 tokens), 4-message window memory, and a 4,000-character hard input limit via a custom \_trim\_input() function. \\
+Gradio PDF download button produces different content than the agent's report & Implemented a JSON-based data bridge: the agent tool writes all report fields to /tmp/elmostawsaf\_last\_report.json; the Gradio callback reads this file first. \\
+ReportLab raises "Can't determine font family" exception on bold text & Registered the same Arabic font file under two names (Arabic and Arabic-Bold) and declared an explicit font family with registerFontFamily(). \\
+transformers >= 5.0 conflicts with Gradio and sentence-transformers & Pinned transformers==4.46.3, sentence-transformers==3.3.1, and huggingface-hub<1.0 to satisfy all three dependency constraints simultaneously. \\
+Vision module not found at runtime (503 Service Unavailable) & Implemented a multi-path import search for the vision/ package; the specific ImportError is surfaced in the 503 response body to enable rapid diagnosis. \\
+\bottomrule
+\caption{Technical Challenges Encountered During Development and Their Corresponding Engineering Resolutions}\label{tab:technical_challenges}\\
+\end{longtable}
+
+\subsection{Chapter Summary}\label{sec:chapter_summary}
+
+This chapter has documented the data acquisition, preprocessing workflows, and the technical implementation of the AI-powered backend for the El-Mostawsaf platform. The system demonstrates the effective integration of multiple AI paradigms—retrieval-augmented generation, instruction-tuned vision-language modeling, rule-based clinical decision support, and programmatic document generation—within a single, cohesive application architecture. The principal technical contributions of this backend implementation include:
+
+\begin{itemize}
+    \item Hybrid FAISS + BM25 Retriever: A multilingual dense-sparse ensemble retriever that maintains retrieval precision across Arabic and English queries.
+    \item Fine-Tuned MedGemma-4B: A LoRA-adapted vision-language model capable of producing structured Arabic medical image analyses grounded in domain-specific training data.
+    \item Two-Stage Vision Pipeline: A novel pipeline combining MedGemma-4B visual grounding with Groq LLM Arabic prose reformulation, yielding clinically accurate and linguistically fluent outputs.
+    \item Section-Aware Laboratory Analyser: A rule-based clinical CDSS with explicit false-positive prevention logic, ensuring reliable biomarker interpretation across mixed blood and urine reports.
+    \item Arabic PDF Report Engine: A fully formatted, right-to-left Arabic PDF generator using ReportLab with proper Unicode glyph shaping and bidirectional text rendering.
+    \item Unified API Gateway: A FastAPI-based deployment configuration that integrates backend tools, agentic logic, and the user interface.
+\end{itemize}
+The resolution of version compatibility conflicts, token budget constraints, cross-section parsing ambiguities, and the agent-to-Gradio data bridge represents the practical software engineering contribution of this work—translating state-of-the-art academic AI models into a robust, deployable, and clinically coherent healthcare application.

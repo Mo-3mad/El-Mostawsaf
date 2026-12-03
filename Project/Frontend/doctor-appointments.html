@@ -1,0 +1,2292 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Appointments - El-Mostawsaf</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+        crossorigin="anonymous" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        (async function() {
+            if (window.location.href.includes('maintenance.html')) return;
+            try {
+                const res = await fetch('https://el-mostawsaf-backend.vercel.app/api/settings/public');
+                const data = await res.json();
+                if (data.success) {
+                    const settings = JSON.parse(localStorage.getItem('system_settings') || '{}');
+                    data.data.forEach(s => settings[s.key] = (s.value === 'true' || s.value === true));
+                    localStorage.setItem('system_settings', JSON.stringify(settings));
+                    if (settings['maintenance_mode_enabled']) {
+                        window.location.href = 'maintenance.html';
+                    }
+                }
+            } catch(e) {}
+        })();
+    </script>
+    <link rel="stylesheet" href="css/main.css">
+    <style>
+        .admin-navbar {
+            background: linear-gradient(135deg, #7C3AED, #9333EA) !important;
+        }
+
+        .admin-badge-nav {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 0.2rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .tag-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            padding: 0.5rem;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            min-height: 42px;
+            align-items: center;
+        }
+
+        .tag-chip {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(124, 58, 237, 0.1);
+            color: #7C3AED;
+            padding: 0.25rem 0.6rem;
+            border-radius: 16px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            border: 1px solid rgba(124, 58, 237, 0.2);
+        }
+
+        .tag-chip .tag-close {
+            margin-left: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            line-height: 1;
+            opacity: 0.6;
+            transition: 0.2s;
+        }
+
+        .tag-chip .tag-close:hover {
+            opacity: 1;
+            color: #ef4444;
+        }
+
+        .tag-input-field {
+            border: none;
+            background: transparent;
+            outline: none;
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            flex-grow: 1;
+            min-width: 120px;
+        }
+
+        .appt-table {
+            width: 100%;
+            table-layout: fixed;
+            border-collapse: separate;
+            border-spacing: 0;
+            min-width: 1000px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .appt-table thead {
+            background: linear-gradient(135deg, #7C3AED, #9333EA);
+            color: white;
+        }
+
+        .appt-table th {
+            padding: 1rem 1.25rem;
+            text-align: left;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .appt-table td {
+            padding: 0.875rem 1.25rem;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.875rem;
+            color: var(--text-primary);
+            vertical-align: middle;
+        }
+
+        .appt-table tbody tr:hover {
+            background: var(--gray-light);
+        }
+
+        .appt-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .filter-bar {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-bar input,
+        .filter-bar select {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+
+        /* Stats Cards */
+        .stat-card-custom {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-lg);
+            padding: 1.75rem 1.5rem;
+            transition: var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+        }
+
+        .stat-card-custom:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--card-shadow-hover);
+        }
+
+        .stat-icon-wrapper {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .icon-blue {
+            background: rgba(124, 58, 237, 0.1);
+            color: #7C3AED;
+        }
+
+        .icon-orange {
+            background: rgba(245, 158, 11, 0.1);
+            color: #f59e0b;
+        }
+
+        .icon-green {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+        }
+
+        .icon-red {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+        }
+
+        /* Zoom Call Modal */
+        .call-modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.95);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Ensure Bootstrap Modals appear above the call modal */
+        .modal-backdrop {
+            z-index: 2050 !important;
+        }
+        .modal {
+            z-index: 2055 !important;
+        }
+
+        .call-modal-overlay.open {
+            display: flex;
+        }
+
+        .video-feed {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 16px;
+            background: #020617;
+        }
+
+        .control-btn {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .control-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: scale(1.05);
+        }
+
+        .control-btn.btn-hangup {
+            background: #ef4444;
+            border: none;
+        }
+
+        .control-btn.btn-hangup:hover {
+            background: #dc2626;
+        }
+    </style>
+</head>
+
+<body>
+    <script>
+        let TOKEN = null;
+        let userObj = {};
+
+        (function () {
+            if (localStorage.getItem('theme') === 'dark') {
+                document.body.setAttribute('data-theme', 'dark');
+            }
+            try {
+                const docToken = localStorage.getItem('token');
+                let docUser = {};
+                try {
+                    docUser = JSON.parse(localStorage.getItem('user') || '{}') || {};
+                } catch (e) { }
+
+                if (docToken && docUser && docUser.role === 'doctor') {
+                    TOKEN = docToken;
+                    userObj = docUser;
+                } else {
+                    window.location.href = 'doctor-login.html';
+                }
+                localStorage.setItem('active_portal', 'doctor');
+            } catch (err) {
+                console.error("Auth guard error:", err);
+                window.location.href = 'doctor-login.html';
+            }
+        })();
+    </script>
+
+    <!-- Navbar Container -->
+    <div class="container mt-3">
+        <nav class="navbar admin-navbar" id="dynamic-navbar"></nav>
+    </div>
+
+    <div class="page-header">
+        <div class="container">
+            <h1>My Appointments</h1>
+            <p>Manage and connect with your scheduled patients</p>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <main class="container mb-5">
+
+
+
+        <!-- Filters Section -->
+        <!-- Filters Section -->
+        <section class="filter-bar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+            <div class="d-flex align-items-center gap-2">
+                <i class="fas fa-filter" style="color: #7C3AED;"></i>
+                <input type="text" id="search-input" class="form-control" placeholder="Search patient, phone..." style="width:250px;" oninput="filterAppts()">
+                <input type="date" id="filter-date" onchange="filterAppts()" class="form-control" style="width:170px;">
+                <select id="filter-status" onchange="filterAppts()" class="form-select" style="width:160px;">
+                    <option value="">All Statuses</option>
+                    <option value="scheduled">Scheduled</option>
+                    <option value="completed">Completed</option>
+                    <option value="cancelled">Cancelled</option>
+                </select>
+                <button class="btn btn-outline-secondary" onclick="clearFilters()">
+                    <i class="fas fa-times"></i> Clear
+                </button>
+            </div>
+            <div>
+                <button class="btn btn-primary" onclick="openBookModal()" style="background:#7C3AED; border:none; font-weight:600;">
+                    <i class="fas fa-plus"></i> Book Appointment
+                </button>
+            </div>
+        </section>
+
+        <!-- Appointments Table Section -->
+        <section class="table-responsive">
+            <table class="appt-table">
+                <thead>
+                    <tr>
+                        <th style="width: 60px;">#</th>
+                        <th style="width: 280px;">Patient</th>
+                        <th style="width: 130px;">Date & Time</th>
+                        <th style="width: 110px;">Duration</th>
+                        <th style="width: 130px;">Type</th>
+                        <th style="width: 150px;">Notes</th>
+                        <th style="width: 140px;">Status</th>
+                        <th style="width: auto;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="appts-tbody">
+                    <tr>
+                        <td colspan="8" style="text-align:center;padding:3rem;">
+                            <i class="fas fa-spinner fa-spin fa-2x" style="color:#7c3aed;"></i>
+                            <p class="mt-2 text-secondary mb-0">Loading appointments...</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+        <div id="load-more-container" style="text-align:center; padding:1rem; display:none;">
+            <button id="load-more-btn" class="btn" onclick="loadMoreAppts()" style="background:#7C3AED; color:white; border:none; border-radius:20px; padding:0.5rem 1.5rem; font-weight:600;">
+                <i class="fas fa-chevron-down"></i> Load More
+            </button>
+        </div>
+    </main>
+
+    <!-- LIVE VIDEO CALL OVERLAY MODAL -->
+    <div class="call-modal-overlay" id="call-modal">
+        <div
+            style="max-width:100%; width:98%; height:96vh; background:#0f172a; border:1px solid rgba(255,255,255,0.1); display:flex; flex-direction:column; overflow:hidden; border-radius:24px; position:relative; box-shadow:0 25px 50px -12px rgba(0, 0, 0, 0.5);">
+
+            <!-- Call Header -->
+            <div
+                style="padding:1.25rem 2rem; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,0.08); background:rgba(15,23,42,0.95); z-index:10;">
+                <div style="display:flex; align-items:center; gap:0.75rem;">
+                    <span id="live-call-badge"
+                        style="background:#ef4444; color:white; font-size:0.75rem; font-weight:700; padding:0.2rem 0.6rem; border-radius:20px; animation: pulse 1.5s infinite;">LIVE
+                        CALL</span>
+                    <h5 style="margin:0; color:white; font-weight:700;" id="call-patient-name">Patient Consultation</h5>
+                </div>
+                <div style="display:flex; align-items:center; gap:1.5rem;">
+                    <div style="color:rgba(255,255,255,0.6); font-size:0.9rem; font-weight:600; font-family:monospace;"
+                        id="call-timer">00:00</div>
+                    <button type="button" class="btn-close btn-close-white" aria-label="Close"
+                        onclick="closeModalOnly()"></button>
+                </div>
+            </div>
+
+            <!-- Workspace Section -->
+            <div style="flex:1; display:flex; overflow:hidden;">
+
+                <!-- Left: Video Feeds -->
+                <div id="video-panel"
+                    style="flex:1; background:#020617; display:flex; flex-direction:column; padding:1.25rem; gap:1.25rem; position:relative;">
+
+                    <div id="remote-video-container"
+                        style="flex:1; background:#090d16; border-radius:16px; border:1px solid rgba(255,255,255,0.05); position:relative; overflow:hidden;">
+                        <div id="remote-video-placeholder"
+                            style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; color:white; z-index:2; background:#090d16;">
+                            <i class="fas fa-spinner fa-spin fa-2x mb-3" style="color:#7c3aed;"></i>
+                            <h6 style="font-weight:600; margin:0;">Waiting for the patient to connect...</h6>
+                            <p style="font-size:0.8rem; color:rgba(255,255,255,0.4); margin:0.25rem 0 0 0;">Please keep
+                                this window open</p>
+                        </div>
+                    </div>
+
+                    <div id="local-video-container"
+                        style="width:220px; height:165px; background:#1e293b; border-radius:16px; border:2px solid #7c3aed; position:absolute; bottom:6rem; right:2rem; overflow:hidden; box-shadow:0 15px 30px rgba(0,0,0,0.5); z-index:5;">
+                        <div
+                            style="position:absolute; bottom:0.5rem; left:0.5rem; background:rgba(0,0,0,0.6); color:white; font-size:0.7rem; padding:0.2rem 0.4rem; border-radius:4px; z-index:6;">
+                            You (Doctor)</div>
+                    </div>
+
+                    <!-- Call Controls Footer (inside video area) -->
+                    <div
+                        style="padding:1rem; display:flex; justify-content:center; gap:1.25rem; background:rgba(15,23,42,0.6); border-radius:16px; align-items:center; z-index:10;">
+                        <button class="control-btn" onclick="toggleLocalMic()">
+                            <i class="fas fa-microphone" id="mic-icon"></i>
+                        </button>
+                        <button class="control-btn" onclick="toggleLocalCam()">
+                            <i class="fas fa-video" id="cam-icon"></i>
+                        </button>
+                        <button class="control-btn btn-hangup" onclick="hangupConsultation()">
+                            <i class="fas fa-phone-slash"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right: Context Panel -->
+                <div id="context-panel"
+                    style="width: 450px; background: var(--card-bg); border-left: 1px solid var(--border-color); display:flex; flex-direction:column; color: var(--text-primary);">
+                    <ul class="nav nav-tabs px-3 pt-3" id="callTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="history-tab" data-bs-toggle="tab"
+                                data-bs-target="#history-pane" type="button" role="tab"
+                                style="color:var(--primary-blue);font-weight:600;">Medical History</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="ai-tab" data-bs-toggle="tab" data-bs-target="#ai-pane"
+                                type="button" role="tab" style="color:var(--primary-blue);font-weight:600;">AI
+                                Analysis</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="files-tab" data-bs-toggle="tab" data-bs-target="#files-pane"
+                                type="button" role="tab" style="color:var(--primary-blue);font-weight:600;">Lab
+                                Results</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="report-tab" data-bs-toggle="tab" data-bs-target="#report-pane"
+                                type="button" role="tab" style="color:var(--primary-blue);font-weight:600;">New
+                                Record</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="schedule-tab" data-bs-toggle="tab" data-bs-target="#schedule-pane"
+                                type="button" role="tab" style="color:var(--primary-blue);font-weight:600;">Schedule</button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content flex-grow-1 overflow-auto p-3" id="callTabsContent">
+                        <!-- History Tab -->
+                        <div class="tab-pane fade show active" id="history-pane" role="tabpanel">
+                            <!-- Patient Profile UI -->
+                            <div id="patient-profile-content" class="mb-4 p-3" style="background:rgba(255,255,255,0.03); border:1px solid var(--border-color); border-radius:8px;">
+                                <div class="text-center">
+                                    <i class="fas fa-spinner fa-spin" style="color:var(--primary-blue);"></i>
+                                </div>
+                            </div>
+                            
+                            <h6 style="color:var(--text-secondary); font-size:0.85rem; text-transform:uppercase; margin-bottom:1rem; letter-spacing:0.5px; font-weight:600;">Previous Records</h6>
+                            <div id="patient-history-content">
+                                <div class="text-center p-4">
+                                    <i class="fas fa-spinner fa-spin fa-2x" style="color:var(--primary-blue);"></i>
+                                    <p class="mt-2 text-secondary">Loading patient history...</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- AI Tab -->
+                        <div class="tab-pane fade" id="ai-pane" role="tabpanel">
+                            <div id="patient-ai-content">
+                                <div class="text-center p-4">
+                                    <i class="fas fa-spinner fa-spin fa-2x" style="color:var(--primary-blue);"></i>
+                                    <p class="mt-2 text-secondary">Loading AI analysis...</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Files Tab -->
+                        <div class="tab-pane fade" id="files-pane" role="tabpanel">
+                            <div class="mb-3 d-flex justify-content-between align-items-center">
+                                <h6 class="mb-0" style="font-weight:600;">Patient Lab Results & Images</h6>
+                                <input type="file" id="file-upload-input" style="display:none;"
+                                    onchange="handleFileUpload(event)">
+                                <button class="btn btn-sm btn-outline-primary"
+                                    onclick="document.getElementById('file-upload-input').click()">
+                                    <i class="fas fa-upload me-1"></i> Upload
+                                </button>
+                            </div>
+                            <div id="patient-files-content">
+                                <div class="text-center p-4">
+                                    <i class="fas fa-spinner fa-spin fa-2x" style="color:var(--primary-blue);"></i>
+                                    <p class="mt-2 text-secondary">Loading files...</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Report Tab -->
+                        <div class="tab-pane fade" id="report-pane" role="tabpanel">
+                            <form id="new-record-form" onsubmit="submitCallRecord(event)">
+                                <div class="mb-3">
+                                    <label class="form-label" style="font-size:0.85rem;font-weight:600;color:var(--text-secondary);">Record Title</label>
+                                    <input type="text" class="form-control" id="new-record-title" required placeholder="e.g., General Checkup, Flu, etc...">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label" style="font-size:0.85rem;font-weight:600;color:var(--text-secondary);">Diagnosis Details</label>
+                                    <textarea class="form-control" id="new-record-diag" rows="2" placeholder="Write the diagnosis details..."></textarea>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label" style="font-size:0.85rem;font-weight:600;color:var(--text-secondary);">Required Lab Tests</label>
+                                    <textarea class="form-control" id="new-record-test" rows="2" placeholder="e.g., CBC, Lipid Profile..."></textarea>
+                                </div>
+
+                                <div class="p-3 mb-3" style="background:rgba(255,255,255,0.03); border:1px solid var(--border-color); border-radius:8px;">
+                                    <h6 style="color:var(--text-primary); font-size:0.95rem; margin-bottom:1rem; font-weight:600;"><i class="fas fa-user-injured me-2"></i>Patient Medical Profile Updates</h6>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label" style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:0.25rem;">Chronic Diseases</label>
+                                        <div id="tags-chronic" class="tag-container" onclick="this.querySelector('input').focus()"></div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label" style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:0.25rem;">Allergies / Sensitivities</label>
+                                        <div id="tags-allergies" class="tag-container" onclick="this.querySelector('input').focus()"></div>
+                                    </div>
+                                    <div class="mb-2">
+                                        <label class="form-label" style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:0.25rem;">Current Medications</label>
+                                        <div id="tags-meds" class="tag-container" onclick="this.querySelector('input').focus()"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Legacy Rx field removed as per user request -->
+
+                                <div id="record-submit-msg" class="mb-2" style="font-size:0.85rem;"></div>
+
+                                <button type="submit" class="btn btn-primary w-100 py-2" id="save-record-btn" style="background:var(--primary-blue);border:none;font-weight:600;">
+                                    <i class="fas fa-save me-1"></i> Save to Patient Account
+                                </button>
+                                <button type="button" class="btn btn-secondary w-100 py-2 mt-2" id="cancel-edit-btn" style="display:none;font-weight:600;" onclick="cancelEditRecord()">
+                                    Cancel Edit
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Schedule Tab -->
+                        <div class="tab-pane fade" id="schedule-pane" role="tabpanel">
+                            <form id="inCallScheduleForm">
+                                <div class="mb-3">
+                                    <label class="form-label" style="font-size:0.85rem;font-weight:600;color:var(--text-secondary);">Appointment Type</label>
+                                    <select class="form-control" id="inCallScheduleType" style="background: var(--bg-primary); border-color: var(--border-color); color: var(--text-primary);">
+                                        <option value="consultation" selected>Consultation (استشارة)</option>
+                                        <option value="disclosure">Disclosure (كشف)</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label" style="font-size:0.85rem;font-weight:600;color:var(--text-secondary);">Date</label>
+                                    <input type="date" class="form-control" id="inCallScheduleDate" onchange="fetchInCallSlots()" style="background: var(--bg-primary); border-color: var(--border-color); color: var(--text-primary);">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label" style="font-size:0.85rem;font-weight:600;color:var(--text-secondary);">Time Slot</label>
+                                    <select class="form-control" id="inCallScheduleTime" style="background: var(--bg-primary); border-color: var(--border-color); color: var(--text-primary);">
+                                        <option value="">Select a date first</option>
+                                    </select>
+                                </div>
+                                <div id="inCallScheduleMsg" class="mb-2" style="font-size:0.85rem;"></div>
+                                <button type="button" class="btn btn-primary w-100 py-2 mb-2" onclick="submitInCallSchedule()" style="background:var(--primary-blue);border:none;font-weight:600;">
+                                    <i class="fas fa-calendar-plus me-1"></i> Book Appointment
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary w-100 py-2" onclick="markNoNextConsultation()" style="font-weight:600;">
+                                    <i class="fas fa-check-circle me-1"></i> No Next Consultation Needed
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Book Modal -->
+    <div class="modal fade" id="bookModal" tabindex="-1" aria-labelledby="bookModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content" style="background: var(--card-bg); color: var(--text-primary); border: 1px solid var(--border-color);">
+                <div class="modal-header" style="border-bottom: 1px solid var(--border-color);">
+                    <h5 class="modal-title" id="bookModalLabel">Book New Appointment</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="filter: var(--theme-invert, invert(0));"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="bookForm">
+                        <div class="mb-3">
+                            <label for="bookPatient" class="form-label" style="font-weight:600;">Patient</label>
+                            <input type="text" id="patientSearchInput" class="form-control mb-2" placeholder="Type to search patients..." oninput="filterBookSelect('patientSearchInput', 'bookPatient')" style="background: var(--bg-primary); color: var(--text-primary); border-color: var(--border-color);">
+                            <select class="form-control" id="bookPatient" required style="background: var(--bg-primary); color: var(--text-primary); border-color: var(--border-color);">
+                                <option value="">Loading patients...</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="bookType" class="form-label" style="font-weight:600;">Appointment Type</label>
+                            <select class="form-control" id="bookType" required style="background: var(--bg-primary); color: var(--text-primary); border-color: var(--border-color);">
+                                <option value="disclosure">Disclosure (كشف)</option>
+                                <option value="consultation">Consultation (استشارة)</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="bookDate" class="form-label" style="font-weight:600;">Date</label>
+                            <input type="date" class="form-control" id="bookDate" required onchange="fetchBookingSlots()" style="background: var(--bg-primary); color: var(--text-primary); border-color: var(--border-color);">
+                        </div>
+                        <div class="mb-3">
+                            <label for="bookTime" class="form-label" style="font-weight:600;">Available Time Slots</label>
+                            <select class="form-control" id="bookTime" required style="background: var(--bg-primary); color: var(--text-primary); border-color: var(--border-color);">
+                                <option value="">Select a date first</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="bookDuration" class="form-label" style="font-weight:600;">Duration (Minutes)</label>
+                            <input type="number" class="form-control" id="bookDuration" value="30" min="30" step="30" readonly style="background: var(--gray-light); color: var(--text-secondary); border-color: var(--border-color); cursor: not-allowed;">
+                        </div>
+                        <div class="mb-3">
+                            <label for="bookNotes" class="form-label" style="font-weight:600;">Notes (Optional)</label>
+                            <textarea class="form-control" id="bookNotes" rows="2" style="background: var(--bg-primary); color: var(--text-primary); border-color: var(--border-color);"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer" style="border-top: 1px solid var(--border-color);">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="submitBooking()" style="background: #7C3AED; border: none;">Book Appointment</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reschedule Modal -->
+    <div class="modal fade" id="rescheduleModal" tabindex="-1" aria-labelledby="rescheduleModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content" style="background: var(--card-bg); color: var(--text-primary); border: 1px solid var(--border-color);">
+                <div class="modal-header" style="border-bottom: 1px solid var(--border-color);">
+                    <h5 class="modal-title" id="rescheduleModalLabel">Reschedule Appointment</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="filter: var(--theme-invert, invert(0));"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="rescheduleForm">
+                        <input type="hidden" id="rescheduleApptId">
+                        <div class="mb-3">
+                            <label for="rescheduleDate" class="form-label" style="font-weight:600;">New Date</label>
+                            <input type="date" class="form-control" id="rescheduleDate" required onchange="fetchAvailableSlots()" style="background: var(--bg-primary); color: var(--text-primary); border-color: var(--border-color);">
+                        </div>
+                        <div class="mb-3">
+                            <label for="rescheduleTime" class="form-label" style="font-weight:600;">Available Time Slots</label>
+                            <select class="form-control" id="rescheduleTime" required style="background: var(--bg-primary); color: var(--text-primary); border-color: var(--border-color);">
+                                <option value="">Select a date first</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="rescheduleDuration" class="form-label" style="font-weight:600;">Duration (Minutes)</label>
+                            <input type="number" class="form-control" id="rescheduleDuration" value="30" min="30" step="30" readonly style="background: var(--gray-light); color: var(--text-secondary); border-color: var(--border-color); cursor: not-allowed;">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer" style="border-top: 1px solid var(--border-color);">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="submitReschedule()" style="background: #00BCD4; border: none;">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- End Call Consultation Modal -->
+    <div class="modal fade" id="endCallConsultationModal" tabindex="-1" aria-labelledby="endCallConsultationModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog">
+            <div class="modal-content" style="background: var(--card-bg); color: var(--text-primary); border: 1px solid var(--border-color);">
+                <div class="modal-header" style="border-bottom: 1px solid var(--border-color);">
+                    <h5 class="modal-title" id="endCallConsultationModalLabel">Schedule Follow-up Consultation</h5>
+                </div>
+                <div class="modal-body">
+                    <p style="font-weight: 500; font-size: 1rem;">Does the patient need a follow-up consultation?</p>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1.5rem;">Select an available time slot to book a consultation, or select "No Consultation Needed" to end the call.</p>
+                    <form id="consultationForm">
+                        <div class="mb-3">
+                            <label for="consultationDate" class="form-label" style="font-weight:600;">Consultation Date</label>
+                            <input type="date" class="form-control" id="consultationDate" onchange="fetchConsultationSlots()" style="background: var(--bg-primary); color: var(--text-primary); border-color: var(--border-color);">
+                        </div>
+                        <div class="mb-3">
+                            <label for="consultationTime" class="form-label" style="font-weight:600;">Available Time Slots</label>
+                            <select class="form-control" id="consultationTime" style="background: var(--bg-primary); color: var(--text-primary); border-color: var(--border-color);">
+                                <option value="">Select a date first</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer" style="border-top: 1px solid var(--border-color); justify-content: space-between;">
+                    <button type="button" class="btn btn-outline-secondary" onclick="submitNoConsultation()">No Consultation Needed</button>
+                    <button type="button" class="btn btn-primary" onclick="submitConsultation()" style="background: #f59e0b; border: none; font-weight: 600;">Schedule & End Call</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://download.agora.io/sdk/release/AgoraRTC_N-4.20.0.js"></script>
+    <script src="js/api.js"></script>
+    <script>
+        const API = 'https://el-mostawsaf-backend.vercel.app/api';
+        // TOKEN and userObj are already initialized at the top of the file
+
+        let allAppts = [];
+        let currentOffset = 0;
+
+        function loadMoreAppts() {
+            currentOffset += 15;
+            loadAppointments(false);
+        }
+
+        // Agora state
+        let agoraClient = null;
+        let localAudioTrack = null;
+        let localVideoTrack = null;
+        let micMuted = false;
+        let camMuted = false;
+        let remoteUserJoined = false;
+
+        let activeCallAppointmentId = null;
+        let callTimerInterval = null;
+        let callSeconds = 0;
+        let appointmentsPollInterval = null;
+
+        function toggleTheme() {
+            const body = document.body; const icon = document.getElementById('theme-icon');
+            if (body.getAttribute('data-theme') === 'dark') {
+                body.removeAttribute('data-theme');
+                icon.className = 'fas fa-moon';
+                localStorage.setItem('theme', 'light');
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                icon.className = 'fas fa-sun';
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        function renderNavbar() {
+            const nav = document.getElementById('dynamic-navbar');
+            if (!nav) return;
+
+            const themeIcon = localStorage.getItem('theme') === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+            nav.innerHTML = `
+                <div class="nav-left">
+                    <div style="display:flex;align-items:center;gap:0.75rem;">
+                        <h4 class="logo">El-Mostawsaf</h4>
+                        <span class="admin-badge-nav" style="margin:0;">DOCTOR</span>
+                    </div>
+                    <ul class="nav-links" style="margin-left:1.5rem;">
+                        <li><a href="doctor-dashboard.html" style="color:white;">Dashboard</a></li>
+                        <li class="active"><a href="doctor-appointments.html" style="color:white;">Appointments</a></li>
+                        <li><a href="doctor-profile.html" style="color:white;">Profile</a></li>
+                    </ul>
+                </div>
+                <div class="nav-right" style="display:flex; align-items:center; gap: 1rem;">
+                    <a href="doctor-profile.html" style="text-decoration:none; color:white; font-weight: 600; font-size: 0.95rem; display: flex; align-items: center; gap: 0.5rem; transition: opacity 0.2s;" onmouseover="this.style.opacity=0.8" onmouseout="this.style.opacity=1">
+                        ${userObj.profile_photo ? 
+                            `<img src="${userObj.profile_photo}" alt="Doctor" style="width:32px; height:32px; border-radius:50%; object-fit:cover; border:2px solid rgba(255,255,255,0.2);">` : 
+                            `<i class="fas fa-user-md" style="font-size: 1.1rem; color: #E0F7FA; padding:0; background:transparent;"></i>`
+                        }
+                        Dr. ${userObj.name || 'Doctor'}
+                    </a>
+                    <div style="width: 1px; height: 24px; background: rgba(255,255,255,0.2);"></div>
+                    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Theme">
+                        <i class="${themeIcon}" id="theme-icon"></i>
+                    </button>
+                    <i class="fa-solid fa-right-from-bracket" onclick="handleLogout()" style="cursor:pointer; margin-left:0.25rem;" title="Logout"></i>
+                </div>
+            `;
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = 'doctor-login.html';
+        }
+
+        async function loadAppointments(reset = true, isPolling = false) {
+            if (reset) {
+                currentOffset = 0;
+                if (!isPolling) {
+                    document.getElementById('appts-tbody').innerHTML = `<tr><td colspan="8" style="text-align:center;padding:2rem;"><i class="fas fa-spinner fa-spin fa-2x" style="color:var(--accent-color);"></i></td></tr>`;
+                }
+            }
+            const searchEl = document.getElementById('search-input');
+            const search = searchEl ? searchEl.value : '';
+            const dateEl = document.getElementById('filter-date');
+            const date = dateEl ? dateEl.value : '';
+            const statusEl = document.getElementById('filter-status');
+            const status = statusEl ? statusEl.value : '';
+            
+            let queryParams = `?limit=15&offset=${currentOffset}`;
+            if (search) queryParams += `&search=${encodeURIComponent(search)}`;
+            if (date) queryParams += `&date=${encodeURIComponent(date)}`;
+            if (status) queryParams += `&status=${encodeURIComponent(status)}`;
+            
+            try {
+                const res = await fetch(`${API}/appointments${queryParams}`, {
+                    headers: { 'Authorization': `Bearer ${TOKEN}` }
+                });
+                const data = await res.json();
+                const newAppts = data.data || [];
+                
+                if (reset) {
+                    allAppts = newAppts;
+                } else {
+                    allAppts = [...allAppts, ...newAppts];
+                }
+                
+                renderTable(allAppts);
+                
+                const btnContainer = document.getElementById('load-more-container');
+                if (btnContainer) {
+                    if (newAppts.length === 15) {
+                        btnContainer.style.display = 'block';
+                    } else {
+                        btnContainer.style.display = 'none';
+                    }
+                }
+            } catch (err) {
+                console.error("Error loading appointments:", err);
+                const tbody = document.getElementById('appts-tbody');
+                tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--danger-red);padding:2rem;">Failed to connect to backend server.</td></tr>`;
+            }
+        }
+
+        function badgeClass(s) {
+            return {
+                scheduled: 'badge-pending',
+                completed: 'badge-stable',
+                cancelled: 'badge-critical'
+            }[s.toLowerCase()] || 'badge-pending';
+        }
+
+        function renderTable(list) {
+            const tbody = document.getElementById('appts-tbody');
+            tbody.innerHTML = '';
+
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:2rem;color:var(--text-secondary);">No appointments found.</td></tr>`;
+                return;
+            }
+
+            list.forEach((appt, idx) => {
+                let localDate = '—', localTime = '—';
+                if (appt.appointment_time) {
+                    const d = new Date(appt.appointment_time);
+                    localDate = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                    localTime = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+                }
+                const patName = appt.patient ? appt.patient.name : '—';
+                const duration = (appt.duration || 30) + ' min';
+                const notes = appt.notes || '—';
+                const rawStatus = appt.status || 'scheduled';
+                const status = rawStatus.toUpperCase();
+                const type = (appt.type || 'disclosure').toUpperCase();
+                const typeBadgeColor = type === 'CONSULTATION' ? '#f59e0b' : '#3b82f6';
+                const typeBadgeBg = type === 'CONSULTATION' ? 'rgba(245,158,11,0.1)' : 'rgba(59,130,246,0.1)';
+
+                let actionButton = '';
+                
+                // Helper to get system settings safely without api.js
+                let isTelemedicineEnabled = true;
+                try {
+                    const settings = JSON.parse(localStorage.getItem('system_settings') || 'null');
+                    if (settings !== null && settings['telemedicine_enabled'] !== undefined) {
+                        isTelemedicineEnabled = settings['telemedicine_enabled'];
+                    }
+                } catch(e) {}
+                
+                if (rawStatus.toLowerCase() === 'scheduled') {
+                    if (isTelemedicineEnabled) {
+                        actionButton = `
+                            <button class="btn btn-sm btn-success" onclick="startCall('${appt.id}', '${patName}', '${appt.patient?.id || ''}')" style="border-radius: 8px; font-weight: 600; padding: 0.4rem 0.8rem; background:#10b981; border:none; transition: all 0.2s;">
+                                <i class="fas fa-video me-1"></i> Start Call
+                            </button>
+                        `;
+                    } else {
+                        actionButton = `
+                            <button class="btn btn-sm btn-secondary" disabled style="border-radius: 8px; font-weight: 600; padding: 0.4rem 0.8rem;" title="Telemedicine is currently disabled">
+                                <i class="fas fa-video-slash me-1"></i> Video Disabled
+                            </button>
+                        `;
+                    }
+                } else {
+                    actionButton = `
+                        <button class="btn btn-sm btn-outline-primary" onclick="openRecordsOnly('${appt.patient?.id || ''}', '${patName}')" style="border-radius: 8px; font-weight: 600; padding: 0.4rem 0.8rem;">
+                            <i class="fas fa-folder-open me-1"></i> Patient Records
+                        </button>
+                    `;
+                }
+
+                if (rawStatus.toLowerCase() === 'scheduled') {
+                    actionButton += `
+                        <button class="btn btn-sm" onclick="openRescheduleModal('${appt.id}', '${appt.appointment_time}', ${appt.duration})" style="border-radius: 8px; font-weight: 600; padding: 0.4rem 0.8rem; background:#00BCD4; color:white; border:none; margin-left:0.5rem;" title="Reschedule Appointment">
+                            Reschedule
+                        </button>
+                    `;
+                }
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${idx + 1}</td>
+                        <td>
+                            <div style="display:flex;align-items:center;gap:0.5rem;">
+                            <div style="display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:rgba(16,185,129,0.1);color:#10b981;font-weight:bold;flex-shrink:0;overflow:hidden;">
+                                ${appt.patient && appt.patient.profile_photo ? `<img src="${appt.patient.profile_photo}" style="width:100%;height:100%;object-fit:cover;">` : (patName[0] || 'M').toUpperCase()}
+                            </div>
+                                <div>
+                                    <div style="font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:200px;">${patName}</div>
+                                    <div style="font-size:0.75rem;color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:200px;">${appt.patient?.phone || ''}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="white-space: nowrap;">
+                            <div style="font-weight:600;">${localDate}</div>
+                            <div style="font-size:0.8rem;color:var(--text-secondary);">${localTime}</div>
+                        </td>
+                        <td>${duration}</td>
+                        <td><span class="badge" style="background:${typeBadgeBg}; color:${typeBadgeColor}; font-size:0.75rem; padding: 0.4rem 0.6rem;">${type}</span></td>
+                        <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${notes}">${notes}</td>
+                        <td><span class="badge-status ${badgeClass(rawStatus)}">${status}</span></td>
+                        <td style="text-align: left; padding-right: 0;">
+                            <div style="display:flex;gap:0.5rem;justify-content:flex-start;white-space:nowrap;">
+                                ${actionButton}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function filterAppts() {
+            loadAppointments(true);
+        }
+
+        function clearFilters() {
+            document.getElementById('search-input').value = '';
+            document.getElementById('filter-date').value = '';
+            document.getElementById('filter-status').value = '';
+            loadAppointments(true);
+        }
+
+        function closeModalOnly() {
+            document.getElementById('call-modal').classList.remove('open');
+            document.getElementById('new-record-form').reset();
+            document.getElementById('record-submit-msg').textContent = '';
+        }
+
+        function openRecordsOnly(patientId, patName) {
+            activeCallPatientId = patientId;
+            document.getElementById('call-patient-name').textContent = 'Patient Records - ' + patName;
+
+            // Hide video stuff
+            document.getElementById('live-call-badge').style.display = 'none';
+            document.getElementById('call-timer').style.display = 'none';
+            document.getElementById('video-panel').style.display = 'none';
+            document.getElementById('context-panel').style.width = '100%';
+
+            document.getElementById('call-modal').classList.add('open');
+            loadPatientHistory(patientId);
+        }
+
+        // ─── Agora Call Lifecycle ──────────────────────────────────
+        let activeCallPatientId = null;
+        let callNextStepsAddressed = false;
+
+        async function startCall(appointmentId, patientName, patientId) {
+            activeCallAppointmentId = appointmentId;
+            activeCallPatientId = patientId;
+            callNextStepsAddressed = false;
+            remoteUserJoined = false;
+            document.getElementById('call-patient-name').textContent = `Consultation with ${patientName}`;
+
+            // Show call modal
+            document.getElementById('live-call-badge').style.display = 'inline-block';
+            document.getElementById('call-timer').style.display = 'block';
+            document.getElementById('video-panel').style.display = 'flex';
+            document.getElementById('context-panel').style.width = '450px';
+
+            const overlay = document.getElementById('call-modal');
+            overlay.classList.add('open');
+
+            // Load Patient History
+            loadPatientHistory(patientId);
+
+            // Start call timer
+            callSeconds = 0;
+            document.getElementById('call-timer').textContent = "00:00";
+            callTimerInterval = setInterval(() => {
+                callSeconds++;
+                const mins = String(Math.floor(callSeconds / 60)).padStart(2, '0');
+                const secs = String(callSeconds % 60).padStart(2, '0');
+                document.getElementById('call-timer').textContent = `${mins}:${secs}`;
+            }, 1000);
+
+            // Connect Agora
+            const channelName = `appointment_${appointmentId}`;
+            try {
+                // 1. Fetch Agora Token
+                const tokenRes = await fetch(`https://el-mostawsaf-backend.vercel.app/api/agora/token?channelName=${channelName}&uid=0`, {
+                    headers: { 'Authorization': `Bearer ${TOKEN}` }
+                });
+                const tokenData = await tokenRes.json();
+
+                if (!tokenRes.ok || !tokenData.success) {
+                    throw new Error(tokenData.message || "Failed to fetch Agora token");
+                }
+
+                const agoraToken = tokenData.token;
+                const agoraAppId = tokenData.appId;
+
+                // 2. Create and Join Agora RTC Client
+                agoraClient = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
+
+                // Bind Remote Streams listening BEFORE joining to prevent race conditions
+                agoraClient.on("user-joined", (remoteUser) => {
+                    console.log("Remote user joined channel:", remoteUser.uid);
+                    remoteUserJoined = true;
+                });
+
+                agoraClient.on("user-published", async (remoteUser, mediaType) => {
+                    await agoraClient.subscribe(remoteUser, mediaType);
+                    remoteUserJoined = true;
+
+                    if (mediaType === "video") {
+                        document.getElementById('remote-video-placeholder').style.display = 'none';
+                        remoteUser.videoTrack.play('remote-video-container', { fit: 'contain' });
+                    }
+                    if (mediaType === "audio") {
+                        remoteUser.audioTrack.play();
+                    }
+                });
+
+                agoraClient.on("user-unpublished", (remoteUser, mediaType) => {
+                    if (mediaType === "video") {
+                        document.getElementById('remote-video-placeholder').style.display = 'flex';
+                    }
+                });
+
+                agoraClient.on("user-left", (remoteUser) => {
+                    document.getElementById('remote-video-placeholder').style.display = 'flex';
+                    document.getElementById('remote-video-placeholder').innerHTML = '<i class="fas fa-user-slash fa-2x mb-3" style="color:#ef4444;"></i><h6 style="font-weight:600; margin:0;">Patient has left the call.</h6><p style="font-size:0.8rem; color:rgba(255,255,255,0.4); margin:0.25rem 0 0 0;">You can safely finish your notes and hang up.</p>';
+                });
+
+                await agoraClient.join(agoraAppId, channelName, agoraToken, null);
+
+                // 3. Create camera/microphone local tracks
+                [localAudioTrack, localVideoTrack] = await AgoraRTC.createMicrophoneAndCameraTracks();
+
+                // 4. Play local video in the miniature layout
+                localVideoTrack.play('local-video-container');
+
+                // 5. Publish local tracks
+                await agoraClient.publish([localAudioTrack, localVideoTrack]);
+
+                micMuted = false;
+                camMuted = false;
+                document.getElementById('mic-icon').className = "fas fa-microphone";
+                document.getElementById('mic-icon').style.color = "white";
+                document.getElementById('cam-icon').className = "fas fa-video";
+                document.getElementById('cam-icon').style.color = "white";
+
+            } catch (err) {
+                console.error("Agora RTC joining error:", err);
+                alert("Could not initialize video call: " + err.message);
+                hangupConsultation();
+            }
+        }
+
+        async function toggleLocalMic() {
+            if (!localAudioTrack) return;
+            try {
+                micMuted = !micMuted;
+                await localAudioTrack.setMuted(micMuted);
+                const icon = document.getElementById('mic-icon');
+                icon.className = micMuted ? "fas fa-microphone-slash" : "fas fa-microphone";
+                icon.style.color = micMuted ? "#ef4444" : "white";
+            } catch (e) {
+                console.error("Error toggling mic:", e);
+            }
+        }
+
+        async function toggleLocalCam() {
+            if (!localVideoTrack) return;
+            try {
+                camMuted = !camMuted;
+                await localVideoTrack.setMuted(camMuted);
+                const icon = document.getElementById('cam-icon');
+                icon.className = camMuted ? "fas fa-video-slash" : "fas fa-video";
+                icon.style.color = camMuted ? "#ef4444" : "white";
+            } catch (e) {
+                console.error("Error toggling camera:", e);
+            }
+        }
+
+        async function hangupConsultation() {
+            if (activeCallAppointmentId && !callNextStepsAddressed) {
+                // Show consultation modal
+                document.getElementById('consultationDate').value = '';
+                document.getElementById('consultationTime').innerHTML = '<option value="">Select a date first</option>';
+                const modalEl = document.getElementById('endCallConsultationModal');
+                let modal = bootstrap.Modal.getInstance(modalEl);
+                if (!modal) {
+                    modal = new bootstrap.Modal(modalEl, { backdrop: 'static', keyboard: false });
+                }
+                modal.show();
+            } else {
+                performActualHangup();
+            }
+        }
+
+        function markNoNextConsultation() {
+            callNextStepsAddressed = true;
+            const msgEl = document.getElementById('inCallScheduleMsg');
+            msgEl.innerHTML = '<span class="text-success"><i class="fas fa-check-circle"></i> Marked as no next consultation needed! You can now end the call.</span>';
+            setTimeout(() => {
+                msgEl.innerHTML = '';
+            }, 3000);
+        }
+
+        async function submitNoConsultation() {
+            const modalEl = document.getElementById('endCallConsultationModal');
+            const modal = bootstrap.Modal.getInstance(modalEl);
+            if (modal) modal.hide();
+            await performActualHangup();
+        }
+
+        async function fetchInCallSlots() {
+            const date = document.getElementById('inCallScheduleDate').value;
+            const timeSelect = document.getElementById('inCallScheduleTime');
+            timeSelect.innerHTML = '<option value="">Loading...</option>';
+
+            if (!date) {
+                timeSelect.innerHTML = '<option value="">Select a date first</option>';
+                return;
+            }
+
+            try {
+                const doctorId = userObj.id;
+                const res = await fetch(`${API}/doctors/${doctorId}/slots?date=${date}`);
+                if (!res.ok) throw new Error('Failed to fetch slots');
+                const data = await res.json();
+                
+                timeSelect.innerHTML = '';
+                if (data.success && data.data.slots) {
+                    const slots = data.data.slots;
+                    if (slots.length === 0) {
+                        timeSelect.innerHTML = '<option value="">No slots available</option>';
+                    } else {
+                        timeSelect.innerHTML = '<option value="">-- Select Time Slot --</option>' + slots.map(s => {
+                            const disabled = s.available ? '' : 'disabled';
+                            const label = s.available ? s.time_label : `${s.time_label} (Booked)`;
+                            return `<option value="${s.time}" ${disabled}>${label}</option>`;
+                        }).join('');
+                    }
+                } else {
+                    timeSelect.innerHTML = '<option value="">No slots available</option>';
+                }
+            } catch (err) {
+                console.error(err);
+                timeSelect.innerHTML = '<option value="">Error loading slots</option>';
+            }
+        }
+
+        async function submitInCallSchedule() {
+            const type = document.getElementById('inCallScheduleType').value;
+            const date = document.getElementById('inCallScheduleDate').value;
+            const time = document.getElementById('inCallScheduleTime').value;
+            const msgEl = document.getElementById('inCallScheduleMsg');
+            
+            if (!date || !time) {
+                msgEl.innerHTML = '<span class="text-danger">Please select date and time</span>';
+                return;
+            }
+
+            if (!activeCallPatientId) {
+                msgEl.innerHTML = '<span class="text-danger">Could not identify patient from this call</span>';
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API}/appointments`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${TOKEN}` },
+                    body: JSON.stringify({
+                        patient_id: activeCallPatientId,
+                        doctor_id: userObj.id,
+                        appointment_time: time,
+                        appointment_type: type
+                    })
+                });
+
+                if (res.ok) {
+                    callNextStepsAddressed = true;
+                    msgEl.innerHTML = '<span class="text-success">Appointment scheduled successfully! You can now end the call.</span>';
+                    setTimeout(() => {
+                        document.getElementById('inCallScheduleForm').reset();
+                        msgEl.innerHTML = '';
+                    }, 3000);
+                } else {
+                    const error = await res.json();
+                    msgEl.innerHTML = `<span class="text-danger">${error.message || 'Error scheduling appointment'}</span>`;
+                }
+            } catch (err) {
+                console.error(err);
+                msgEl.innerHTML = '<span class="text-danger">Server error</span>';
+            }
+        }
+
+        async function submitConsultation() {
+            const date = document.getElementById('consultationDate').value;
+            const time = document.getElementById('consultationTime').value;
+            if (!date || !time) {
+                alert('Please select date and time for the consultation.');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API}/appointments`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${TOKEN}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        patient_id: activeCallPatientId,
+                        doctor_id: userObj.id,
+                        appointment_time: time,
+                        duration_minutes: 30,
+                        notes: 'Follow-up consultation booked after disclosure call',
+                        appointment_type: 'consultation'
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    const modalEl = document.getElementById('endCallConsultationModal');
+                    const modal = bootstrap.Modal.getInstance(modalEl);
+                    modal.hide();
+                    await performActualHangup();
+                } else {
+                    alert(data.message || 'Error scheduling consultation');
+                }
+            } catch(e) {
+                console.error(e);
+                alert('Network error');
+            }
+        }
+
+        async function fetchConsultationSlots() {
+            const doctorId = userObj.id; // Locked to self
+            const date = document.getElementById('consultationDate').value;
+            const timeSelect = document.getElementById('consultationTime');
+
+            if (!date) {
+                timeSelect.innerHTML = '<option value="">Select a date first</option>';
+                return;
+            }
+
+            timeSelect.innerHTML = '<option value="">Loading slots...</option>';
+            try {
+                const res = await fetch(`${API}/doctors/${doctorId}/slots?date=${date}`);
+                const data = await res.json();
+                if (data.success && data.data.slots) {
+                    const slots = data.data.slots;
+                    if (slots.length === 0) {
+                        timeSelect.innerHTML = '<option value="">No slots available</option>';
+                    } else {
+                        timeSelect.innerHTML = '<option value="">-- Select Time Slot --</option>' + slots.map(s => {
+                            const disabled = s.available ? '' : 'disabled';
+                            const label = s.available ? s.time_label : `${s.time_label} (Booked)`;
+                            return `<option value="${s.time}" ${disabled}>${label}</option>`;
+                        }).join('');
+                    }
+                } else {
+                    timeSelect.innerHTML = '<option value="">Error loading slots</option>';
+                }
+            } catch(e) {
+                console.error(e);
+                timeSelect.innerHTML = '<option value="">Network error</option>';
+            }
+        }
+
+        async function performActualHangup() {
+            // Stop and release local media tracks
+            try {
+                if (localVideoTrack) {
+                    localVideoTrack.stop();
+                    localVideoTrack.close();
+                    localVideoTrack = null;
+                }
+                if (localAudioTrack) {
+                    localAudioTrack.stop();
+                    localAudioTrack.close();
+                    localAudioTrack = null;
+                }
+            } catch (e) {
+                console.error("Error closing tracks:", e);
+            }
+
+            // Mark appointment as completed on backend if both joined
+            if (remoteUserJoined && activeCallAppointmentId) {
+                try {
+                    await fetch(`${API}/appointments/${activeCallAppointmentId}/status`, {
+                        method: 'PATCH',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${TOKEN}`
+                        },
+                        body: JSON.stringify({ status: 'completed' })
+                    });
+                    console.log("Appointment marked as completed by doctor");
+                } catch (e) {
+                    console.error("Failed to mark appointment as completed by doctor:", e);
+                }
+            }
+
+            // Leave Agora client session
+            try {
+                if (agoraClient) {
+                    await agoraClient.leave();
+                    agoraClient = null;
+                }
+            } catch (e) {
+                console.error("Error leaving Agora RTC session:", e);
+            }
+
+            // Clear call timer
+            if (callTimerInterval) {
+                clearInterval(callTimerInterval);
+                callTimerInterval = null;
+            }
+
+            // Reset Modal UI
+            document.getElementById('local-video-container').innerHTML = `
+                <div style="position:absolute; bottom:0.5rem; left:0.5rem; background:rgba(0,0,0,0.6); color:white; font-size:0.7rem; padding:0.2rem 0.4rem; border-radius:4px; z-index:6;">You (Doctor)</div>
+            `;
+            document.getElementById('remote-video-container').innerHTML = `
+                <div id="remote-video-placeholder" style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; color:white; z-index:2; background:#090d16;">
+                    <i class="fas fa-spinner fa-spin fa-2x mb-3" style="color:#7c3aed;"></i>
+                    <h6 style="font-weight:600; margin:0;">Waiting for the patient to connect...</h6>
+                    <p style="font-size:0.8rem; color:rgba(255,255,255,0.4); margin:0.25rem 0 0 0;">Please keep this window open</p>
+                </div>
+            `;
+            document.getElementById('patient-history-content').innerHTML = `
+                <div class="text-center p-4">
+                    <i class="fas fa-spinner fa-spin fa-2x" style="color:var(--primary-blue);"></i>
+                    <p class="mt-2 text-secondary">Loading patient history...</p>
+                </div>
+            `;
+            document.getElementById('new-record-form').reset();
+            document.getElementById('record-submit-msg').textContent = '';
+
+            // Hide calling overlay modal
+            document.getElementById('call-modal').classList.remove('open');
+            activeCallAppointmentId = null;
+            activeCallPatientId = null;
+
+            // Reload appointments state
+            loadAppointments();
+        }
+
+        // ─── Tag UI Helpers ─────────────────────────────────────────────
+        const profileTagsState = {
+            chronic: [],
+            allergies: [],
+            meds: []
+        };
+
+        function renderTagInput(containerId, stateKey, placeholder) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            
+            let html = '';
+            profileTagsState[stateKey].forEach((tag, index) => {
+                html += `
+                    <div class="tag-chip">
+                        ${tag}
+                        <span class="tag-close" onclick="removeProfileTag('${stateKey}', ${index})">&times;</span>
+                    </div>
+                `;
+            });
+            html += `<input type="text" class="tag-input-field" placeholder="${profileTagsState[stateKey].length === 0 ? placeholder : 'Add more...'}" onkeypress="handleTagInput(event, '${stateKey}')">`;
+            container.innerHTML = html;
+        }
+
+        function handleTagInput(e, stateKey) {
+            if (e.key === 'Enter' || e.key === ',') {
+                e.preventDefault();
+                const input = e.target;
+                const val = input.value.trim().replace(/^,|,$/g, '');
+                if (val && !profileTagsState[stateKey].includes(val)) {
+                    profileTagsState[stateKey].push(val);
+                    renderTagInput(`tags-${stateKey}`, stateKey);
+                }
+                input.value = '';
+            }
+        }
+
+        function removeProfileTag(stateKey, index) {
+            profileTagsState[stateKey].splice(index, 1);
+            renderTagInput(`tags-${stateKey}`, stateKey);
+        }
+
+        // ─── Medical History & Reports ──────────────────────────────────
+        async function loadPatientProfile(patientId) {
+            const container = document.getElementById('patient-profile-content');
+            if (!patientId) return;
+            try {
+                const response = await fetch(`${API}/patients/${patientId}/history`, {
+                    headers: { 'Authorization': `Bearer ${TOKEN}` }
+                });
+                const res = await response.json();
+                const data = res.data || {};
+                
+                // Save the full original profile data so we don't wipe out height/weight/blood_type when saving
+                window.currentFullProfileData = data;
+                
+                // Initialize state arrays
+                profileTagsState.chronic = Array.isArray(data.chronic_diseases) ? data.chronic_diseases : [];
+                profileTagsState.allergies = Array.isArray(data.allergies) ? data.allergies : [];
+                profileTagsState.meds = Array.isArray(data.current_medications) ? data.current_medications : [];
+
+                // Store a deep copy to compare later when saving the diagnosis
+                window.originalProfileTagsState = JSON.parse(JSON.stringify(profileTagsState));
+
+                const renderBadges = (arr, color) => {
+                    if (!arr || arr.length === 0) return '<span style="color:var(--text-secondary);font-size:0.8rem;">None recorded</span>';
+                    return arr.map(t => `<span class="badge me-1 mb-1" style="background:${color}22; color:${color}; border:1px solid ${color}44;">${t}</span>`).join('');
+                };
+
+                let bmiText = '—';
+                if (data.height && data.weight) {
+                    const hMeters = data.height / 100;
+                    const bmi = data.weight / (hMeters * hMeters);
+                    let formattedBmi = bmi.toFixed(1);
+                    if (bmi < 18.5) bmiText = `<span style="color:#3b82f6;">${formattedBmi} (Underweight)</span>`;
+                    else if (bmi < 25) bmiText = `<span style="color:#10b981;">${formattedBmi} (Normal)</span>`;
+                    else if (bmi < 30) bmiText = `<span style="color:#f59e0b;">${formattedBmi} (Overweight)</span>`;
+                    else bmiText = `<span style="color:#ef4444;">${formattedBmi} (Obese)</span>`;
+                }
+
+                container.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 style="color:var(--text-primary); font-size:1rem; margin:0; font-weight:600;"><i class="fas fa-user-injured me-2"></i>Patient Medical Profile</h6>
+                    </div>
+                    
+                    <div class="row g-2 mb-3" style="background:var(--gray-light); padding:10px; border-radius:8px;">
+                        <div class="col-4 mb-2">
+                            <div style="font-size:0.75rem; color:var(--text-secondary);">Age</div>
+                            <div style="font-weight:600; font-size:0.9rem;">${data.age ? data.age + ' yrs' : '—'}</div>
+                        </div>
+                        <div class="col-4 mb-2">
+                            <div style="font-size:0.75rem; color:var(--text-secondary);">Gender</div>
+                            <div style="font-weight:600; font-size:0.9rem;">${data.gender || '—'}</div>
+                        </div>
+                        <div class="col-4 mb-2">
+                            <div style="font-size:0.75rem; color:var(--text-secondary);">Blood Type</div>
+                            <div style="font-weight:600; font-size:0.9rem; color:#ef4444;">${data.blood_type || '—'}</div>
+                        </div>
+                        <div class="col-4">
+                            <div style="font-size:0.75rem; color:var(--text-secondary);">Height</div>
+                            <div style="font-weight:600; font-size:0.9rem;">${data.height ? data.height + ' cm' : '—'}</div>
+                        </div>
+                        <div class="col-4">
+                            <div style="font-size:0.75rem; color:var(--text-secondary);">Weight</div>
+                            <div style="font-weight:600; font-size:0.9rem;">${data.weight ? data.weight + ' kg' : '—'}</div>
+                        </div>
+                        <div class="col-4">
+                            <div style="font-size:0.75rem; color:var(--text-secondary);">BMI</div>
+                            <div style="font-weight:600; font-size:0.85rem;">${bmiText}</div>
+                        </div>
+                    </div>
+
+                    <div class="row g-2 mb-3" style="background:var(--gray-light); padding:10px; border-radius:8px;">
+                        <div class="col-6 mb-2">
+                            <div style="font-size:0.75rem; color:var(--text-secondary);">Occupation</div>
+                            <div style="font-weight:600; font-size:0.85rem;">${data.occupation || '—'}</div>
+                        </div>
+                        <div class="col-6 mb-2">
+                            <div style="font-size:0.75rem; color:var(--text-secondary);">Marital Status</div>
+                            <div style="font-weight:600; font-size:0.85rem;">${data.marital_status || '—'}</div>
+                        </div>
+                        <div class="col-6 mb-2">
+                            <div style="font-size:0.75rem; color:var(--text-secondary);">Insurance Provider</div>
+                            <div style="font-weight:600; font-size:0.85rem;">${data.insurance_provider || '—'}</div>
+                        </div>
+                        <div class="col-6 mb-2">
+                            <div style="font-size:0.75rem; color:var(--text-secondary);">Insurance No.</div>
+                            <div style="font-weight:600; font-size:0.85rem;">${data.insurance_number || '—'}</div>
+                        </div>
+                        <div class="col-12 mt-2 pt-2" style="border-top:1px solid var(--border-color);">
+                            <div style="font-size:0.75rem; color:var(--text-secondary); margin-bottom:0.2rem;"><i class="fas fa-phone-alt me-1"></i>Emergency Contact</div>
+                            <div style="font-weight:600; font-size:0.85rem;">
+                                ${data.emergency_contact_name || '—'} 
+                                ${data.emergency_contact_relation ? `(${data.emergency_contact_relation})` : ''}
+                                ${data.emergency_contact_phone ? ` - ${data.emergency_contact_phone}` : ''}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-2">
+                        <div style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:0.25rem;">Chronic Diseases</div>
+                        <div>${renderBadges(data.chronic_diseases, '#ef4444')}</div>
+                    </div>
+                    <div class="mb-2">
+                        <div style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:0.25rem;">Allergies / Sensitivities</div>
+                        <div>${renderBadges(data.allergies, '#f59e0b')}</div>
+                    </div>
+                    <div class="mb-2">
+                        <div style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:0.25rem;">Current Medications</div>
+                        <div>${renderBadges(data.current_medications, '#10b981')}</div>
+                    </div>
+                `;
+
+                // Render initial tags in the New Record form instead
+                renderTagInput('tags-chronic', 'chronic', 'e.g. Diabetes, Hypertension...');
+                renderTagInput('tags-allergies', 'allergies', 'e.g. Penicillin, Peanuts...');
+                renderTagInput('tags-meds', 'meds', 'e.g. Panadol 500mg, Amoxil...');
+
+            } catch (err) {
+                console.error("Error loading patient profile:", err);
+                container.innerHTML = `<div class="text-danger" style="font-size:0.85rem;">Failed to load profile.</div>`;
+            }
+        }
+
+        async function savePatientProfile(patientId) {
+            const btn = event.currentTarget;
+            const msg = document.getElementById('prof-save-msg');
+            const originalHtml = btn.innerHTML;
+            
+            // Fetch directly from interactive state arrays
+            const chronic_diseases = [...profileTagsState.chronic];
+            const allergies = [...profileTagsState.allergies];
+            const current_medications = [...profileTagsState.meds];
+
+            // Merge with the rest of the patient's existing profile data (weight, blood_type, etc)
+            const payload = {
+                ...(window.currentFullProfileData || {}),
+                chronic_diseases,
+                allergies,
+                current_medications
+            };
+
+            try {
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+                btn.disabled = true;
+                msg.textContent = '';
+
+                const res = await fetch(`${API}/patients/${patientId}/history`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${TOKEN}`
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (res.ok) {
+                    msg.textContent = 'Saved successfully!';
+                    msg.style.color = '#10b981';
+                    setTimeout(() => { msg.textContent = ''; }, 3000);
+                } else {
+                    const errorData = await res.json();
+                    throw new Error(errorData.message || 'Failed to save');
+                }
+            } catch (err) {
+                console.error("Error saving patient profile:", err);
+                msg.textContent = 'Failed to save.';
+                msg.style.color = '#ef4444';
+            } finally {
+                btn.innerHTML = originalHtml;
+                btn.disabled = false;
+            }
+        }
+
+        async function loadPatientHistory(patientId) {
+            loadPatientProfile(patientId);
+
+            const container = document.getElementById('patient-history-content');
+            if (!patientId) {
+                container.innerHTML = `<div class="p-3 text-secondary">No patient ID found.</div>`;
+                return;
+            }
+            // Load AI and files concurrently with history to prevent early returns from blocking them
+            loadPatientAI(patientId);
+            loadPatientFiles(patientId);
+
+            try {
+                const res = await api.getRecords(`patient_id=${patientId}`);
+                window.currentPatientRecords = res.data || [];
+                if (window.currentPatientRecords.length === 0) {
+                    container.innerHTML = `<div class="p-3 text-secondary text-center">No previous medical records found for this patient.</div>`;
+                    return;
+                }
+
+                const formatDateLikeFlutter = (isoStr) => {
+                    if (!isoStr) return '';
+                    const d = new Date(isoStr);
+                    const y = d.getFullYear();
+                    const m = String(d.getMonth() + 1).padStart(2, '0');
+                    const day = String(d.getDate()).padStart(2, '0');
+                    let hh = d.getHours();
+                    const ampm = hh >= 12 ? 'PM' : 'AM';
+                    hh = hh % 12;
+                    hh = hh ? hh : 12; // the hour '0' should be '12'
+                    const mm = String(d.getMinutes()).padStart(2, '0');
+                    return `${String(hh).padStart(2, '0')}:${mm} ${ampm} ${y}/${m}/${day}`;
+                };
+
+                let html = '<ul class="list-group list-group-flush">';
+                window.currentPatientRecords.forEach(r => {
+                    const typeColor = r.record_type === 'prescription' ? '#10b981' : (r.record_type === 'test' ? '#f59e0b' : '#3b82f6');
+                    const typeIcon = r.record_type === 'prescription' ? 'fa-pills' : (r.record_type === 'test' ? 'fa-flask' : 'fa-file-medical');
+                    html += `
+                        <li class="list-group-item px-0" style="background:transparent; border-bottom:1px solid var(--border-color); padding-top:1rem; padding-bottom:1rem;">
+                            <div class="d-flex justify-content-between align-items-start mb-1">
+                                <div>
+                                    <span class="badge" style="background:${typeColor}22; color:${typeColor}; font-size:0.75rem;"><i class="fas ${typeIcon} me-1"></i>${r.record_type.toUpperCase()}</span>
+                                    <small class="ms-2 text-secondary">${formatDateLikeFlutter(r.created_at)}</small>
+                                </div>
+                                <div>
+                                    <button class="btn btn-sm btn-outline-secondary me-1" onclick="editRecord('${r.id}')" style="font-size:0.7rem; padding:0.2rem 0.5rem;"><i class="fas fa-edit"></i> Edit</button>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="deleteRecord('${r.id}')" style="font-size:0.7rem; padding:0.2rem 0.5rem;"><i class="fas fa-trash"></i> Delete</button>
+                                </div>
+                            </div>
+                            <div style="font-size:0.9rem; color:var(--text-primary); font-weight:500; margin-top:0.5rem; display:flex; justify-content:space-between; align-items:center;">
+                                <span>${r.diagnosis || 'No details'}</span>
+                                ${r.notes ? `<button class="btn btn-sm btn-link text-decoration-none" onclick="toggleRecordNotes('${r.id}')" style="font-size:0.75rem; padding:0;">View <i class="fas fa-chevron-down ms-1" id="record-icon-${r.id}"></i></button>` : ''}
+                            </div>
+                            ${r.notes ? `<div id="record-notes-${r.id}" style="display:none; font-size:0.8rem; color:var(--text-secondary); margin-top:0.5rem; padding:0.75rem; background:rgba(0,0,0,0.02); border:1px solid var(--border-color); border-radius:6px;">${r.notes.replace(/\n/g, '<br>')}</div>` : ''}
+                        </li>
+                    `;
+                });
+                html += '</ul>';
+                container.innerHTML = html;
+            } catch (err) {
+                console.error("Error loading patient history:", err);
+                container.innerHTML = `<div class="p-3 text-danger">Failed to load history.</div>`;
+            }
+        }
+
+        async function loadPatientAI(patientId) {
+            const container = document.getElementById('patient-ai-content');
+            if (!patientId) return;
+            try {
+                container.innerHTML = '<div class="text-center p-4"><i class="fas fa-spinner fa-spin fa-2x" style="color:var(--primary-blue);"></i></div>';
+                const response = await fetch(`${API}/ai-analysis/reports?patient_id=${patientId}`, {
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+                });
+                const res = await response.json();
+                const patientReports = res.data || [];
+
+                if (patientReports.length === 0) {
+                    container.innerHTML = `<div class="p-3 text-secondary text-center">No AI analysis reports found.</div>`;
+                    return;
+                }
+
+                window.currentPatientAIReports = patientReports;
+                let html = '<ul class="list-group list-group-flush">';
+                patientReports.forEach(r => {
+                    const date = new Date(r.created_at).toLocaleString();
+
+                    let riskColor = '#10b981'; // low
+                    let riskBg = 'rgba(16, 185, 129, 0.1)';
+                    if (r.risk_level === 'high' || r.risk_level === 'critical') {
+                        riskColor = '#ef4444';
+                        riskBg = 'rgba(239, 68, 68, 0.1)';
+                    } else if (r.risk_level === 'medium') {
+                        riskColor = '#f59e0b';
+                        riskBg = 'rgba(245, 158, 11, 0.1)';
+                    }
+                    html += `
+                        <li class="list-group-item px-0" style="background:transparent; border-bottom:1px solid var(--border-color); padding-top:1rem; padding-bottom:1rem;">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <div>
+                                    <span class="badge" style="background:rgba(124, 58, 237, 0.1); color:#7c3aed; font-size:0.75rem;"><i class="fas fa-robot me-1"></i>${r.analysis_type}</span>
+                                    <span class="badge ms-1" style="background:${riskBg}; color:${riskColor}; font-size:0.75rem;"><i class="fas fa-exclamation-triangle me-1"></i>${(r.risk_level || 'low').toUpperCase()} RISK</span>
+                                    <small class="ms-2 text-secondary">${date}</small>
+                                </div>
+                                <div>
+                                    <button class="btn btn-sm btn-outline-primary me-1" onclick="viewAiDetails('${r.id}')" style="font-size:0.7rem; padding:0.2rem 0.5rem;"><i class="fas fa-eye"></i> View</button>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="deleteAiReport('${r.id}')" style="font-size:0.7rem; padding:0.2rem 0.5rem;"><i class="fas fa-trash"></i> Delete</button>
+                                </div>
+                            </div>
+                            <div id="ai-details-${r.id}" style="display:none; margin-top:1rem; padding:1.25rem; background:var(--card-bg); border:1px solid var(--border-color); border-radius:8px; font-size:0.9rem; color:var(--text-primary); white-space:pre-wrap; line-height: 1.6;">${r.summary || r.doctor_notes || 'AI Analysis Body'}</div>
+                        </li>
+                    `;
+                });
+                html += '</ul>';
+                container.innerHTML = html;
+            } catch (err) {
+                console.error("Error loading AI:", err);
+                container.innerHTML = `<div class="p-3 text-danger">Failed to load AI analysis.</div>`;
+            }
+        }
+
+        async function loadPatientFiles(patientId) {
+            const container = document.getElementById('patient-files-content');
+            if (!patientId) return;
+            try {
+                container.innerHTML = '<div class="text-center p-4"><i class="fas fa-spinner fa-spin fa-2x" style="color:var(--primary-blue);"></i></div>';
+                const response = await fetch(`${API}/files/${patientId}`, {
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+                });
+                const res = await response.json();
+                const files = res.data || [];
+
+                if (files.length === 0) {
+                    container.innerHTML = `<div class="p-3 text-secondary text-center">No lab results or images found.</div>`;
+                    return;
+                }
+
+                window.currentPatientFiles = files;
+                let html = '<ul class="list-group list-group-flush">';
+                files.forEach(f => {
+                    const date = new Date(f.uploaded_at).toLocaleString();
+                    html += `
+                        <li class="list-group-item px-0" style="background:transparent; border-bottom:1px solid var(--border-color); padding-top:1rem; padding-bottom:1rem;">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div style="flex:1;">
+                                    <div style="font-size:0.9rem; font-weight:600; color:var(--primary-blue); cursor:pointer;" onclick="viewFilePreview('${f.id}')">
+                                        <i class="fas fa-file-medical me-2"></i>${f.title}
+                                    </div>
+                                    <div style="font-size:0.75rem; color:var(--text-secondary); margin-top:4px;">${date} • ${f.file_type}</div>
+                                </div>
+                                <div>
+                                    <button class="btn btn-sm btn-outline-primary me-1" onclick="viewFilePreview('${f.id}')" style="font-size:0.7rem; padding:0.2rem 0.5rem;"><i class="fas fa-eye"></i> View</button>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="deleteFile('${f.id}')" style="font-size:0.7rem; padding:0.2rem 0.5rem;"><i class="fas fa-trash"></i> Delete</button>
+                                </div>
+                            </div>
+                        </li>
+                    `;
+                });
+                html += '</ul>';
+                container.innerHTML = html;
+            } catch (err) {
+                console.error("Error loading files:", err);
+                container.innerHTML = `<div class="p-3 text-danger">Failed to load files.</div>`;
+            }
+        }
+
+        function viewFilePreview(fileId) {
+            try {
+                const files = window.currentPatientFiles || [];
+                const file = files.find(f => String(f.id) === String(fileId));
+                if (!file) return;
+
+                let url = file.file_url;
+                let mime = 'application/pdf';
+                if (url.startsWith('data:')) {
+                    const arr = url.split(',');
+                    const match = arr[0].match(/:(.*?);/);
+                    if (match && match[1]) mime = match[1];
+                    if (mime === 'image/pdf' || mime === 'image/octet-stream') mime = 'application/pdf'; 
+                    
+                    const bstr = atob(arr[1]);
+                    let n = bstr.length;
+                    const u8arr = new Uint8Array(n);
+                    while (n--) {
+                        u8arr[n] = bstr.charCodeAt(n);
+                    }
+                    const blob = new Blob([u8arr], { type: mime });
+                    url = URL.createObjectURL(blob);
+                } else if (!url.startsWith('http')) {
+                    url = `https://el-mostawsaf-backend.vercel.app${url}`;
+                }
+
+                // Show file in custom modal instead of window.open to bypass popup blockers
+                const previewModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('filePreviewModal'));
+                const frame = document.getElementById('filePreviewFrame');
+                const img = document.getElementById('filePreviewImg');
+
+                frame.style.display = 'none';
+                img.style.display = 'none';
+
+                const isImage = file.file_type === 'JPG' || file.file_type === 'PNG' || mime.startsWith('image/');
+
+                if (isImage) {
+                    img.src = url;
+                    img.style.display = 'block';
+                } else {
+                    frame.src = url;
+                    frame.style.display = 'block';
+                }
+
+                document.getElementById('filePreviewTitle').innerText = file.title || 'Preview';
+                previewModal.show();
+
+                // Cleanup blob URLs after modal is closed
+                if (url.startsWith('blob:')) {
+                    document.getElementById('filePreviewModal').addEventListener('hidden.bs.modal', function () {
+                        URL.revokeObjectURL(url);
+                        frame.src = '';
+                        img.src = '';
+                    }, { once: true });
+                }
+            } catch (err) {
+                alert("Error opening file: " + err.message);
+                console.error(err);
+            }
+        }
+
+        function viewAiDetails(id) {
+            const el = document.getElementById(`ai-details-${id}`);
+            if (el) {
+                el.style.display = el.style.display === 'none' ? 'block' : 'none';
+            }
+        }
+
+        async function deleteAiReport(id) {
+            if (!confirm('Delete AI Analysis?')) return;
+            try {
+                await fetch(`${API}/ai-analysis/reports/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+                });
+                loadPatientAI(activeCallPatientId);
+            } catch (err) {
+                alert('Error: ' + err.message);
+            }
+        }
+
+        async function deleteFile(id) {
+            if (!confirm('Delete this file?')) return;
+            try {
+                await fetch(`${API}/files/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+                });
+                loadPatientFiles(activeCallPatientId);
+            } catch (err) {
+                alert('Error: ' + err.message);
+            }
+        }
+
+        async function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file || !activeCallPatientId) return;
+
+            const reader = new FileReader();
+            reader.onload = async function (e) {
+                const base64 = e.target.result;
+                try {
+                    document.getElementById('patient-files-content').innerHTML = '<div class="text-center p-4"><i class="fas fa-spinner fa-spin fa-2x" style="color:var(--primary-blue);"></i><p>Uploading...</p></div>';
+
+                    const res = await fetch(`${API}/files`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${localStorage.getItem('token')}`
+                        },
+                        body: JSON.stringify({
+                            patient_id: activeCallPatientId,
+                            title: file.name,
+                            file_name: file.name,
+                            file_base64: base64
+                        })
+                    });
+
+                    const data = await res.json();
+                    if (!data.success) throw new Error(data.message);
+
+                    event.target.value = ''; // clear input
+                    loadPatientFiles(activeCallPatientId);
+                } catch (err) {
+                    alert('Upload failed: ' + err.message);
+                    loadPatientFiles(activeCallPatientId);
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        let editingRecordId = null;
+
+        async function deleteRecord(id) {
+            if (!confirm('Are you sure you want to delete this record? This cannot be undone.')) return;
+            try {
+                await api.deleteRecord(id);
+                if (activeCallPatientId) {
+                    loadPatientHistory(activeCallPatientId);
+                }
+            } catch (err) {
+                alert('Failed to delete record: ' + err.message);
+            }
+        }
+
+        function editRecord(id) {
+            if (!window.currentPatientRecords) return;
+            const r = window.currentPatientRecords.find(x => String(x.id) === String(id));
+            if (!r) {
+                console.error("Record not found for id:", id);
+                return;
+            }
+
+            editingRecordId = r.id;
+            document.getElementById('new-record-title').value = r.diagnosis || '';
+
+            let diag = '', rx = '', test = '';
+            const notes = r.notes || '';
+
+            // Extract from concatenated notes
+            const rxMatch = notes.match(/Prescriptions:\n([\s\S]*?)(?=\n\nLab Tests:|$)/);
+            const testMatch = notes.match(/Lab Tests:\n([\s\S]*?)$/);
+            const diagMatch = notes.match(/Diagnosis Details:\n([\s\S]*?)(?=\n\nPrescriptions:|\n\nLab Tests:|$)/);
+
+            if (diagMatch || rxMatch || testMatch) {
+                if (diagMatch) diag = diagMatch[1].trim();
+                if (rxMatch) diag += "\n\nPrescriptions (Legacy):\n" + rxMatch[1].trim();
+                if (testMatch) test = testMatch[1].trim();
+            } else {
+                diag = notes; // fallback
+            }
+
+            document.getElementById('new-record-diag').value = diag;
+            document.getElementById('new-record-test').value = test;
+
+            // Change button
+            document.getElementById('save-record-btn').innerHTML = '<i class="fas fa-save me-1"></i> Update Record';
+            document.getElementById('cancel-edit-btn').style.display = 'block';
+
+            // Switch tab
+            const triggerEl = document.querySelector('#report-tab');
+            bootstrap.Tab.getOrCreateInstance(triggerEl).show();
+        }
+
+        function cancelEditRecord() {
+            editingRecordId = null;
+            document.getElementById('new-record-form').reset();
+            document.getElementById('save-record-btn').innerHTML = '<i class="fas fa-save me-1"></i> Save to Patient Account';
+            document.getElementById('cancel-edit-btn').style.display = 'none';
+            document.getElementById('record-submit-msg').textContent = '';
+        }
+
+        function toggleRecordNotes(id) {
+            const notesDiv = document.getElementById(`record-notes-${id}`);
+            const icon = document.getElementById(`record-icon-${id}`);
+            if (notesDiv.style.display === 'none') {
+                notesDiv.style.display = 'block';
+                icon.className = 'fas fa-chevron-up ms-1';
+            } else {
+                notesDiv.style.display = 'none';
+                icon.className = 'fas fa-chevron-down ms-1';
+            }
+        }
+
+        async function submitCallRecord(e) {
+            e.preventDefault();
+            const msgEl = document.getElementById('record-submit-msg');
+            msgEl.textContent = editingRecordId ? 'Updating...' : 'Saving...';
+            msgEl.style.color = 'var(--text-secondary)';
+
+            if (!activeCallPatientId) {
+                msgEl.textContent = 'Error: Cannot find Patient ID.';
+                msgEl.style.color = 'var(--danger-red)';
+                return;
+            }
+
+            const title = document.getElementById('new-record-title').value.trim();
+            const nDiag = document.getElementById('new-record-diag').value.trim();
+            const nTest = document.getElementById('new-record-test').value.trim();
+
+            let notesPayload = '';
+            if (nDiag) notesPayload += `Diagnosis Details:\n${nDiag}\n\n`;
+            if (nTest) notesPayload += `Lab Tests:\n${nTest}\n\n`;
+
+            // Calculate tag diffs
+            let tagsDiffText = '';
+            const orig = window.originalProfileTagsState || { chronic: [], allergies: [], meds: [] };
+            const curr = profileTagsState;
+
+            const addedChronic = curr.chronic.filter(x => !orig.chronic.includes(x));
+            const removedChronic = orig.chronic.filter(x => !curr.chronic.includes(x));
+            if (addedChronic.length > 0) tagsDiffText += `Added Chronic Diseases: ${addedChronic.join(', ')}\n`;
+            if (removedChronic.length > 0) tagsDiffText += `Removed Chronic Diseases: ${removedChronic.join(', ')}\n`;
+
+            const addedAllergies = curr.allergies.filter(x => !orig.allergies.includes(x));
+            const removedAllergies = orig.allergies.filter(x => !curr.allergies.includes(x));
+            if (addedAllergies.length > 0) tagsDiffText += `Added Allergies: ${addedAllergies.join(', ')}\n`;
+            if (removedAllergies.length > 0) tagsDiffText += `Removed Allergies: ${removedAllergies.join(', ')}\n`;
+
+            const addedMeds = curr.meds.filter(x => !orig.meds.includes(x));
+            const removedMeds = orig.meds.filter(x => !curr.meds.includes(x));
+            if (addedMeds.length > 0) tagsDiffText += `Added Medications: ${addedMeds.join(', ')}\n`;
+            if (removedMeds.length > 0) tagsDiffText += `Removed Medications: ${removedMeds.join(', ')}\n`;
+
+            if (tagsDiffText) {
+                notesPayload += `Profile Updates during this visit:\n${tagsDiffText}\n`;
+            }
+
+            // Sync the updated tags to the patient's global profile behind the scenes!
+            if (tagsDiffText) {
+                const profilePayload = {
+                    ...(window.currentFullProfileData || {}),
+                    chronic_diseases: curr.chronic,
+                    allergies: curr.allergies,
+                    current_medications: curr.meds
+                };
+                try {
+                    await fetch(`${API}/patients/${activeCallPatientId}/history`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${localStorage.getItem('token')}`
+                        },
+                        body: JSON.stringify(profilePayload)
+                    });
+                    // Update original tags so subsequent edits track correctly
+                    window.originalProfileTagsState = JSON.parse(JSON.stringify(curr));
+                    window.currentFullProfileData = profilePayload;
+                } catch(e) { console.error("Error auto-syncing profile tags:", e); }
+            }
+
+            try {
+                if (editingRecordId) {
+                    await api.updateRecord(editingRecordId, {
+                        diagnosis: title,
+                        notes: notesPayload.trim()
+                    });
+                    cancelEditRecord();
+                } else {
+                    await api.createRecord({
+                        patient_id: activeCallPatientId,
+                        record_type: 'diagnosis',
+                        diagnosis: title,
+                        notes: notesPayload.trim()
+                    });
+                    document.getElementById('new-record-form').reset();
+                    msgEl.textContent = 'Saved successfully!';
+                    msgEl.style.color = '#10b981';
+                    setTimeout(() => msgEl.textContent = '', 3000);
+                }
+
+                // Switch back to History tab
+                const triggerEl = document.querySelector('#history-tab');
+                bootstrap.Tab.getOrCreateInstance(triggerEl).show();
+
+                if (activeCallPatientId) {
+                    loadPatientHistory(activeCallPatientId);
+                }
+            } catch (err) {
+                msgEl.textContent = 'Error: ' + err.message;
+                msgEl.style.color = 'var(--danger-red)';
+            }
+        }
+        // ─── Reschedule Logic ──────────────────────────────────────
+        function openRescheduleModal(id, appointmentTime, duration) {
+            document.getElementById('rescheduleApptId').value = id;
+            
+            const timeSelect = document.getElementById('rescheduleTime');
+            timeSelect.innerHTML = '<option value="">Select a date first</option>';
+            
+            if (appointmentTime) {
+                const d = new Date(appointmentTime);
+                const localDateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                document.getElementById('rescheduleDate').value = localDateStr;
+                fetchAvailableSlots(); // Automatically fetch slots for the pre-filled date
+            }
+            document.getElementById('rescheduleDuration').value = duration || 30;
+            const modal = new bootstrap.Modal(document.getElementById('rescheduleModal'));
+            modal.show();
+        }
+
+        async function fetchAvailableSlots() {
+            // For doctor portal, the doctorId is the logged-in user's ID
+            const doctorId = userObj.id;
+            const date = document.getElementById('rescheduleDate').value;
+            const timeSelect = document.getElementById('rescheduleTime');
+            
+            if (!date) {
+                timeSelect.innerHTML = '<option value="">Select a date first</option>';
+                return;
+            }
+
+            timeSelect.innerHTML = '<option value="">Loading slots...</option>';
+            try {
+                const res = await fetch(`${API}/doctors/${doctorId}/slots?date=${date}`, {
+                    headers: { 'Authorization': `Bearer ${TOKEN}` }
+                });
+                const data = await res.json();
+                
+                if (data.success && data.data.slots) {
+                    const slots = data.data.slots;
+                    if (slots.length === 0) {
+                        timeSelect.innerHTML = '<option value="">No slots available</option>';
+                    } else {
+                        timeSelect.innerHTML = '<option value="">-- Select Time Slot --</option>' + slots.map(s => {
+                            const disabled = s.available ? '' : 'disabled';
+                            const label = s.available ? s.time_label : `${s.time_label} (Booked)`;
+                            return `<option value="${s.time}" ${disabled}>${label}</option>`;
+                        }).join('');
+                    }
+                } else {
+                    timeSelect.innerHTML = '<option value="">Error loading slots</option>';
+                }
+            } catch (err) {
+                console.error(err);
+                timeSelect.innerHTML = '<option value="">Network error</option>';
+            }
+        }
+
+        async function submitReschedule() {
+            const id = document.getElementById('rescheduleApptId').value;
+            const appointmentTime = document.getElementById('rescheduleTime').value;
+            const duration = document.getElementById('rescheduleDuration').value;
+
+            if (!appointmentTime) {
+                alert('Please select a valid available time slot.');
+                return;
+            }
+
+            try {
+                // Doctors use the standard update endpoint
+                const res = await fetch(`${API}/appointments/${id}`, {
+                    method: 'PATCH',
+                    headers: { 'Authorization': `Bearer ${TOKEN}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ appointment_time: appointmentTime, duration_minutes: parseInt(duration) })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    const modalEl = document.getElementById('rescheduleModal');
+                    const modal = bootstrap.Modal.getInstance(modalEl);
+                    modal.hide();
+                    loadAppointments();
+                } else {
+                    alert(data.message || 'Error rescheduling appointment');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Network error');
+            }
+        }
+        // ─── Booking Logic ──────────────────────────────────────────
+        async function loadPatientsForBooking() {
+            try {
+                const res = await fetch(`${API}/patients`, { headers: { 'Authorization': `Bearer ${TOKEN}` } });
+                const data = await res.json();
+                const sel = document.getElementById('bookPatient');
+                if (data.success && data.data.length > 0) {
+                    sel.innerHTML = '<option value="">-- Select Patient --</option>' + data.data.map(p => `<option value="${p.id}">${p.name} (${p.phone || 'N/A'})</option>`).join('');
+                } else {
+                    sel.innerHTML = '<option value="">No patients found</option>';
+                }
+            } catch(e) { console.error(e); }
+        }
+
+        function filterBookSelect(inputId, selectId) {
+            const input = document.getElementById(inputId).value.toLowerCase();
+            const select = document.getElementById(selectId);
+            const options = select.options;
+            
+            let firstVisibleFound = false;
+            for (let i = 1; i < options.length; i++) { // Skip index 0
+                const text = options[i].text.toLowerCase();
+                if (text.includes(input)) {
+                    options[i].style.display = '';
+                    if (!firstVisibleFound && input.length > 0) {
+                        select.selectedIndex = i;
+                        firstVisibleFound = true;
+                    }
+                } else {
+                    options[i].style.display = 'none';
+                }
+            }
+            if (input.length === 0) select.selectedIndex = 0;
+        }
+
+        function openBookModal() {
+            document.getElementById('bookForm').reset();
+            document.getElementById('patientSearchInput').value = '';
+            document.getElementById('bookTime').innerHTML = '<option value="">Select a date first</option>';
+            loadPatientsForBooking();
+            const modal = new bootstrap.Modal(document.getElementById('bookModal'));
+            modal.show();
+        }
+
+        async function fetchBookingSlots() {
+            const doctorId = userObj.id; // Locked to self
+            const date = document.getElementById('bookDate').value;
+            const timeSelect = document.getElementById('bookTime');
+
+            if (!date) {
+                timeSelect.innerHTML = '<option value="">Select a date first</option>';
+                return;
+            }
+
+            timeSelect.innerHTML = '<option value="">Loading slots...</option>';
+            try {
+                const res = await fetch(`${API}/doctors/${doctorId}/slots?date=${date}`);
+                const data = await res.json();
+                if (data.success && data.data.slots) {
+                    const slots = data.data.slots;
+                    if (slots.length === 0) {
+                        timeSelect.innerHTML = '<option value="">No slots available</option>';
+                    } else {
+                        timeSelect.innerHTML = '<option value="">-- Select Time Slot --</option>' + slots.map(s => {
+                            const disabled = s.available ? '' : 'disabled';
+                            const label = s.available ? s.time_label : `${s.time_label} (Booked)`;
+                            return `<option value="${s.time}" ${disabled}>${label}</option>`;
+                        }).join('');
+                    }
+                } else {
+                    timeSelect.innerHTML = '<option value="">Error loading slots</option>';
+                }
+            } catch(e) {
+                console.error(e);
+                timeSelect.innerHTML = '<option value="">Network error</option>';
+            }
+        }
+
+        async function submitBooking() {
+            const patientId = document.getElementById('bookPatient').value;
+            const doctorId = userObj.id; // Locked to self
+            const appointmentTime = document.getElementById('bookTime').value;
+            const notes = document.getElementById('bookNotes').value;
+            const type = document.getElementById('bookType').value;
+
+            if (!patientId || !appointmentTime) {
+                alert('Please fill out all required fields.');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API}/appointments`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${TOKEN}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        patient_id: patientId,
+                        doctor_id: doctorId,
+                        appointment_time: appointmentTime,
+                        duration_minutes: 30,
+                        notes: notes,
+                        appointment_type: type
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    const modalEl = document.getElementById('bookModal');
+                    const modal = bootstrap.Modal.getInstance(modalEl);
+                    modal.hide();
+                    loadAppointments();
+                } else {
+                    alert(data.message || 'Error booking appointment');
+                }
+            } catch(e) {
+                console.error(e);
+                alert('Network error');
+            }
+        }
+
+        // Initialize state
+        document.addEventListener('DOMContentLoaded', () => {
+            renderNavbar();
+            loadAppointments();
+
+            // Poll for new appointments/calls every 4 seconds
+            appointmentsPollInterval = setInterval(() => loadAppointments(true, true), 4000);
+        });
+    </script>
+
+    <!-- File Preview Modal -->
+    <div class="modal fade" id="filePreviewModal" tabindex="-1" aria-hidden="true" style="z-index: 9999;">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content"
+                style="background:var(--bg-card); border:1px solid var(--border-color); color:var(--text-primary);">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title" id="filePreviewTitle" style="font-weight:600;">File Preview</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4 text-center">
+                    <img id="filePreviewImg" src="" alt="File Preview"
+                        style="max-width:100%; max-height:80vh; display:none; margin: 0 auto; border-radius: 8px;">
+                    <iframe id="filePreviewFrame" src=""
+                        style="width:100%; height:80vh; display:none; border:none; border-radius: 8px; background:white;"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,1259 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointments - El-Mostawsaf Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+        crossorigin="anonymous" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="css/main.css">
+    <style>
+        @media print {
+            body {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            @page {
+                margin: 0; /* Removes browser headers/footers */
+            }
+            body * {
+                visibility: hidden;
+            }
+            #flutterPdfTemplate, #flutterPdfTemplate * {
+                visibility: visible;
+            }
+            #flutterPdfTemplate {
+                display: block !important;
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                margin: 0 !important;
+                padding: 1in !important; /* Add padding inside since @page margin is 0 */
+                border: none !important;
+                box-shadow: none !important;
+                background-color: #ffffff !important;
+                font-family: 'Inter', sans-serif;
+                direction: rtl;
+                text-align: right;
+            }
+            .modal {
+                position: absolute;
+                left: 0;
+                top: 0;
+                margin: 0;
+                padding: 0;
+                min-height: auto;
+            }
+            .btn, .btn-close, .ai-report-view-btn {
+                display: none !important;
+            }
+            .badge {
+                border: 1px solid currentColor !important;
+            }
+            .ai-report-details {
+                display: block !important;
+                border: 1px solid #e0e0e0 !important;
+                background: #f8fafc !important;
+                padding: 15px !important;
+                margin-top: 10px !important;
+                border-radius: 8px !important;
+                white-space: pre-wrap !important;
+                page-break-inside: avoid;
+                font-size: 1.1rem !important;
+                line-height: 1.8 !important;
+                color: #333 !important;
+            }
+            h5, h6, strong {
+                color: #00BCD4 !important;
+                font-size: 1.3rem !important;
+            }
+            .list-group-item {
+                font-size: 1.1rem !important;
+                padding-top: 15px !important;
+                padding-bottom: 15px !important;
+            }
+
+        }
+        
+        body.pdf-exporting #userDetailsPrintable {
+            max-height: none !important;
+            overflow: visible !important;
+            background: #ffffff !important;
+            color: #000000 !important;
+        }
+        body.pdf-exporting #userDetailsPrintable * {
+            color: #000000 !important;
+            border-color: #dddddd !important;
+        }
+        body.pdf-exporting #userDetailsPrintable table,
+        body.pdf-exporting #userDetailsPrintable th,
+        body.pdf-exporting #userDetailsPrintable td,
+        body.pdf-exporting #userDetailsPrintable tr {
+            background: transparent !important;
+            --bs-table-color: #000000 !important;
+            --bs-table-bg: transparent !important;
+        }
+
+        /* Force expand AI reports during PDF export */
+        body.pdf-exporting .ai-report-details {
+            display: block !important;
+        }
+        body.pdf-exporting .ai-report-view-btn {
+            display: none !important;
+        }
+
+
+        .admin-badge-nav {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 0.2rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .appt-table {
+            width: 100%;
+            table-layout: fixed;
+            border-collapse: separate;
+            border-spacing: 0;
+            min-width: 1000px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .appt-table thead {
+            background: linear-gradient(135deg, #0288D1, #00BCD4);
+            color: white;
+        }
+
+        .appt-table th {
+            padding: 1rem 1.25rem;
+            text-align: left;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .appt-table td {
+            padding: 0.875rem 1.25rem;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.875rem;
+            color: var(--text-primary);
+            vertical-align: middle;
+        }
+
+        .appt-table tbody tr:hover {
+            background: var(--gray-light);
+        }
+
+        .appt-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .filter-bar {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-bar input,
+        .filter-bar select {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+
+<body>
+    <script>
+        let TOKEN = null;
+
+        // Global fetch override to handle 401/403
+        const originalFetch = window.fetch;
+        window.fetch = async function() {
+            const res = await originalFetch.apply(this, arguments);
+            if (res.status === 401 || res.status === 403) {
+                if (typeof adminLogout === 'function') {
+                    adminLogout();
+                } else {
+                    localStorage.removeItem('admin_token');
+                    localStorage.removeItem('admin_user');
+                    window.location.href = 'admin-login.html';
+                }
+            }
+            return res;
+        };
+        let userObj = {};
+
+        (function () {
+            if (localStorage.getItem('theme') === 'dark') {
+                document.body.setAttribute('data-theme', 'dark');
+            }
+            try {
+                const adminToken = localStorage.getItem('admin_token');
+                let adminUser = {};
+                try {
+                    adminUser = JSON.parse(localStorage.getItem('admin_user') || '{}') || {};
+                } catch (e) { }
+
+                if (adminToken && adminUser && adminUser.role === 'admin') {
+                    TOKEN = adminToken;
+                    userObj = adminUser;
+                } else {
+                    window.location.href = 'admin-login.html';
+                }
+                localStorage.setItem('active_portal', 'admin');
+            } catch (err) {
+                console.error("Auth guard error:", err);
+                window.location.href = 'admin-login.html';
+            }
+        })();
+
+        function renderNavbar() {
+            const nav = document.getElementById('dynamic-navbar');
+            if (!nav) return;
+
+            const themeIcon = localStorage.getItem('theme') === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+            nav.innerHTML = `
+                <div class="nav-left">
+                    <div style="display:flex;align-items:center;gap:0.75rem;">
+                        <h4 class="logo">El-Mostawsaf</h4>
+                        <span class="admin-badge-nav" style="margin:0;">ADMIN</span>
+                    </div>
+                    <ul class="nav-links" style="margin-left:1.5rem;">
+                        <li><a href="admin-dashboard.html" style="color:white;">Dashboard</a></li>
+                        <li><a href="admin-users.html" style="color:white;">Users</a></li>
+                        <li class="active"><a href="admin-appointments.html" style="color:white;">Appointments</a></li>
+                        <li><a href="admin-profile.html" style="color:white;">Profile</a></li>
+                    </ul>
+                </div>
+                <div class="nav-right" style="display:flex; align-items:center; gap: 1rem;">
+                    <span style="color:white; font-weight: 600; font-size: 0.95rem; display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="fas fa-user-shield" style="font-size: 1.1rem; color: #E0F7FA;"></i>
+                        <span id="nav-admin-name">${userObj.name || userObj.full_name || 'Admin'}</span>
+                    </span>
+                    <div style="width: 1px; height: 24px; background: rgba(255,255,255,0.2);"></div>
+                    <button class="theme-toggle" onclick="toggleTheme()">
+                        <i class="${themeIcon}" id="theme-icon"></i>
+                    </button>
+                    <i class="fa-solid fa-gear" onclick="window.location.href='admin-settings.html'" style="cursor:pointer; margin-left:0.5rem;" title="System Settings"></i>
+                    <i class="fa-solid fa-right-from-bracket" onclick="handleLogout()" style="cursor:pointer; margin-left:0.5rem;" title="Logout"></i>
+                </div>
+            `;
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('admin_token');
+            localStorage.removeItem('admin_user');
+            window.location.href = 'admin-login.html';
+        }
+    </script>
+
+    <div class="container mt-3">
+        <nav class="navbar admin-navbar" id="dynamic-navbar">
+            <!-- Nav contents rendered dynamically -->
+        </nav>
+    </div>
+
+    <div class="page-header">
+        <div class="container">
+            <h1>Appointments Overview</h1>
+            <p>Monitor all appointments across the system</p>
+        </div>
+    </div>
+
+    <section class="container mt-4">
+        <div class="doctor-stats mb-4">
+            <div class="stat-card fade-in">
+                <i class="fas fa-calendar-check" style="color:#00BCD4;"></i>
+                <h3 id="stat-total">—</h3>
+                <p>Total</p>
+            </div>
+            <div class="stat-card fade-in">
+                <i class="fas fa-clock" style="color:var(--warning-orange);"></i>
+                <h3 id="stat-scheduled">—</h3>
+                <p>Scheduled</p>
+            </div>
+            <div class="stat-card fade-in">
+                <i class="fas fa-check-circle" style="color:var(--success-green);"></i>
+                <h3 id="stat-completed">—</h3>
+                <p>Completed</p>
+            </div>
+            <div class="stat-card fade-in">
+                <i class="fas fa-times-circle" style="color:var(--danger-red);"></i>
+                <h3 id="stat-cancelled">—</h3>
+                <p>Cancelled</p>
+            </div>
+        </div>
+
+        <div class="filter-bar">
+            <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+                <i class="fas fa-filter" style="color:#00BCD4;"></i>
+                <input type="text" id="search-input" placeholder="Search doctor, patient, phone..." style="width:250px;" oninput="filterAppts()">
+                <input type="date" id="filter-date" style="width:170px;" onchange="filterAppts()">
+                <select id="filter-status" style="width:160px;" onchange="filterAppts()">
+                    <option value="">All Statuses</option>
+                    <option value="scheduled">Scheduled</option>
+                    <option value="completed">Completed</option>
+                    <option value="cancelled">Cancelled</option>
+                </select>
+                <button class="btn-secondary-custom" onclick="clearFilters()">
+                    <i class="fas fa-times"></i> Clear
+                </button>
+            </div>
+            <div style="margin-left: auto;">
+                <button class="btn btn-primary" onclick="openBookModal()" style="background:#00BCD4; border:none; font-weight:600;">
+                    <i class="fas fa-plus"></i> Book Appointment
+                </button>
+            </div>
+        </div>
+
+        <div class="card fade-in" style="padding:0;overflow:hidden;">
+            <table class="appt-table">
+                <thead>
+                    <tr>
+                        <th style="width: 60px;">#</th>
+                        <th style="width: 200px;">Doctor</th>
+                        <th style="width: 200px;">Patient</th>
+                        <th style="width: 130px;">Date & Time</th>
+                        <th style="width: 110px;">Duration</th>
+                        <th style="width: 130px;">Type</th>
+                        <th style="width: 140px;">Status</th>
+                        <th style="width: auto;">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="appts-tbody">
+                    <tr>
+                        <td colspan="8" style="text-align:center;padding:2rem;">
+                            <i class="fas fa-spinner fa-spin"></i> Loading...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div id="load-more-container" style="text-align:center; padding:1rem; display:none;">
+            <button id="load-more-btn" class="btn" onclick="loadMoreAppts()" style="background:var(--accent-color); color:white; border:none; border-radius:20px; padding:0.5rem 1.5rem; font-weight:600;">
+                <i class="fas fa-chevron-down"></i> Load More
+            </button>
+        </div>
+    </section>
+
+    <!-- User Details Modal -->
+    <div class="modal fade" id="userDetailsModal" tabindex="-1" aria-hidden="true" style="z-index: 1055;">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content" style="background:var(--card-bg); color:var(--text-primary);">
+                <div class="modal-header" style="border-bottom:1px solid var(--border-color);">
+                    <h5 class="modal-title" style="color:#00BCD4;"><i class="fas fa-id-card"></i> User Details</h5>
+                    <div>
+                        <button type="button" class="btn btn-primary btn-sm" onclick="exportPdf()" style="margin-right: 10px;"><i class="fas fa-file-pdf"></i> Export PDF</button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="filter: invert(var(--invert-icon, 0));"></button>
+                    </div>
+                </div>
+                <div class="modal-body" id="userDetailsPrintable" style="max-height: 70vh; overflow-y: auto;">
+                    <div id="ud-loading" style="text-align:center; padding: 20px; display: none;">
+                        <i class="fas fa-spinner fa-spin fa-2x"></i>
+                    </div>
+                    <div id="ud-content" style="display: none;">
+                        <div style="display: flex; gap: 20px; align-items: flex-start; margin-bottom: 20px;">
+                            <img id="ud-photo" src="" style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 2px solid #00BCD4; display: none;" onerror="this.style.display='none';">
+                            <div id="ud-photo-fallback" style="width: 100px; height: 100px; border-radius: 50%; background: #00BCD4; color: white; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: bold;"></div>
+                            <div style="flex: 1;">
+                                <h3 id="ud-name" style="margin: 0; color: #00BCD4;"></h3>
+                                <p id="ud-role-badge" style="margin: 5px 0 0 0;"></p>
+                            </div>
+                        </div>
+
+                        <h6 style="border-bottom: 1px solid var(--border-color); padding-bottom: 5px; color: #0288D1;">Personal Information</h6>
+                        <table class="table table-sm table-borderless" style="--bs-table-bg: transparent; --bs-table-color: var(--text-primary);">
+                            <tbody>
+                                <tr><th style="width: 30%;">Email:</th><td id="ud-email"></td></tr>
+                                <tr><th>Phone:</th><td id="ud-phone"></td></tr>
+                                <tr><th>Date of Birth / Age:</th><td id="ud-dob"></td></tr>
+                                <tr><th>Joined:</th><td id="ud-joined"></td></tr>
+                            </tbody>
+                        </table>
+
+                        <div id="ud-patient-section" style="display: none;">
+                            <h6 style="border-bottom: 1px solid var(--border-color); padding-bottom: 5px; color: #0288D1; margin-top: 20px;">Medical Profile</h6>
+                            <table class="table table-sm table-borderless" style="--bs-table-bg: transparent; --bs-table-color: var(--text-primary);">
+                                <tbody>
+                                    <tr><th style="width: 30%;">Height/Weight:</th><td id="ud-vitals"></td></tr>
+                                    <tr><th>Blood Type:</th><td id="ud-blood"></td></tr>
+                                    <tr><th>Chronic Diseases:</th><td id="ud-diseases"></td></tr>
+                                    <tr><th>Allergies:</th><td id="ud-allergies"></td></tr>
+                                    <tr><th>Current Meds:</th><td id="ud-meds"></td></tr>
+                                    <tr><th>Emergency Contact:</th><td id="ud-emergency"></td></tr>
+                                </tbody>
+                            </table>
+
+                            <h6 style="border-bottom: 1px solid var(--border-color); padding-bottom: 5px; color: #0288D1; margin-top: 20px;">Medical Records</h6>
+                            <div id="ud-records-list"></div>
+
+                            <h6 style="border-bottom: 1px solid var(--border-color); padding-bottom: 5px; color: #0288D1; margin-top: 20px;">AI Analysis Reports</h6>
+                            <div id="ud-ai-list"></div>
+                        </div>
+                        
+                        <div id="ud-appointments-section">
+                            <h6 style="border-bottom: 1px solid var(--border-color); padding-bottom: 5px; color: #0288D1; margin-top: 20px;">Recent Appointments</h6>
+                            <div id="ud-appts-list"></div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Book Modal -->
+    <div class="modal fade" id="bookModal" tabindex="-1" aria-labelledby="bookModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content" style="background: var(--card-bg); color: var(--text-primary); border: 1px solid var(--border-color);">
+                <div class="modal-header" style="border-bottom: 1px solid var(--border-color);">
+                    <h5 class="modal-title" id="bookModalLabel">Book New Appointment</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="filter: var(--theme-invert, invert(0));"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="bookForm">
+                        <div class="mb-3">
+                            <label for="bookPatient" class="form-label" style="font-weight:600;">Patient</label>
+                            <input type="text" id="patientSearchInput" class="form-control mb-2" placeholder="Type to search patients..." oninput="filterBookSelect('patientSearchInput', 'bookPatient')" style="background: var(--bg-primary); color: var(--text-primary); border-color: var(--border-color);">
+                            <select class="form-control" id="bookPatient" required style="background: var(--bg-primary); color: var(--text-primary); border-color: var(--border-color);">
+                                <option value="">Loading patients...</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="bookDoctor" class="form-label" style="font-weight:600;">Doctor</label>
+                            <input type="text" id="doctorSearchInput" class="form-control mb-2" placeholder="Type to search doctors..." oninput="filterBookSelect('doctorSearchInput', 'bookDoctor')" style="background: var(--bg-primary); color: var(--text-primary); border-color: var(--border-color);">
+                            <select class="form-control" id="bookDoctor" required onchange="fetchBookingSlots()" style="background: var(--bg-primary); color: var(--text-primary); border-color: var(--border-color);">
+                                <option value="">Loading doctors...</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="bookType" class="form-label" style="font-weight:600;">Appointment Type</label>
+                            <select class="form-control" id="bookType" required style="background: var(--bg-primary); color: var(--text-primary); border-color: var(--border-color);">
+                                <option value="disclosure">Disclosure (كشف)</option>
+                                <option value="consultation">Consultation (استشارة)</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="bookDate" class="form-label" style="font-weight:600;">Date</label>
+                            <input type="date" class="form-control" id="bookDate" required onchange="fetchBookingSlots()" style="background: var(--bg-primary); color: var(--text-primary); border-color: var(--border-color);">
+                        </div>
+                        <div class="mb-3">
+                            <label for="bookTime" class="form-label" style="font-weight:600;">Available Time Slots</label>
+                            <select class="form-control" id="bookTime" required style="background: var(--bg-primary); color: var(--text-primary); border-color: var(--border-color);">
+                                <option value="">Select Doctor and Date first</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="bookDuration" class="form-label" style="font-weight:600;">Duration (Minutes)</label>
+                            <input type="number" class="form-control" id="bookDuration" value="30" min="30" step="30" readonly style="background: var(--gray-light); color: var(--text-secondary); border-color: var(--border-color); cursor: not-allowed;">
+                        </div>
+                        <div class="mb-3">
+                            <label for="bookNotes" class="form-label" style="font-weight:600;">Notes (Optional)</label>
+                            <textarea class="form-control" id="bookNotes" rows="2" style="background: var(--bg-primary); color: var(--text-primary); border-color: var(--border-color);"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer" style="border-top: 1px solid var(--border-color);">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="submitBooking()" style="background: #00BCD4; border: none;">Book Appointment</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reschedule Modal -->
+    <div class="modal fade" id="rescheduleModal" tabindex="-1" aria-labelledby="rescheduleModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content" style="background: var(--card-bg); color: var(--text-primary); border: 1px solid var(--border-color);">
+                <div class="modal-header" style="border-bottom: 1px solid var(--border-color);">
+                    <h5 class="modal-title" id="rescheduleModalLabel">Reschedule Appointment</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="filter: var(--theme-invert, invert(0));"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="rescheduleForm">
+                        <input type="hidden" id="rescheduleApptId">
+                        <div class="mb-3">
+                            <label for="rescheduleDate" class="form-label" style="font-weight:600;">New Date</label>
+                            <input type="date" class="form-control" id="rescheduleDate" required onchange="fetchAvailableSlots()" style="background: var(--bg-primary); color: var(--text-primary); border-color: var(--border-color);">
+                        </div>
+                        <div class="mb-3">
+                            <label for="rescheduleTime" class="form-label" style="font-weight:600;">Available Time Slots</label>
+                            <select class="form-control" id="rescheduleTime" required style="background: var(--bg-primary); color: var(--text-primary); border-color: var(--border-color);">
+                                <option value="">Select a date first</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="rescheduleDuration" class="form-label" style="font-weight:600;">Duration (Minutes)</label>
+                            <input type="number" class="form-control" id="rescheduleDuration" value="30" min="30" step="30" readonly style="background: var(--gray-light); color: var(--text-secondary); border-color: var(--border-color); cursor: not-allowed;">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer" style="border-top: 1px solid var(--border-color);">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="submitReschedule()" style="background: #00BCD4; border: none;">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const API = 'https://el-mostawsaf-backend.vercel.app/api';
+        let allAppts = [];
+
+        let currentOffset = 0;
+
+        function loadMoreAppts() {
+            currentOffset += 15;
+            loadAppointments(false);
+        }
+
+        function toggleTheme() {
+            const body = document.body; const icon = document.getElementById('theme-icon');
+            if (body.getAttribute('data-theme') === 'dark') { body.removeAttribute('data-theme'); icon.className = 'fas fa-moon'; localStorage.setItem('theme', 'light'); }
+            else { body.setAttribute('data-theme', 'dark'); icon.className = 'fas fa-sun'; localStorage.setItem('theme', 'dark'); }
+        }
+
+        function badgeClass(s) { return { scheduled: 'badge-pending', completed: 'badge-stable', cancelled: 'badge-critical' }[s] || 'badge-pending'; }
+
+        function filterAppts() {
+            loadAppointments(true);
+        }
+
+        function clearFilters() {
+            document.getElementById('search-input').value = '';
+            document.getElementById('filter-date').value = '';
+            document.getElementById('filter-status').value = '';
+            loadAppointments(true);
+        }
+
+        function updateStats(data) {
+            document.getElementById('stat-total').textContent = data.length;
+            document.getElementById('stat-scheduled').textContent = data.filter(a => a.status === 'scheduled').length;
+            document.getElementById('stat-completed').textContent = data.filter(a => a.status === 'completed').length;
+            document.getElementById('stat-cancelled').textContent = data.filter(a => a.status === 'cancelled').length;
+        }
+
+        function renderTable(data) {
+            const tbody = document.getElementById('appts-tbody');
+            if (!data.length) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:2rem;color:var(--text-secondary);">No appointments found</td></tr>';
+                return;
+            }
+            tbody.innerHTML = data.map((a, i) => {
+                const docName = a.doctor ? a.doctor.name : (userObj.full_name || 'My Appointment');
+                const docInitial = a.doctor ? a.doctor.initial : docName.charAt(0).toUpperCase();
+
+                const apptDate = a.appointment_time ? new Date(a.appointment_time) : null;
+                const localDate = apptDate ? apptDate.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
+                const localTime = apptDate ? apptDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }) : '—';
+
+                const type = (a.type || 'disclosure').toUpperCase();
+                const typeBadgeColor = type === 'CONSULTATION' ? '#f59e0b' : '#3b82f6';
+                const typeBadgeBg = type === 'CONSULTATION' ? 'rgba(245,158,11,0.1)' : 'rgba(59,130,246,0.1)';
+
+                return `
+                <tr>
+                    <td>${i + 1}</td>
+                    <td>
+                        <div onclick="openUserDetails('${a.doctor_id}')" style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;">
+                            <div class="patient-avatar" style="width:32px;height:32px;font-size:0.8rem;flex-shrink:0;overflow:hidden;">
+                                ${a.doctor && a.doctor.profile_photo ? `<img src="${a.doctor.profile_photo}" style="width:100%;height:100%;object-fit:cover;">` : docInitial}
+                            </div>
+                            <span style="font-weight:600; max-width:100px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:inline-block; vertical-align:middle;" title="${docName}">${docName}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div onclick="openUserDetails('${a.patient.id}')" style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;">
+                            <div class="patient-avatar" style="width:32px;height:32px;font-size:0.8rem;background:var(--success-green);flex-shrink:0;overflow:hidden;">
+                                ${a.patient && a.patient.profile_photo ? `<img src="${a.patient.profile_photo}" style="width:100%;height:100%;object-fit:cover;">` : a.patient.initial}
+                            </div>
+                            <div style="min-width: 0;">
+                                <div style="font-weight:600; max-width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${a.patient.name}">${a.patient.name}</div>
+                                <div style="font-size:0.78rem;color:var(--text-secondary); max-width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${a.patient.phone || ''}">${a.patient.phone || ''}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td style="white-space: nowrap;">
+                        <div style="font-weight:600;">${localDate}</div>
+                        <div style="font-size:0.8rem;color:var(--text-secondary);">${localTime}</div>
+                    </td>
+                    <td>${a.duration} min</td>
+                    <td><span class="badge" style="background:${typeBadgeBg}; color:${typeBadgeColor}; font-size:0.75rem; padding: 0.4rem 0.6rem;">${type}</span></td>
+                    <td><span class="badge-status ${badgeClass(a.status)}">${a.status}</span></td>
+                    <td>
+                        <div style="display:flex;gap:0.5rem;justify-content:flex-start;white-space:nowrap;">
+                            ${a.status !== 'cancelled' ? `<button class="btn-sm-action btn-cancel" onclick="event.stopPropagation(); adminCancelAppt('${a.id}')" style="border:none;padding:0.3rem 0.6rem;border-radius:6px;cursor:pointer;font-size:0.78rem;" title="Cancel Appointment">Cancel</button>` : ''}
+                            ${a.status !== 'cancelled' ? `<button class="btn-sm-action btn-reschedule" onclick="event.stopPropagation(); openRescheduleModal('${a.id}', '${a.doctor_id}', '${a.appointment_time}', ${a.duration})" style="background:#00BCD4;color:white;border:none;padding:0.3rem 0.6rem;border-radius:6px;cursor:pointer;font-size:0.78rem;" title="Reschedule Appointment">Reschedule</button>` : ''}
+                            <button class="btn-sm-action" onclick="event.stopPropagation(); adminDeleteAppt('${a.id}')" style="background:var(--danger-red);color:white;border:none;padding:0.3rem 0.6rem;border-radius:6px;cursor:pointer;font-size:0.78rem;" title="Delete Permanently">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+            }).join('');
+        }
+
+        async function adminCancelAppt(id) {
+            if (!confirm('Are you sure you want to cancel this appointment?')) return;
+            try {
+                const res = await fetch(`${API}/admin/appointments/${id}/status`, {
+                    method: 'PATCH',
+                    headers: { 'Authorization': `Bearer ${TOKEN}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: 'cancelled' })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    loadAppointments();
+                } else {
+                    alert(data.message || 'Error cancelling appointment');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Network error');
+            }
+        }
+
+        let currentRescheduleDoctorId = null;
+
+        function openRescheduleModal(id, doctorId, appointmentTime, duration) {
+            document.getElementById('rescheduleApptId').value = id;
+            currentRescheduleDoctorId = doctorId;
+            
+            const timeSelect = document.getElementById('rescheduleTime');
+            timeSelect.innerHTML = '<option value="">Select a date first</option>';
+            
+            if (appointmentTime) {
+                const d = new Date(appointmentTime);
+                const localDateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                document.getElementById('rescheduleDate').value = localDateStr;
+                fetchAvailableSlots(); // Automatically fetch slots for the pre-filled date
+            }
+            document.getElementById('rescheduleDuration').value = duration || 30;
+            const modal = new bootstrap.Modal(document.getElementById('rescheduleModal'));
+            modal.show();
+        }
+
+        async function fetchAvailableSlots() {
+            if (!currentRescheduleDoctorId) return;
+            const date = document.getElementById('rescheduleDate').value;
+            const timeSelect = document.getElementById('rescheduleTime');
+            
+            if (!date) {
+                timeSelect.innerHTML = '<option value="">Select a date first</option>';
+                return;
+            }
+
+            timeSelect.innerHTML = '<option value="">Loading slots...</option>';
+            try {
+                const res = await fetch(`${API}/doctors/${currentRescheduleDoctorId}/slots?date=${date}`, {
+                    headers: { 'Authorization': `Bearer ${TOKEN}` }
+                });
+                const data = await res.json();
+                
+                if (data.success && data.data.slots) {
+                    const slots = data.data.slots;
+                    if (slots.length === 0) {
+                        timeSelect.innerHTML = '<option value="">No slots available</option>';
+                    } else {
+                        timeSelect.innerHTML = '<option value="">-- Select Time Slot --</option>' + slots.map(s => {
+                            const disabled = s.available ? '' : 'disabled';
+                            const label = s.available ? s.time_label : `${s.time_label} (Booked)`;
+                            return `<option value="${s.time}" ${disabled}>${label}</option>`;
+                        }).join('');
+                    }
+                } else {
+                    timeSelect.innerHTML = '<option value="">Error loading slots</option>';
+                }
+            } catch (err) {
+                console.error(err);
+                timeSelect.innerHTML = '<option value="">Network error</option>';
+            }
+        }
+
+        async function submitReschedule() {
+            const id = document.getElementById('rescheduleApptId').value;
+            const appointmentTime = document.getElementById('rescheduleTime').value;
+            const duration = document.getElementById('rescheduleDuration').value;
+
+            if (!appointmentTime) {
+                alert('Please select a valid available time slot.');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API}/admin/appointments/${id}/reschedule`, {
+                    method: 'PATCH',
+                    headers: { 'Authorization': `Bearer ${TOKEN}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ appointment_time: appointmentTime, duration_minutes: parseInt(duration) })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    const modalEl = document.getElementById('rescheduleModal');
+                    const modal = bootstrap.Modal.getInstance(modalEl);
+                    modal.hide();
+                    loadAppointments();
+                } else {
+                    alert(data.message || 'Error rescheduling appointment');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Network error');
+            }
+        }
+
+        async function adminDeleteAppt(id) {
+            if (!confirm('Are you sure you want to permanently delete this appointment? This cannot be undone.')) return;
+            try {
+                const res = await fetch(`${API}/admin/appointments/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${TOKEN}` }
+                });
+                const data = await res.json();
+                if (data.success) {
+                    loadAppointments();
+                } else {
+                    alert(data.message || 'Error deleting appointment');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Network error');
+            }
+        }
+
+        // ─── Booking Logic ──────────────────────────────────────────
+        async function loadPatientsForBooking() {
+            try {
+                const res = await fetch(`${API}/admin/users?role=patient`, { headers: { 'Authorization': `Bearer ${TOKEN}` } });
+                const data = await res.json();
+                const sel = document.getElementById('bookPatient');
+                if (data.success && data.data.length > 0) {
+                    sel.innerHTML = '<option value="">-- Select Patient --</option>' + data.data.map(p => `<option value="${p.id}">${p.name} (${p.phone || 'N/A'})</option>`).join('');
+                } else {
+                    sel.innerHTML = '<option value="">No patients found</option>';
+                }
+            } catch(e) { console.error(e); }
+        }
+
+        async function loadDoctorsForBooking() {
+            try {
+                const res = await fetch(`${API}/doctors`); // Public endpoint
+                const data = await res.json();
+                const sel = document.getElementById('bookDoctor');
+                if (data.success && data.data.length > 0) {
+                    sel.innerHTML = '<option value="">-- Select Doctor --</option>' + data.data.map(d => `<option value="${d.id}">${d.name} - ${d.specialization}</option>`).join('');
+                } else {
+                    sel.innerHTML = '<option value="">No doctors found</option>';
+                }
+            } catch(e) { console.error(e); }
+        }
+
+        function filterBookSelect(inputId, selectId) {
+            const input = document.getElementById(inputId).value.toLowerCase();
+            const select = document.getElementById(selectId);
+            const options = select.options;
+            
+            let firstVisibleFound = false;
+            for (let i = 1; i < options.length; i++) { // Skip the "-- Select --" placeholder
+                const text = options[i].text.toLowerCase();
+                if (text.includes(input)) {
+                    options[i].style.display = '';
+                    if (!firstVisibleFound && input.length > 0) {
+                        select.selectedIndex = i; // Auto-select the first visible option when typing
+                        firstVisibleFound = true;
+                    }
+                } else {
+                    options[i].style.display = 'none';
+                }
+            }
+            if (input.length === 0) select.selectedIndex = 0;
+            
+            // Trigger onchange to load slots if doctor changed
+            if (selectId === 'bookDoctor') {
+                fetchBookingSlots();
+            }
+        }
+
+        function openBookModal() {
+            document.getElementById('bookForm').reset();
+            document.getElementById('patientSearchInput').value = '';
+            document.getElementById('doctorSearchInput').value = '';
+            document.getElementById('bookTime').innerHTML = '<option value="">Select Doctor and Date first</option>';
+            loadPatientsForBooking();
+            loadDoctorsForBooking();
+            const modal = new bootstrap.Modal(document.getElementById('bookModal'));
+            modal.show();
+        }
+
+        async function fetchBookingSlots() {
+            const doctorId = document.getElementById('bookDoctor').value;
+            const date = document.getElementById('bookDate').value;
+            const timeSelect = document.getElementById('bookTime');
+
+            if (!doctorId || !date) {
+                timeSelect.innerHTML = '<option value="">Select Doctor and Date first</option>';
+                return;
+            }
+
+            timeSelect.innerHTML = '<option value="">Loading slots...</option>';
+            try {
+                const res = await fetch(`${API}/doctors/${doctorId}/slots?date=${date}`);
+                const data = await res.json();
+                if (data.success && data.data.slots) {
+                    const slots = data.data.slots;
+                    if (slots.length === 0) {
+                        timeSelect.innerHTML = '<option value="">No slots available</option>';
+                    } else {
+                        timeSelect.innerHTML = '<option value="">-- Select Time Slot --</option>' + slots.map(s => {
+                            const disabled = s.available ? '' : 'disabled';
+                            const label = s.available ? s.time_label : `${s.time_label} (Booked)`;
+                            return `<option value="${s.time}" ${disabled}>${label}</option>`;
+                        }).join('');
+                    }
+                } else {
+                    timeSelect.innerHTML = '<option value="">Error loading slots</option>';
+                }
+            } catch(e) {
+                console.error(e);
+                timeSelect.innerHTML = '<option value="">Network error</option>';
+            }
+        }
+
+        async function submitBooking() {
+            const patientId = document.getElementById('bookPatient').value;
+            const doctorId = document.getElementById('bookDoctor').value;
+            const appointmentTime = document.getElementById('bookTime').value;
+            const type = document.getElementById('bookType').value;
+            const notes = document.getElementById('bookNotes').value;
+
+            if (!patientId || !doctorId || !appointmentTime) {
+                alert('Please fill out all required fields.');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API}/appointments`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${TOKEN}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        patient_id: patientId,
+                        doctor_id: doctorId,
+                        appointment_time: appointmentTime,
+                        duration_minutes: 30,
+                        notes: notes,
+                        appointment_type: type
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    const modalEl = document.getElementById('bookModal');
+                    const modal = bootstrap.Modal.getInstance(modalEl);
+                    modal.hide();
+                    loadAppointments();
+                } else {
+                    alert(data.message || 'Error booking appointment');
+                }
+            } catch(e) {
+                console.error(e);
+                alert('Network error');
+            }
+        }
+
+        async function loadAppointments(reset = true) {
+            if (reset) {
+                currentOffset = 0;
+                document.getElementById('appts-tbody').innerHTML = `<tr><td colspan="8" style="text-align:center;padding:2rem;"><i class="fas fa-spinner fa-spin fa-2x" style="color:var(--accent-color);"></i></td></tr>`;
+            }
+            const search = (document.getElementById('search-input').value || '');
+            const date = document.getElementById('filter-date').value;
+            const status = document.getElementById('filter-status').value;
+            
+            let queryParams = `?limit=15&offset=${currentOffset}`;
+            if (search) queryParams += `&search=${encodeURIComponent(search)}`;
+            if (date) queryParams += `&date=${encodeURIComponent(date)}`;
+            if (status) queryParams += `&status=${encodeURIComponent(status)}`;
+            
+            try {
+                const res = await fetch(`${API}/admin/appointments${queryParams}`, {
+                    headers: { 'Authorization': `Bearer ${TOKEN}` }
+                });
+                const data = await res.json();
+                const newAppts = data.data || [];
+                
+                if (reset) {
+                    allAppts = newAppts;
+                } else {
+                    allAppts = [...allAppts, ...newAppts];
+                }
+                
+                renderTable(allAppts);
+                updateStats(allAppts); // Update stats based on loaded appts
+                
+                const btnContainer = document.getElementById('load-more-container');
+                if (btnContainer) {
+                    if (newAppts.length === 15) {
+                        btnContainer.style.display = 'block';
+                    } else {
+                        btnContainer.style.display = 'none';
+                    }
+                }
+            } catch (err) { console.error(err); }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderNavbar();
+            if (localStorage.getItem('theme') === 'dark') { document.body.setAttribute('data-theme', 'dark'); document.getElementById('theme-icon').className = 'fas fa-sun'; }
+            loadAppointments();
+        });
+
+        async function apiFetch(path, options = {}) {
+            const token = localStorage.getItem('admin_token');
+            const headers = {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json',
+                ...(options.headers || {})
+            };
+            try {
+                const response = await fetch(`${API}${path}`, { ...options, headers });
+                if (response.status === 401 || response.status === 403) {
+                    handleLogout();
+                    return;
+                }
+                const data = await response.json();
+                return data;
+            } catch (error) {
+                console.error("API Error:", error);
+                throw error;
+            }
+        }
+
+        async function openUserDetails(userId) {
+            const modalEl = document.getElementById('userDetailsModal');
+            const modal = new bootstrap.Modal(modalEl);
+            modal.show();
+
+            document.getElementById('ud-loading').style.display = 'block';
+            document.getElementById('ud-content').style.display = 'none';
+
+            try {
+                const res = await apiFetch(`/admin/users/${userId}/full-profile`);
+                if (res.success === true && res.data) {
+                    populateUserDetails(res.data);
+                    document.getElementById('ud-loading').style.display = 'none';
+                    document.getElementById('ud-content').style.display = 'block';
+                } else {
+                    Swal.fire('Error', res.message || 'Failed to fetch user details', 'error');
+                    modal.hide();
+                }
+            } catch (err) {
+                console.error(err);
+                Swal.fire('Error', 'An error occurred while fetching user details.', 'error');
+                modal.hide();
+            }
+        }
+
+        function populateUserDetails(data) {
+            window.currentProfileData = data;
+            const u = data.personal;
+            document.getElementById('ud-name').textContent = u.full_name;
+            document.getElementById('ud-role-badge').innerHTML = `<span class="role-badge role-${u.role}">${u.role.toUpperCase()}</span>`;
+            document.getElementById('ud-email').textContent = u.email || '—';
+            document.getElementById('ud-phone').textContent = u.phone || '—';
+            const joined = new Date(u.created_at).toLocaleDateString();
+            document.getElementById('ud-joined').textContent = joined;
+            
+            let dobText = '—';
+            if (u.date_of_birth) {
+                const d = new Date(u.date_of_birth);
+                dobText = `${d.toLocaleDateString()} (${u.age || '?'} years old)`;
+            }
+            document.getElementById('ud-dob').textContent = dobText;
+
+            const photoEl = document.getElementById('ud-photo');
+            const fallbackEl = document.getElementById('ud-photo-fallback');
+            if (u.profile_photo) {
+                photoEl.src = u.profile_photo;
+                photoEl.style.display = 'block';
+                fallbackEl.style.display = 'none';
+            } else {
+                photoEl.style.display = 'none';
+                fallbackEl.textContent = u.full_name.charAt(0).toUpperCase();
+                fallbackEl.style.display = 'flex';
+            }
+
+            if (u.role === 'patient') {
+                document.getElementById('ud-patient-section').style.display = 'block';
+                
+                const h = data.history || {};
+                document.getElementById('ud-vitals').textContent = (h.height_cm && h.weight_kg) ? `${h.height_cm} cm / ${h.weight_kg} kg` : '—';
+                document.getElementById('ud-blood').textContent = h.blood_type || '—';
+                
+                const parseArr = (val) => {
+                    if (!val) return '—';
+                    if (Array.isArray(val)) return val.length > 0 ? val.join(', ') : '—';
+                    try { const a = JSON.parse(val); return Array.isArray(a) && a.length ? a.join(', ') : '—'; } 
+                    catch { return val; }
+                };
+                
+                document.getElementById('ud-diseases').textContent = parseArr(h.chronic_diseases);
+                document.getElementById('ud-allergies').textContent = parseArr(h.allergies);
+                document.getElementById('ud-meds').textContent = parseArr(h.current_medications);
+                
+                let emergency = '—';
+                if (h.emergency_contact_name) {
+                    emergency = `${h.emergency_contact_name} (${h.emergency_contact_relation || 'No relation'}) - ${h.emergency_contact_phone || 'No phone'}`;
+                }
+                document.getElementById('ud-emergency').textContent = emergency;
+
+                const recordsDiv = document.getElementById('ud-records-list');
+                if (data.medical_records && data.medical_records.length > 0) {
+                    recordsDiv.innerHTML = data.medical_records.map(r => `
+                        <div style="border: 1px solid var(--border-color); padding: 10px; border-radius: 8px; margin-bottom: 10px;">
+                            <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+                                <strong style="color: #00BCD4;">${r.record_type || 'General'}</strong>
+                                <small>${new Date(r.created_at).toLocaleDateString()}</small>
+                            </div>
+                            <div style="font-size: 0.9em; margin-bottom: 3px;"><b>Doctor:</b> Dr. ${r.doctor_name || 'Unknown'}</div>
+                            <div style="font-size: 0.9em; margin-bottom: 3px;"><b>Diagnosis:</b> ${r.diagnosis || '—'}</div>
+                            <div style="font-size: 0.9em;"><b>Notes:</b> ${r.notes || '—'}</div>
+                        </div>
+                    `).join('');
+                } else {
+                    recordsDiv.innerHTML = '<p style="color: var(--text-secondary); font-size: 0.9em;">No medical records found.</p>';
+                }
+
+                const aiDiv = document.getElementById('ud-ai-list');
+                if (data.ai_reports && data.ai_reports.length > 0) {
+                    aiDiv.innerHTML = '<ul class="list-group list-group-flush" style="padding-left: 0;">' + data.ai_reports.map((r, i) => {
+                        let riskColor = '#10b981'; // low
+                        let riskBg = 'rgba(16, 185, 129, 0.1)';
+                        if (r.risk_level === 'high' || r.risk_level === 'critical') {
+                            riskColor = '#ef4444';
+                            riskBg = 'rgba(239, 68, 68, 0.1)';
+                        } else if (r.risk_level === 'medium') {
+                            riskColor = '#f59e0b';
+                            riskBg = 'rgba(245, 158, 11, 0.1)';
+                        }
+                        
+                        // Extract text body just like the doctor portal
+                        let bodyText = r.summary || r.doctor_notes;
+                        if (!bodyText && r.details) {
+                            bodyText = typeof r.details === 'string' ? r.details : (r.details.raw || r.details.text || JSON.stringify(r.details, null, 2));
+                        }
+                        if (!bodyText) bodyText = 'No details available.';
+                        
+                        return `
+                        <li class="list-group-item px-0" style="background:transparent; border-bottom:1px solid var(--border-color); padding-top:1rem; padding-bottom:1rem; list-style-type: none;">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <div>
+                                    <span class="badge" style="background:rgba(124, 58, 237, 0.1); color:#7c3aed; font-size:0.75rem;"><i class="fas fa-robot me-1"></i>${r.analysis_type || 'General'}</span>
+                                    <span class="badge ms-1" style="background:${riskBg}; color:${riskColor}; font-size:0.75rem;"><i class="fas fa-exclamation-triangle me-1"></i>${(r.risk_level || 'low').toUpperCase()} RISK</span>
+                                    <small class="ms-2 text-secondary">${new Date(r.created_at).toLocaleString()}</small>
+                                </div>
+                                <div>
+                                    <button class="btn btn-sm btn-outline-primary ai-report-view-btn" onclick="document.getElementById('ai-details-${i}').style.display = document.getElementById('ai-details-${i}').style.display === 'none' ? 'block' : 'none'" style="font-size:0.7rem; padding:0.2rem 0.5rem;"><i class="fas fa-eye"></i> View</button>
+                                </div>
+                            </div>
+                            <div id="ai-details-${i}" class="ai-report-details" style="display:none; margin-top:1rem; padding:1.25rem; background:var(--bg-card); border:1px solid var(--border-color); border-radius:8px; font-size:0.9rem; color:var(--text-primary); white-space:pre-wrap; line-height: 1.6;">${bodyText}</div>
+                        </li>
+                    `}).join('') + '</ul>';
+                } else {
+                    aiDiv.innerHTML = '<p style="color: var(--text-secondary); font-size: 0.9em;">No AI reports found.</p>';
+                }
+            } else {
+                document.getElementById('ud-patient-section').style.display = 'none';
+            }
+
+            const apptDiv = document.getElementById('ud-appts-list');
+            if (data.appointments && data.appointments.length > 0) {
+                apptDiv.innerHTML = data.appointments.map(a => `
+                    <div style="border: 1px solid var(--border-color); padding: 10px; border-radius: 8px; margin-bottom: 10px; display:flex; justify-content:space-between; align-items:center;">
+                        <div>
+                            <div style="font-weight: 600;">Dr. ${a.doctor_name}</div>
+                            <div style="font-size: 0.85em; color: var(--text-secondary);">${new Date(a.appointment_time).toLocaleString()}</div>
+                            ${a.notes ? `<div style="font-size: 0.85em; margin-top: 4px;">Notes: ${a.notes}</div>` : ''}
+                        </div>
+                        <div>
+                            <span class="badge-status badge-stable" style="background:${a.status === 'scheduled' ? '#00BCD4' : a.status === 'completed' ? '#10B981' : '#dc3545'}; color:white;">${a.status.toUpperCase()}</span>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                apptDiv.innerHTML = '<p style="color: var(--text-secondary); font-size: 0.9em;">No recent appointments found.</p>';
+            }
+        }
+
+        function exportPdf() {
+            if (!window.currentProfileData) {
+                Swal.fire('Error', 'No profile data loaded', 'error');
+                return;
+            }
+            const data = window.currentProfileData;
+            const u = data.personal || {};
+            const m = data.history || {};
+            const ai = data.ai_reports || [];
+            const dr = data.medical_records || [];
+
+            document.getElementById('fp-date').textContent = 'تاريخ الإنشاء: ' + new Date().toLocaleString('ar-SA');
+            document.getElementById('fp-name').textContent = u.full_name || '—';
+            document.getElementById('fp-age').textContent = u.age ? u.age + ' سنة' : '—';
+            document.getElementById('fp-gender').textContent = m.gender === 'male' ? 'ذكر' : (m.gender === 'female' ? 'أنثى' : '—');
+            document.getElementById('fp-email').textContent = u.email || '—';
+            document.getElementById('fp-phone').textContent = u.phone || '—';
+            document.getElementById('fp-height').textContent = m.height_cm ? m.height_cm + ' سم' : '—';
+            document.getElementById('fp-weight').textContent = m.weight_kg ? m.weight_kg + ' كجم' : '—';
+            document.getElementById('fp-blood').textContent = m.blood_type || '—';
+            
+            const joinAr = val => { if (Array.isArray(val) && val.length > 0) return val.join('، '); if (typeof val === 'string' && val.trim().length > 0) return val; return 'لا يوجد'; };
+            document.getElementById('fp-chronic').textContent = joinAr(m.chronic_diseases);
+            document.getElementById('fp-allergies').textContent = joinAr(m.allergies);
+            document.getElementById('fp-meds').textContent = joinAr(m.current_medications);
+
+            // Render AI reports
+            let aiHtml = '';
+            if (ai.length === 0) aiHtml = '<p style="color: #666; font-size: 22px;">لا يوجد تقارير للذكاء الاصطناعي</p>';
+            else {
+                ai.forEach(r => {
+                    let text = r.summary || r.doctor_notes;
+                    if (!text && r.details) text = typeof r.details === 'string' ? r.details : JSON.stringify(r.details, null, 2);
+                    aiHtml += `<div style="border: 1px solid #E0E0E0; border-radius: 8px; padding: 12px; margin-bottom: 12px;">
+                        <div style="font-weight: bold; font-size: 22px; margin-bottom: 8px; color: #333;">التاريخ: ${new Date(r.created_at).toLocaleString('ar-SA')}</div>
+                        <div style="font-size: 18px; white-space: pre-wrap; line-height: 1.8; color: #333;">${text || 'لا يوجد تفاصيل'}</div>
+                    </div>`;
+                });
+            }
+            document.getElementById('fp-ai-reports').innerHTML = aiHtml;
+
+            // Render Dr reports
+            let drHtml = '';
+            const drFiltered = dr.filter(d => d.diagnosis || d.notes);
+            if (drFiltered.length === 0) drHtml = '<p style="color: #666; font-size: 22px;">لا يوجد تقارير معتمدة من الطبيب</p>';
+            else {
+                drFiltered.forEach(d => {
+                    drHtml += `<div style="border: 2px solid #005EB8; border-radius: 8px; padding: 12px; margin-bottom: 12px;">
+                        <div style="font-weight: bold; font-size: 22px; color: #005EB8; margin-bottom: 8px;">الطبيب: ${d.doctor_name || 'غير معروف'} - التاريخ: ${new Date(d.created_at).toLocaleString('en-GB').replace(',', '')}</div>
+                        <div style="font-weight: bold; font-size: 18px; margin-bottom: 4px; color: #333;">التشخيص: ${d.diagnosis || '—'}</div>
+                        <div style="font-size: 18px; white-space: pre-wrap; color: #333; line-height: 1.6;">ملاحظات: ${d.notes || '—'}</div>
+                    </div>`;
+                });
+            }
+            document.getElementById('fp-doctor-reports').innerHTML = drHtml;
+
+            const originalTitle = document.title;
+            document.title = `Medical_Report_${u.full_name ? u.full_name.replace(/\s+/g, '_') : 'Patient'}`;
+
+            setTimeout(() => { 
+                window.print(); 
+                document.title = originalTitle;
+            }, 300);
+        }
+    </script>
+    <!-- Flutter PDF Template (Hidden) -->
+    <div id="flutterPdfTemplate" dir="rtl" style="display: none;">
+        <!-- Header -->
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #005EB8; padding-bottom: 10px; margin-bottom: 20px;">
+            <div>
+                <h2 style="color: #005EB8; margin: 0; font-weight: bold;">مستوصف الذكاء الاصطناعي</h2>
+                <p style="color: #666666; margin: 4px 0 0 0; font-size: 22px;">تقرير طبي شامل</p>
+            </div>
+            <div style="background-color: #005EB8; color: white; width: 60px; height: 60px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: bold;">AI</div>
+        </div>
+
+        <p style="color: #666666; font-size: 12px; margin-bottom: 20px;" id="fp-date"></p>
+
+        <!-- Personal Data -->
+        <div style="background-color: #005EB8; color: white; padding: 8px 12px; font-weight: bold; font-size: 22px; margin-bottom: 12px;">البيانات الشخصية</div>
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; border: 1px solid #E0E0E0;">
+            <tr>
+                <td style="background-color: #F5F5F5; color: #333333; font-weight: bold; border: 1px solid #E0E0E0; padding: 8px; width: 30%; font-size: 22px;">الاسم الكامل</td>
+                  <td style="border: 1px solid #E0E0E0; padding: 8px; font-size: 22px; color:#000;" id="fp-name"></td>
+            </tr>
+            <tr>
+                <td style="background-color: #F5F5F5; color: #333333; font-weight: bold; border: 1px solid #E0E0E0; padding: 8px; font-size: 22px;">العمر</td>
+                  <td style="border: 1px solid #E0E0E0; padding: 8px; font-size: 22px; color:#000;" id="fp-age"></td>
+            </tr>
+            <tr>
+                <td style="background-color: #F5F5F5; color: #333333; font-weight: bold; border: 1px solid #E0E0E0; padding: 8px; font-size: 22px;">الجنس</td>
+                  <td style="border: 1px solid #E0E0E0; padding: 8px; font-size: 22px; color:#000;" id="fp-gender"></td>
+            </tr>
+            <tr>
+                <td style="background-color: #F5F5F5; color: #333333; font-weight: bold; border: 1px solid #E0E0E0; padding: 8px; font-size: 22px;">البريد الإلكتروني</td>
+                  <td style="border: 1px solid #E0E0E0; padding: 8px; font-size: 22px; color:#000;" id="fp-email"></td>
+            </tr>
+            <tr>
+                <td style="background-color: #F5F5F5; color: #333333; font-weight: bold; border: 1px solid #E0E0E0; padding: 8px; font-size: 22px;">الهاتف</td>
+                  <td style="border: 1px solid #E0E0E0; padding: 8px; font-size: 22px; color:#000;" id="fp-phone"></td>
+            </tr>
+        </table>
+
+        <!-- Medical History -->
+        <div style="background-color: #005EB8; color: white; padding: 8px 12px; font-weight: bold; font-size: 22px; margin-bottom: 12px;">القياسات الجسدية والتاريخ الطبي</div>
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; border: 1px solid #E0E0E0;">
+            <tr>
+                <td style="background-color: #F5F5F5; color: #333333; font-weight: bold; border: 1px solid #E0E0E0; padding: 8px; width: 30%; font-size: 22px;">الطول</td>
+                  <td style="border: 1px solid #E0E0E0; padding: 8px; font-size: 22px; color:#000;" id="fp-height"></td>
+            </tr>
+            <tr>
+                <td style="background-color: #F5F5F5; color: #333333; font-weight: bold; border: 1px solid #E0E0E0; padding: 8px; font-size: 22px;">الوزن</td>
+                  <td style="border: 1px solid #E0E0E0; padding: 8px; font-size: 22px; color:#000;" id="fp-weight"></td>
+            </tr>
+            <tr>
+                <td style="background-color: #F5F5F5; color: #333333; font-weight: bold; border: 1px solid #E0E0E0; padding: 8px; font-size: 22px;">فصيلة الدم</td>
+                  <td style="border: 1px solid #E0E0E0; padding: 8px; font-size: 22px; color:#000;" id="fp-blood"></td>
+            </tr>
+            <tr>
+                <td style="background-color: #F5F5F5; color: #333333; font-weight: bold; border: 1px solid #E0E0E0; padding: 8px; font-size: 22px;">الأمراض المزمنة</td>
+                  <td style="border: 1px solid #E0E0E0; padding: 8px; font-size: 22px; color:#000;" id="fp-chronic"></td>
+            </tr>
+            <tr>
+                <td style="background-color: #F5F5F5; color: #333333; font-weight: bold; border: 1px solid #E0E0E0; padding: 8px; font-size: 22px;">الحساسيات</td>
+                  <td style="border: 1px solid #E0E0E0; padding: 8px; font-size: 22px; color:#000;" id="fp-allergies"></td>
+            </tr>
+            <tr>
+                <td style="background-color: #F5F5F5; color: #333333; font-weight: bold; border: 1px solid #E0E0E0; padding: 8px; font-size: 22px;">الأدوية الحالية</td>
+                  <td style="border: 1px solid #E0E0E0; padding: 8px; font-size: 22px; color:#000;" id="fp-meds"></td>
+            </tr>
+        </table>
+
+        <!-- AI Reports -->
+        <div style="background-color: #005EB8; color: white; padding: 8px 12px; font-weight: bold; font-size: 22px; margin-bottom: 12px;">تقارير الذكاء الاصطناعي السابقة</div>
+        <div id="fp-ai-reports" style="margin-bottom: 20px;"></div>
+
+        <!-- Doctor Reports -->
+        <div style="background-color: #005EB8; color: white; padding: 8px 12px; font-weight: bold; font-size: 22px; margin-bottom: 12px;">تقارير الطبيب المعتمدة</div>
+        <div id="fp-doctor-reports" style="margin-bottom: 40px;"></div>
+
+        <!-- Footer -->
+        <div style="border-top: 1px solid #E0E0E0; margin-top: 20px; padding-top: 10px; text-align: center;">
+            <div style="background-color: #FFEBEE; border: 1px solid #F44336; color: #B71C1C; padding: 8px; border-radius: 6px; font-size: 12px; display: inline-block;">
+                ⚠️ تنويه: هذا التقرير تم توليده بواسطة الذكاء الاصطناعي ويجب مراجعته من قبل طبيب مختص
+            </div>
+            <div style="color: #666666; font-size: 10px; margin-top: 8px;">صفحة 1 من 1</div>
+        </div>
+    </div>
+</body>
+</html>
+
+
+
+
+
+

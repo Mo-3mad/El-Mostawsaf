@@ -1,0 +1,99 @@
+%% Chapter 2: Related Work
+\chapter{Related Work}\label{ch:related_work}
+\markboth{CHAPTER 2 RELATED WORK}{CHAPTER 2 RELATED WORK}
+
+This chapter reviews existing work and technologies related to El-Mostawsaf, focusing on telemedicine platforms, medical chatbots, AI for imaging and laboratory data, wearable-based health monitoring, and integrated hospital systems. The aim is to position El-Mostawsaf within the current state of the art and highlight the gaps it intends to fill.
+
+\section{Telemedicine and EMR Systems}\label{sec:telemedicine_and_emr_systems}
+
+Several international telemedicine platforms have emerged in recent years, such as Babylon Health and Ada Health, which allow patients to describe their symptoms through a mobile application and receive automated advice or a recommendation to see a doctor. These systems typically emphasize remote symptom assessment and virtual consultations but often treat electronic medical records and hospital workflows as separate layers. In many cases, there is no single, unified view that connects the patient’s historical records, current complaints, and follow-up monitoring in one place.
+
+Cloud-based healthcare solutions such as Microsoft Cloud for Healthcare and other EMR vendors primarily focus on secure data storage, interoperability, and hospital administration, including appointments, billing, and documentation. They are usually designed for large, well-resourced institutions and require extensive deployment and customization, which can be difficult for hospitals in low- and middle-income countries. In addition, many of these systems do not natively integrate patient-facing mobile apps or wearable data streams into the clinical workflow.
+
+In contrast, El-Mostawsaf is designed from the start as a patient-centric and doctor-centric platform where telemedicine, EMR, and monitoring are tightly integrated within a single ecosystem. The mobile app serves as the main entry point for patients, while a dedicated doctor dashboard provides clinicians with real-time access to records, AI analyses, and wearable data. The system is explicitly tailored to the constraints and priorities of Egyptian healthcare, aiming to deliver advanced functionality with lower infrastructure and deployment requirements than traditional EMR suites.
+
+\section{AI Chatbots in Healthcare}\label{sec:ai_chatbots_in_healthcare}
+
+AI-powered medical chatbots have become an important component of modern digital health solutions. Systems such as Babylon and Ada use natural language processing to interpret a patient’s free-text description of symptoms and then generate possible diagnoses or care recommendations. Studies reported in medical informatics literature indicate that these chatbots can reduce the time required for patients to obtain basic medical guidance and may decrease unnecessary visits to emergency departments for minor conditions. However, their diagnostic accuracy varies across conditions, and most commercial systems are optimized for English or a limited set of languages, with limited support for colloquial Arabic.
+
+Moreover, many existing chatbots operate somewhat independently from the rest of the clinical information system. They provide generic recommendations based on symptom patterns, but they are not deeply aware of a given patient’s full medical history, laboratory results, or wearable data. As a result, the advice they generate may not be fully personalized or context-aware.
+
+El-Mostawsaf adopts a different approach by building its chatbot around a Retrieval-Augmented Generation (RAG) architecture using the Gemini API and a large Arabic medical knowledge base derived from approximately 136,000 question-answer pairs collected from the Altibbi platform. This allows the system to understand user queries in Arabic and retrieve medically relevant context before generating responses. In addition, the chatbot is integrated with the patient’s EMR, enabling it to consider previous diagnoses, medications, and trends when suggesting possible conditions or when deciding whether to advise immediate medical attention. This tighter coupling between conversational AI and structured clinical data is one of the key distinctions of El-Mostawsaf compared with general-purpose medical chatbots.
+
+\section{AI for Medical Imaging and Laboratory Reports}\label{sec:ai_for_medical_imaging_and_laboratory_reports}
+
+Deep learning has demonstrated strong performance in medical imaging tasks such as fracture detection, lung pathology classification, and burn severity assessment. Convolutional neural networks trained on radiological datasets, for example the MURA bone X-ray dataset, can achieve high accuracy in identifying the presence or absence of fractures. Other studies have explored specialized architectures and transfer learning strategies to adapt general image classifiers to medical domains where labeled data are limited.
+
+In parallel, research on natural language processing for clinical text has shown that laboratory reports can be automatically parsed into structured fields corresponding to test names, numerical values, units, and reference ranges. This transformation from unstructured PDF or scanned documents into structured data enables downstream analysis such as trend detection and automated alerts for abnormal or rapidly changing results. Clinical decision support systems built on top of such data have been shown to assist physicians in detecting early signs of deterioration and in monitoring the effectiveness of treatment regimens.
+
+El-Mostawsaf incorporates these findings in a combined way. For imaging, the system plans to use transfer learning on public X-ray datasets to build models capable of detecting fractures and evaluating burn injuries, with an emphasis on reaching clinically useful sensitivity levels. Rather than acting as a stand-alone classifier, the imaging module feeds its conclusions and confidence scores back into the EMR and doctor dashboard to support human decision-making. For laboratory data, El-Mostawsaf employs NLP tools to extract test values from uploaded reports, standardize them, and compare them with historical measurements, automatically flagging abnormal or worsening trends for both patient and clinician. This combination of image analysis and lab report interpretation within a unified platform aims to deliver richer, multi-modal decision support than systems that handle each modality separately.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.0\textwidth]{figures/fig5_multimodal.jpeg}
+\caption{Multi-modal AI processing of images, lab reports, and symptom text}
+\label{fig:fig5_multimodal}
+\end{figure}
+\section{Wearable Based Health Monitoring}\label{sec:wearable_based_health_monitoring}
+
+Wearable devices such as smartwatches and fitness bands have become widely available and are increasingly used in health research. Studies based on datasets from sources like PhysioNet show that continuous heart-rate and oxygen-saturation monitoring, combined with machine learning, can help detect arrhythmias, hypoxemia, and other physiological anomalies earlier than traditional episodic clinical measurements. Commercial ecosystems such as Apple HealthKit and Google Fit collect and visualize activity, sleep, and vital signs, giving users a better overview of their lifestyle and baseline health.
+
+However, most consumer platforms focus on wellness rather than full medical integration. They rarely provide direct links between wearable data and hospital information systems, and they typically lack medically validated alerting logic or physician-facing dashboards. For clinicians, it can be difficult to interpret raw step counts or heart-rate graphs without clinically oriented summarization and correlation with diagnoses and medications.
+
+El-Mostawsaf is designed to treat wearable devices as a first-class data source within a clinical context. The system ingests measurements such as heart rate, blood oxygen saturation, physical activity, and sleep quality from connected wristbands via Bluetooth Low Energy, then streams them to a cloud backend where anomaly detection algorithms run continuously. Alerts for concerning patterns—such as sustained tachycardia or low oxygen levels—are not only shown to the patient but are also surfaced in the doctor dashboard, where they appear alongside EMR data and AI interpretations. This deeper integration distinguishes El-Mostawsaf from pure wellness platforms by linking continuous IoT telemetry with long-term clinical history.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{figures/fig6_dataflow.jpeg}
+\caption{End-to-end data flow from wearable device to patient and doctor}
+\label{fig:fig6_dataflow}
+\end{figure}
+\section{Integrated AI-Enabled Hospital Platforms}\label{sec:integrated_aienabled_hospital_platforms}
+
+Hospital Information Systems (HIS) and EMR vendors provide extensive functionality for managing appointments, billing, ward occupancy, and documentation inside a single institution. Some modern systems have begun to incorporate basic AI features, such as predictive models for readmission risk or simple rule-based clinical alerts. At the same time, international standards like HL7 and FHIR have been developed to facilitate data exchange between heterogeneous hospital systems and external applications. These standards define how clinical resources—such as patient demographics, observations, and laboratory results—should be modeled and transmitted.
+
+Despite this progress, many existing platforms still separate EMR, AI modules, and wearable monitoring into distinct solutions that require complex integration projects. As a result, smaller hospitals or clinics in low-resource environments may find it difficult to adopt such technology due to financial and technical barriers.
+
+El-Mostawsaf positions itself as an end-to-end solution that unifies multiple capabilities under one architecture: a centralized EMR, an Arabic-aware AI chatbot, AI-based imaging and lab analysis, and continuous wearable monitoring. Rather than targeting only large tertiary centers, the system is explicitly designed to be deployable in Egyptian settings with constrained infrastructure, relying on cloud services and mobile devices that are already widely available. By combining these elements into a single, coherent platform, El-Mostawsaf aims to go beyond existing point solutions and provide a practical blueprint for AI-enabled smart hospital systems in developing countries.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.70\textwidth]{figures/fig7_integration.jpeg}
+\caption{Integration of patient app, wearables, AI services, and hospital systems}
+\label{fig:fig7_integration}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l c c c X}
+\toprule
+\textbf{System / Platform} & \textbf{Arabic NLP} & \textbf{AI Diagnostics} & \textbf{Wearables} & \textbf{Unified EMR} \\
+\midrule
+Babylon Health & No (Colloquial) & Yes & No & Partial \\
+Ada Health & Limited & Yes & No & No \\
+Vezeeta & No & No & No & No \\
+Yodawy & No & No & No & No \\
+\textbf{El-Mostawsaf} & \textbf{Yes (Altibbi RAG)} & \textbf{Yes (Multi-modal)} & \textbf{Yes (BLE)} & \textbf{Yes} \\
+\bottomrule
+\end{tabularx}
+\caption{Comparative Matrix of El-Mostawsaf against Existing Healthcare Platforms}\label{tab:comparative_matrix}
+\end{table}
+
+\clearpage
+\section{Summary of Gaps and Contributions}\label{sec:summary_of_gaps_and_contributions}
+
+Modern telemedicine and EMR solutions still exhibit several limitations in terms of language support, integration with wearable devices, and the fragmentation of electronic medical records. El-Mostawsaf is explicitly designed to address these limitations through an Arabic-first user experience, native wearable integration, and a unified cloud-based EMR.
+
+The following figure summarizes the main gaps in existing systems and the corresponding contributions provided by El-Mostawsaf.
+
+
+\begin{figure}[H]
+\centering
+\makebox[\textwidth][c]{\includegraphics[width=1.1\textwidth]{figures/fig8_gaps.png}}
+\caption{Key gaps addressed by El‑Mostawsaf.}
+\label{fig:fig8_gaps}
+\end{figure}

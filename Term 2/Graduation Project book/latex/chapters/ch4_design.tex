@@ -1,0 +1,1183 @@
+%% Chapter 4: System Architecture and Design
+\chapter{System Architecture and Design}\label{ch:design}
+\markboth{CHAPTER 4 SYSTEM ARCHITECTURE AND DESIGN}{CHAPTER 4 SYSTEM ARCHITECTURE AND DESIGN}
+
+\section{System Architecture Overview}\label{sec:system_architecture_overview}
+
+El-Mostawsaf is designed as an integrated AI-powered smart healthcare ecosystem that combines electronic medical records, artificial intelligence, wearable IoT devices, and real-time communication into a unified scalable platform.
+
+The system follows a multi-layered architecture to ensure modularity, scalability, maintainability, high availability, and secure healthcare data management.
+
+The architecture consists of the following main layers:
+
+\subsection{Presentation Layer (Mobile \& Web Applications)}\label{sec:presentation_layer_mobile__web_applications}
+
+This layer provides user interaction interfaces for patients, doctors, administrators, and AI-assisted healthcare services.
+
+Technologies Used
+
+\begin{itemize}
+    \item Flutter (iOS \& Android)
+    \item HTML5, CSS3, Bootstrap
+    \item JavaScript
+    \item Responsive Web Design
+\end{itemize}
+Main Components
+
+\begin{itemize}
+    \item Patient Mobile Application
+    \item Doctor Dashboard
+    \item Admin Dashboard
+    \item AI Chat Interface
+\end{itemize}
+Main Features
+
+\begin{itemize}
+    \item Patient registration and authentication
+    \item Appointment scheduling and management
+    \item Electronic Medical Records (EMR) access
+    \item Medical report uploads
+    \item AI chatbot interaction
+    \item Teleconsultation services
+    \item Real-time notifications
+    \item Wearable health monitoring
+\end{itemize}
+\subsection{Backend \& API Layer}\label{sec:backend__api_layer}
+
+This layer handles the core business logic, API management, authentication, real-time communication, and healthcare operations.
+
+Technologies Used
+
+\begin{itemize}
+    \item Node. js
+    \item Express. js
+    \item WebSockets / Socket. io
+    \item JWT Authentication
+\end{itemize}
+Main Services
+
+\begin{itemize}
+    \item Authentication \& Authorization Service
+    \item User \& Role Management
+    \item Patient \& Doctor Management
+    \item Appointment Management
+    \item EMR \& Medical Records Service
+    \item Notification Service
+    \item File \& Document Service
+    \item Audit Logging Service
+    \item Search \& Filter Service
+    \item AI Integration Service
+    \item Wearable Device Integration Service
+\end{itemize}
+Features
+
+\begin{itemize}
+    \item RESTful API architecture
+    \item Secure API communication
+    \item Real-time updates using WebSockets
+    \item Modular service-based backend design
+    \item Role-based access control
+\end{itemize}
+\subsection{AI \& Diagnostic Layer}\label{sec:ai__diagnostic_layer}
+
+This layer provides intelligent healthcare analytics and AI-powered medical assistance.
+
+AI Chatbot
+
+\begin{itemize}
+    \item Built using Python and Gemini API
+    \item Uses Retrieval-Augmented Generation (RAG)
+    \item Trained using more than 136,000 Arabic medical Q\&A pairs
+\end{itemize}
+AI Functionalities
+
+\begin{itemize}
+    \item Symptom analysis
+    \item Medical recommendations
+    \item Health guidance
+    \item Predictive analytics
+    \item Risk score prediction
+    \item Early anomaly detection
+    \item Trend forecasting
+\end{itemize}
+Medical Imaging AI
+
+\begin{itemize}
+    \item CNN-based fracture detection
+    \item Burn classification models
+    \item Medical image anomaly detection
+\end{itemize}
+Lab Report Analysis
+
+\begin{itemize}
+    \item NLP-based report analysis
+    \item Named Entity Recognition (NER)
+    \item Trend detection and health scoring
+\end{itemize}
+\subsection{IoT \& Wearable Integration Layer}\label{sec:iot__wearable_integration_layer}
+
+This layer enables real-time patient monitoring through smart wearable healthcare devices.
+
+Technologies Used
+
+\begin{itemize}
+    \item Bluetooth Low Energy (BLE)
+    \item IoT Streaming Architecture
+\end{itemize}
+Supported Monitoring Data
+
+\begin{itemize}
+    \item Heart rate
+    \item Blood pressure
+    \item Oxygen saturation (SpO$_2$)
+    \item Body temperature
+    \item Physical activity
+    \item Sleep monitoring
+\end{itemize}
+Features
+
+\begin{itemize}
+    \item Real-time vital streaming
+    \item Secure wearable connectivity
+    \item Health anomaly detection
+    \item Automatic alert generation
+    \item Device synchronization and logging
+\end{itemize}
+\subsection{Data Storage Layer}\label{sec:data_storage_layer}
+
+The system uses PostgreSQL as the primary cloud-hosted relational database management system.
+
+Technologies Used
+
+\begin{itemize}
+    \item PostgreSQL
+    \item Supabase Cloud Infrastructure
+\end{itemize}
+Stored Data Categories
+
+\begin{itemize}
+    \item User accounts and profiles
+    \item Medical records
+    \item Appointments
+    \item AI analysis and predictions
+    \item Wearable device data
+    \item Chat sessions and messages
+    \item Notifications
+    \item Audit logs
+\end{itemize}
+Security Features
+
+\begin{itemize}
+    \item AES-256 encryption
+    \item Row Level Security (RLS)
+    \item Audit logging
+    \item Role-based access control
+    \item Secure cloud storage
+\end{itemize}
+\subsection{Real-Time Communication Layer}\label{sec:realtime_communication_layer}
+
+This layer supports instant system updates and bidirectional communication between users and services.
+
+Technologies Used
+
+\begin{itemize}
+    \item Socket. io
+    \item WebSockets
+\end{itemize}
+Features
+
+\begin{itemize}
+    \item Real-time notifications
+    \item Live appointment updates
+    \item Instant AI chat responses
+    \item Live wearable monitoring updates
+\end{itemize}
+
+\subsection{Security \& Compliance Layer}\label{sec:security__compliance_layer}
+
+This layer ensures secure handling of sensitive healthcare data and system operations.
+
+Security Mechanisms
+
+\begin{itemize}
+    \item JWT Authentication
+    \item HTTPS/SSL Encryption
+    \item AES-256 Data Encryption
+    \item Row Level Security (RLS)
+    \item Audit Logging
+    \item Role-Based Access Control (RBAC)
+    \item Secure AI query isolation
+    \item Least privilege database access
+\end{itemize}
+Compliance Goals
+
+\begin{itemize}
+    \item HIPAA-inspired healthcare security practices
+    \item GDPR-inspired privacy protection
+    \item Secure medical data processing
+\end{itemize}
+\subsection{Infrastructure \& Deployment Layer}\label{sec:infrastructure__deployment_layer}
+
+The infrastructure layer provides scalability, availability, monitoring, and deployment automation.
+
+Infrastructure Components
+
+\begin{itemize}
+    \item Cloud hosting
+    \item Load balancing
+    \item Auto scaling
+    \item CI/CD pipelines
+    \item Monitoring \& logging
+    \item Backup \& disaster recovery
+    \item Database replication
+\end{itemize}
+Deployment Technologies
+
+\begin{itemize}
+    \item AWS / Azure / GCP
+    \item Docker-ready architecture
+    \item Supabase cloud services
+\end{itemize}
+The final architecture ensures scalability, security, real-time processing, AI integration, and seamless interoperability between healthcare, AI, and IoT services.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/fig9a_architecture.png}
+\caption{High-Level Architecture Diagram}
+\label{fig:fig9a_architecture}
+\end{figure}
+\section{Use Case Diagrams}\label{sec:use_case_diagrams}
+
+The El-Mostawsaf Smart Healthcare System includes multiple interacting actors and healthcare services integrated through a unified smart healthcare architecture.
+
+The use case diagrams illustrate the interactions between users, AI services, wearable devices, and healthcare management components.
+
+\textbf{Main Actors}
+
+The system involves the following primary actors:
+
+\begin{itemize}
+    \item Patient (Mobile Application)
+    \item Doctor (Web Dashboard)
+    \item Admin (Web Dashboard)
+    \item Wearable Device (BLE / IoT)
+    \item AI Cloud Service (Gemini API)
+    \item Hospital Management System
+    \item Notification Service (FCM / SMS / Email)
+\end{itemize}
+\textbf{Main Use Cases}
+
+The system supports the following major use cases:
+
+\subsection{Authentication \& User Management}\label{sec:authentication__user_management}
+
+\begin{itemize}
+    \item User Registration
+    \item Secure Login / Logout
+    \item Profile Management
+    \item Role-Based Access Control
+    \item Password Recovery
+    \item Two-Factor Authentication
+\end{itemize}
+\subsection{Medical Records Management}\label{sec:medical_records_management}
+
+\begin{itemize}
+    \item Upload Medical Reports
+    \item View Electronic Medical Records (EMR)
+    \item Download and Share Reports
+    \item Manage Prescriptions and Notes
+    \item Secure Medical File Storage
+\end{itemize}
+\subsection{AI Services}\label{sec:ai_services}
+
+\begin{itemize}
+    \item AI Symptom Analysis
+    \item Medical Q\&A Chatbot
+    \item AI Health Recommendations
+    \item Risk Score Prediction
+    \item Early Warning Detection
+    \item Medical Imaging Analysis
+    \item Lab Report NLP Analysis
+\end{itemize}
+\subsection{Wearable \& IoT Integration}\label{sec:wearable__iot_integration}
+
+\begin{itemize}
+    \item Pair Wearable Devices
+    \item Stream Real-Time Vital Signs
+    \item Monitor Heart Rate and Blood Pressure
+    \item Detect Health Anomalies
+    \item Sync Device Data and Logs
+\end{itemize}
+
+\subsection{Notifications \& Alerts}\label{sec:notifications__alerts}
+
+\begin{itemize}
+    \item Appointment Reminders
+    \item Medication Alerts
+    \item Real-Time System Notifications
+    \item AI Health Alerts
+\end{itemize}
+\subsection{Appointment Management}\label{sec:appointment_management}
+
+\begin{itemize}
+    \item Book Appointments
+    \item View Appointment Schedule
+    \item Reschedule or Cancel Appointments
+    \item Doctor Availability Management
+    \item Appointment History Tracking
+\end{itemize}
+\subsection{Telemedicine Services}\label{sec:telemedicine_services}
+
+\begin{itemize}
+    \item Video Consultation
+    \item Voice Consultation
+    \item AI-Assisted Consultation
+    \item Chat with Doctors
+    \item Remote Healthcare Support
+\end{itemize}
+\subsection{Admin Panel \& Analytics}\label{sec:admin_panel__analytics}
+
+\begin{itemize}
+    \item User and Role Management
+    \item System Configuration
+    \item Audit Log Monitoring
+    \item Reports and Analytics
+    \item AI Insights Dashboard
+    \item Platform Monitoring
+\end{itemize}
+The use case diagrams demonstrate how the system integrates AI technologies, IoT healthcare monitoring, secure medical records, and real-time communication into a unified smart healthcare ecosystem.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/fig9b_usecase.png}
+\caption{Use Case Diagram}
+\label{fig:fig9b_usecase}
+\end{figure}
+\section{ER Diagram (Updated Conceptual Model)}\label{sec:er_diagram_updated_conceptual_model}
+
+The conceptual database model of the El-Mostawsaf Smart Healthcare System was significantly extended to support modern smart healthcare functionalities, including artificial intelligence, wearable device integration, real-time monitoring, and secure healthcare data management.
+
+The updated Entity Relationship Diagram (ERD) reflects the transition from a traditional hospital management system into an integrated AI-powered healthcare ecosystem.
+
+\textbf{Core and Extended Entities}
+
+The database consists of several interconnected entities designed to support healthcare operations, AI analytics, IoT monitoring, communication services, and system security.
+
+\subsection{User Entity}\label{sec:user_entity}
+
+The User entity represents all system actors, including patients, doctors, and administrators.
+
+Main attributes include:
+
+\begin{itemize}
+    \item User ID
+    \item Full Name
+    \item Email Address
+    \item Phone Number
+    \item Password Hash
+    \item Role
+    \item Date of Birth
+    \item Account Status
+\end{itemize}
+This entity acts as the central entity in the system and is linked to most operational modules.
+
+\subsection{Specialization Entity}\label{sec:specialization_entity}
+
+The Specialization entity stores medical specialties associated with doctors.
+
+Examples include:
+
+\begin{itemize}
+    \item Cardiology
+    \item Neurology
+    \item Orthopedics
+    \item Dermatology
+\end{itemize}
+Each doctor belongs to one specialization, while one specialization may include multiple doctors.
+
+\subsection{Appointment Entity}\label{sec:appointment_entity}
+
+The Appointment entity represents scheduled consultations between patients and doctors.
+
+Main attributes include:
+
+\begin{itemize}
+    \item Appointment ID
+    \item Patient ID
+    \item Doctor ID
+    \item Appointment Time
+    \item Duration
+    \item Appointment Status
+    \item Consultation Notes
+\end{itemize}
+This entity supports appointment scheduling, rescheduling, cancellation, and history tracking.
+
+\subsection{Medical Record (EMR) Entity}\label{sec:medical_record_emr_entity}
+
+The Medical Record entity stores patient clinical information and electronic medical records.
+
+Stored information includes:
+
+\begin{itemize}
+    \item Diagnoses
+    \item Clinical Notes
+    \item Prescriptions
+    \item Treatment Plans
+    \item Medical Observations
+\end{itemize}
+Medical records may optionally reference the responsible doctor.
+
+\subsection{Medication Entity}\label{sec:medication_entity}
+
+The Medication entity stores medication information such as:
+
+\begin{itemize}
+    \item Medication Name
+    \item Dosage
+    \item Description
+\end{itemize}
+Medical records and medications are connected using a many-to-many relationship through the record\_medications junction table.
+
+\subsection{Notification Entity}\label{sec:notification_entity}
+
+The Notification entity handles system-generated alerts and communication services.
+
+Notifications may include:
+
+\begin{itemize}
+    \item Appointment reminders
+    \item Medication reminders
+    \item AI health warnings
+    \item System announcements
+\end{itemize}
+\subsection{File Entity}\label{sec:file_entity}
+
+The File entity stores references to uploaded medical documents and healthcare files.
+
+Examples include:
+
+\begin{itemize}
+    \item Laboratory reports
+    \item Radiology images
+    \item Prescriptions
+    \item Medical scans
+\end{itemize}
+Each uploaded file may be linked to a patient and optionally associated with a medical record.
+
+\subsection{Doctor Availability Entity}\label{sec:doctor_availability_entity}
+
+The Doctor Availability entity stores available doctor schedules and appointment time slots.
+
+This module supports:
+
+\begin{itemize}
+    \item Availability scheduling
+    \item Booking management
+    \item Real-time appointment allocation
+\end{itemize}
+\subsection{Wearable Device Entity}\label{sec:wearable_device_entity}
+
+The Wearable Device entity represents registered patient wearable devices such as smartwatches and health monitoring sensors.
+
+Main features include:
+
+\begin{itemize}
+    \item Device registration
+    \item BLE connectivity
+    \item Device synchronization
+    \item Health monitoring integration
+\end{itemize}
+\subsection{Vital Readings Entity}\label{sec:vital_readings_entity}
+
+The Vital Readings entity stores real-time patient health measurements generated by wearable devices.
+
+Examples include:
+
+\begin{itemize}
+    \item Heart rate (BPM)
+    \item Oxygen saturation (SpO$_2$)
+    \item Body temperature
+    \item Pedometer steps and physical activity
+    \item Calories burnt
+    \item Sleep score
+\end{itemize}
+This entity supports continuous patient monitoring and AI-driven anomaly detection.
+
+\subsection{AI Prediction Entity}\label{sec:ai_prediction_entity}
+
+The AI Prediction entity stores AI-generated healthcare insights and predictive analytics.
+
+Stored AI outputs include:
+
+\begin{itemize}
+    \item Risk scores
+    \item Health predictions
+    \item Anomaly detection results
+    \item AI recommendations
+    \item Trend analysis
+\end{itemize}
+The system uses these predictions to support proactive healthcare monitoring.
+
+\subsection{AI Medical Analysis Entity}\label{sec:ai_medical_analysis_entity}
+
+The AI Medical Analysis entity stores detailed AI-generated medical analyses and summaries.
+
+This module supports:
+
+\begin{itemize}
+    \item AI-generated summaries
+    \item Medical recommendations
+    \item Diagnostic assistance
+    \item Report analysis
+    \item AI-assisted clinical decision support
+\end{itemize}
+
+\subsection{Device Tokens Entity}\label{sec:device_tokens_entity}
+
+The Device Tokens entity stores push notification tokens for mobile devices.
+
+This entity is used for:
+
+\begin{itemize}
+    \item Firebase Cloud Messaging (FCM)
+    \item Appointment reminders
+    \item Real-time healthcare notifications
+\end{itemize}
+\subsection{Chat Session Entity}\label{sec:chat_session_entity}
+
+The Chat Session entity manages AI-powered healthcare chat sessions between users and the medical assistant.
+
+Features include:
+
+\begin{itemize}
+    \item Session tracking
+    \item Conversation organization
+    \item AI conversation history
+    \item Secure session management
+\end{itemize}
+\subsection{Chat Messages Entity}\label{sec:chat_messages_entity}
+
+The Chat Messages entity stores encrypted user and AI-generated messages.
+
+Features include:
+
+\begin{itemize}
+    \item Encrypted chat messages
+    \item Token usage tracking
+    \item AI model tracking
+    \item Message timestamps
+    \item Session-based communication
+\end{itemize}
+\subsection{Audit Logs Entity}\label{sec:audit_logs_entity}
+
+The Audit Logs entity stores all critical system activities for monitoring and security purposes.
+
+Logged operations include:
+
+\begin{itemize}
+    \item INSERT operations
+    \item UPDATE operations
+    \item DELETE operations
+    \item User activity tracking
+    \item Security monitoring
+\end{itemize}
+This entity improves transparency, monitoring, and system accountability.
+
+\subsection{System Settings Entity}\label{sec:system_settings_entity}
+
+The System Settings entity stores configurable platform settings and feature controls.
+
+Examples include:
+
+\begin{itemize}
+    \item AI feature toggles
+    \item Notification settings
+    \item Security configurations
+    \item System maintenance settings
+\end{itemize}
+\textbf{Relationships}
+
+The relationships between entities were expanded significantly to support AI-powered healthcare services and real-time healthcare operations.
+
+\textbf{Patient Relationships}
+
+A patient can have multiple:
+
+\begin{itemize}
+    \item Medical records
+    \item Appointments
+    \item Notifications
+    \item Vital readings
+    \item Wearable devices
+    \item AI predictions
+    \item Chat sessions and chat messages
+\end{itemize}
+\textbf{Doctor Relationships}
+
+A doctor:
+
+\begin{itemize}
+    \item Belongs to one specialization
+    \item Has one doctor profile
+    \item Has multiple appointments
+    \item Manages multiple medical records
+    \item Has multiple availability schedules
+    \item May own multiple certificates
+\end{itemize}
+\textbf{Medical Record Relationships}
+
+A medical record:
+
+\begin{itemize}
+    \item Belongs to one patient
+    \item May reference one doctor
+    \item May contain multiple medications
+    \item May contain multiple uploaded files
+\end{itemize}
+\textbf{Wearable Device Relationships}
+
+A wearable device:
+
+\begin{itemize}
+    \item Belongs to one patient
+    \item Generates multiple vital readings
+    \item Supports continuous real-time monitoring
+\end{itemize}
+\textbf{AI Relationships}
+
+AI analysis and prediction modules:
+
+\begin{itemize}
+    \item Use medical records and vital readings
+    \item Generate healthcare predictions
+    \item Produce AI-assisted recommendations
+\end{itemize}
+
+\textbf{Communication Relationships}
+
+Each user:
+
+\begin{itemize}
+    \item May own multiple chat sessions
+    \item May send multiple chat messages
+\end{itemize}
+Each chat session:
+
+\begin{itemize}
+    \item Contains multiple messages
+    \item Supports AI-powered communication
+\end{itemize}
+\textbf{Notification Relationships}
+
+Each notification:
+
+\begin{itemize}
+    \item Belongs to one user
+    \item May be generated by appointments or AI systems
+\end{itemize}
+\textbf{Security Relationships}
+
+Audit logs are linked to:
+
+\begin{itemize}
+    \item System users
+    \item Database operations
+    \item Administrative activities
+    \item Security-sensitive actions
+\end{itemize}
+The final ERD demonstrates a scalable, secure, and AI-integrated healthcare database architecture capable of supporting modern smart healthcare services, real-time monitoring, and advanced AI analytics.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/fig10_erd.png}
+\caption{ER Diagram}
+\label{fig:fig10_erd}
+\end{figure}
+\section{Sequence Diagrams}\label{sec:sequence_diagrams}
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/fig11_sequence.png}
+\caption{Sequence Diagram}
+\label{fig:fig11_sequence}
+\end{figure}
+
+\section{Database Design}\label{sec:database_design}
+
+\subsection{Overview}\label{sec:overview}
+
+The El-Mostawsaf platform is implemented using PostgreSQL as a robust and scalable relational database management system designed to support both traditional healthcare operations and advanced smart healthcare services. The database architecture was carefully designed to ensure high performance, security, extensibility, and reliability.
+
+The updated database design supports the following major functionalities:
+
+\begin{itemize}
+    \item Electronic Medical Records (EMR)
+    \item Real-time IoT health monitoring
+    \item AI-based medical predictions and analytics
+    \item Secure encrypted medical data storage
+    \item Real-time communication and chat services
+    \item Advanced auditing and activity tracking
+    \item Role-based access control and security
+\end{itemize}
+PostgreSQL was selected due to its advanced enterprise-level capabilities, including:
+
+\begin{itemize}
+    \item Strong ACID compliance for reliable transactions
+    \item High performance indexing and optimization features
+    \item Native JSON and JSONB support for AI-generated outputs
+    \item Built-in cryptographic extensions and functions
+    \item Support for Row Level Security (RLS)
+    \item Excellent scalability and extensibility
+    \item Reliable support for real-time applications
+\end{itemize}
+The database is hosted and managed using Supabase, which provides PostgreSQL cloud hosting, authentication services, real-time subscriptions, storage management, and API integration.
+
+\subsection{Logical Data Model}\label{sec:logical_data_model}
+
+The logical database design is centered around the users table, which acts as the core entity of the entire healthcare platform. The system follows a role-based architecture where users may act as patients, doctors, or administrators.
+
+The database structure was designed according to the following principles:
+
+\textbf{Core Design Principles}\textbf{:}
+
+\begin{itemize}
+    \item Separation of concerns between healthcare, AI, system, and communication modules
+    \item Strong referential integrity using foreign keys
+    \item Extensibility for future AI and IoT integrations
+    \item Secure handling of sensitive healthcare data
+    \item Scalable architecture suitable for enterprise healthcare systems
+    \item High modularity and maintainability
+\end{itemize}
+\subsubsection{Main System Modules}\label{sec:main_system_modules}
+
+\subsubsection{User Management Module}\label{sec:user_management_module}
+
+Responsible for user authentication, profiles, doctor specialization management, and system access.
+
+Main tables:
+
+\begin{itemize}
+    \item users
+    \item specializations
+    \item patient\_profiles
+    \item doctor\_profiles
+    \item doctor\_certificates
+    \item device\_tokens
+\end{itemize}
+\subsubsection{Clinical Data Module}\label{sec:clinical_data_module}
+
+Responsible for managing medical records, diagnoses, medications, and healthcare files.
+
+Main tables:
+
+\begin{itemize}
+    \item medical\_records
+    \item medications
+    \item record\_medications
+    \item files
+\end{itemize}
+\subsubsection{Appointment and Operations Module}\label{sec:appointment_and_operations_module}
+
+Responsible for scheduling, availability management, and patient-doctor communication.
+
+Main tables:
+
+\begin{itemize}
+    \item appointments
+    \item doctor\_availability
+    \item notifications
+\end{itemize}
+\subsubsection{Smart Healthcare and AI Module}\label{sec:smart_healthcare_and_ai_module}
+
+Responsible for wearable integration, vital monitoring, AI analytics, and intelligent healthcare insights.
+
+Main tables:
+
+\begin{itemize}
+    \item wearable\_devices
+    \item device\_sync\_logs
+    \item vital\_readings
+    \item ai\_predictions
+    \item ai\_medical\_analysis
+    \item ai\_analysis\_history
+\end{itemize}
+
+\subsubsection{Chat and Communication Module}\label{sec:chat_and_communication_module}
+
+Responsible for AI-powered medical assistant conversations and encrypted chat management.
+
+Main tables:
+
+\begin{itemize}
+    \item chat\_sessions
+    \item chat\_messages
+\end{itemize}
+\subsubsection{System Configuration and Security Module}\label{sec:system_configuration_and_security_module}
+
+Responsible for system configuration, auditing, and application monitoring.
+
+Main tables:
+
+\begin{itemize}
+    \item system\_settings
+    \item audit\_logs\_all
+    \item api\_rate\_limits
+\end{itemize}
+\textbf{Relationships}
+
+The database relationships were extended significantly to support AI-driven healthcare analysis, real-time monitoring, and encrypted communications.
+
+\textbf{User Relationships}
+
+Each patient (user with role = patient) can have:
+
+\begin{itemize}
+    \item Multiple medical records
+    \item Multiple appointments
+    \item Multiple notifications
+    \item Multiple wearable devices
+    \item Multiple vital readings
+    \item Multiple AI predictions
+    \item Multiple chat sessions and chat messages
+\end{itemize}
+Each doctor (user with role = doctor) is associated with:
+
+\begin{itemize}
+    \item One specialization
+    \item One doctor profile
+    \item Multiple appointments
+    \item Multiple patient medical records
+    \item Multiple availability schedules
+    \item Multiple certificates
+\end{itemize}
+Each specialization may be linked to multiple doctors.
+
+\textbf{Medical Records Relationships}
+
+A medical record belongs to one patient and may optionally reference a doctor. Each medical record can contain multiple medications through the record\_medications junction table.
+
+Medical records may also contain uploaded healthcare files such as:
+
+\begin{itemize}
+    \item Laboratory reports
+    \item Radiology images
+    \item Medical scans
+    \item Prescriptions
+\end{itemize}
+\textbf{Appointment Relationships}
+
+Each appointment represents a relationship between one patient and one doctor at a scheduled date and time.
+
+The appointment module supports:
+
+\begin{itemize}
+    \item Doctor availability management
+    \item Appointment scheduling
+    \item Appointment status tracking
+    \item Consultation history
+\end{itemize}
+\textbf{Wearable and IoT Relationships}
+
+Each wearable device belongs to a single patient and can generate multiple vital readings.
+
+Vital readings may include:
+
+\begin{itemize}
+    \item Heart rate
+    \item Temperature
+    \item Oxygen saturation
+    \item Pedometer steps, calories, and sleep scores
+    \item Additional real-time healthcare measurements
+\end{itemize}
+These readings may later be processed by the AI system for:
+
+\begin{itemize}
+    \item Risk prediction
+    \item Anomaly detection
+    \item Health trend analysis
+\end{itemize}
+\textbf{AI Relationships}
+
+AI predictions and AI medical analysis records are linked to specific patients and may use:
+
+\begin{itemize}
+    \item Medical records
+    \item Vital readings
+    \item Previous diagnoses
+    \item Real-time wearable data
+\end{itemize}
+The system also maintains historical AI analysis tracking through the ai\_analysis\_history table.
+
+
+\textbf{Communication Relationships}
+
+The chat system supports secure encrypted conversations between users and the AI-powered healthcare assistant.
+
+Each user may own multiple chat sessions, while each session may contain multiple chat messages.
+
+Messages support:
+
+\begin{itemize}
+    \item Encrypted storage
+    \item AI-generated responses
+    \item Token usage tracking
+    \item Model version tracking
+    \item Chat history management
+\end{itemize}
+\textbf{Notification Relationships}
+
+The notifications module is user-based, where each notification belongs to a single user.
+
+Notifications support:
+
+\begin{itemize}
+    \item Appointment reminders
+    \item AI health alerts
+    \item System notifications
+\end{itemize}
+\textbf{System Relationships}
+
+The system\_settings table stores global platform configuration settings and remains independent from operational entities.
+
+\subsection{Physical Schema and Implementation}\label{sec:physical_schema_and_implementation}
+
+The physical database schema was implemented using PostgreSQL with several enterprise-level design decisions.
+
+\textbf{Key Design Decisions}
+
+\begin{itemize}
+    \item UUID primary keys are used in the users table to improve security and avoid predictable identifiers.
+    \item SERIAL and BIGSERIAL keys are used in operational tables for improved performance and simplicity.
+    \item All database objects are implemented using idempotent SQL scripts to ensure safe re-execution.
+    \item The database schema supports cloud deployment through Supabase.
+\end{itemize}
+\textbf{Database Constraints}
+
+The schema includes multiple integrity constraints such as:
+
+\begin{itemize}
+    \item Foreign key constraints
+    \item Unique constraints
+    \item Check constraints
+    \item NOT NULL constraints
+    \item Role validation constraints
+    \item Status validation constraints
+\end{itemize}
+\textbf{JSON and Flexible Data}
+
+JSONB fields are used for:
+
+\begin{itemize}
+    \item AI prediction results
+    \item AI recommendations
+    \item Flexible healthcare analytics
+    \item Structured AI outputs
+\end{itemize}
+\textbf{Indexing Strategy}
+
+Indexes were applied to improve performance on:
+
+\begin{itemize}
+    \item Foreign key columns
+    \item Appointment scheduling queries
+    \item Time-based monitoring queries
+    \item Frequently accessed attributes
+    \item Real-time monitoring operations
+    \item AI analytics queries
+\end{itemize}
+The indexing strategy significantly improves performance for:
+
+\begin{itemize}
+    \item Appointment retrieval
+    \item Doctor availability searches
+    \item Real-time healthcare monitoring
+    \item AI analysis generation
+\end{itemize}
+\subsection{Security, Encryption, and Auditing}\label{sec:security_encryption_and_auditing}
+
+Due to the highly sensitive nature of healthcare information, multiple advanced security layers were implemented.
+
+\subsubsection{Data Encryption}\label{sec:data_encryption}
+
+Sensitive healthcare data is encrypted using AES-256 encryption.
+
+Encrypted data includes:
+
+\begin{itemize}
+    \item Diagnoses
+    \item Medical notes
+    \item AI summaries
+    \item User email addresses
+    \item Phone numbers
+    \item Chat messages
+\end{itemize}
+Encryption keys are managed securely through backend environment configuration.
+
+\subsubsection{Auditing System}\label{sec:auditing_system}
+
+A comprehensive audit logging system was implemented to track all important database activities.
+
+The audit system records:
+
+\begin{itemize}
+    \item INSERT operations
+    \item UPDATE operations
+    \item DELETE operations
+    \item User activity tracking
+    \item Timestamp logging
+    \item Changed data snapshots
+\end{itemize}
+The audit system uses partitioned tables to improve:
+
+\begin{itemize}
+    \item Performance
+    \item Scalability
+    \item Long-term log management
+\end{itemize}
+\subsubsection{Row Level Security (RLS)}\label{sec:row_level_security_rls}
+
+Advanced PostgreSQL Row Level Security (RLS) policies were implemented to isolate user data.
+
+Security rules include:
+
+\begin{itemize}
+    \item Patients can access only their own healthcare data
+    \item Doctors can access only assigned patient records
+    \item AI users have restricted read/write access
+    \item Administrators have controlled elevated access
+\end{itemize}
+This approach ensures secure multi-user healthcare data isolation.
+
+\subsubsection{Backend Security Isolation}\label{sec:backend_security_isolation}
+
+The platform implements dedicated database roles with the least privilege principle.
+
+Database roles include:
+
+\begin{itemize}
+    \item backend\_user for application-level operations
+    \item ai\_user for restricted AI operations
+    \item service\_role for trusted administrative backend services
+\end{itemize}
+The AI user is intentionally restricted from dangerous operations such as:
+
+\begin{itemize}
+    \item \texttt{DROP TABLE}
+    \item \texttt{ALTER TABLE}
+    \item \texttt{CREATE TABLE}
+    \item \texttt{TRUNCATE}
+\end{itemize}
+This protects the system from malicious AI-generated SQL execution.
+
+\subsubsection{Secure Chat Architecture}\label{sec:secure_chat_architecture}
+
+The chat system uses encrypted message storage and secure AI communication.
+
+Features include:
+
+\begin{itemize}
+    \item Encrypted AI conversations
+    \item Session-based chat management
+    \item AI role separation
+    \item Message history tracking
+    \item Secure token usage tracking
+\end{itemize}
+\subsection{Database Access and Configuration}\label{sec:database_access_and_configuration}
+
+A dedicated database role (backend\_user) is used to isolate backend application operations from administrative operations.
+
+\textbf{Key Features}
+
+\begin{itemize}
+    \item Least privilege access control
+    \item No direct access to sensitive audit tables
+    \item Read-only access to system settings
+    \item Controlled AI access permissions
+    \item Secure backend integration
+\end{itemize}
+\textbf{Secure Session Variables}
+
+The system uses secure PostgreSQL session variables such as:
+
+\begin{itemize}
+    \item app. current\_user\_id
+    \item app. current\_user\_role
+    \item app. Encryption\_key
+\end{itemize}
+These variables are used internally for:
+
+\begin{itemize}
+    \item Row Level Security enforcement
+    \item Data encryption and decryption
+    \item Session-based authorization
+    \item User isolation
+\end{itemize}
+\textbf{Backend Validation Layer}
+
+An additional backend validation layer was implemented to prevent:
+
+\begin{itemize}
+    \item SQL injection attacks
+    \item AI-generated destructive queries
+    \item Unauthorized DDL operations
+\end{itemize}
+The backend validates all AI-generated requests before executing database operations.
+
+Parameterized queries are used throughout the backend to ensure secure query execution.
+
+This architecture provides:
+
+\begin{itemize}
+    \item Strong security boundaries
+    \item Safe multi-user operations
+    \item Secure AI integration
+    \item Scalable backend architecture
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.70\textwidth]{figures/fig12_dbdesign.png}
+\caption{Database design}
+\label{fig:fig12_dbdesign}
+\end{figure}
+\subsection{Advanced Features}\label{sec:advanced_features}
+
+The updated database architecture introduces several advanced smart healthcare capabilities.
+
+\textbf{IoT Integration}
+
+The platform supports wearable healthcare devices for real-time patient monitoring.
+
+\textbf{AI Analytics}
+
+AI-powered analytics provide:
+
+\begin{itemize}
+    \item Predictive healthcare insights
+    \item Risk analysis
+    \item Intelligent recommendations
+    \item Early anomaly detection
+\end{itemize}
+\textbf{AI Chat Assistant}
+
+The system includes an AI-powered medical chat assistant with secure encrypted conversations and session management.
+
+
+\textbf{Real-Time Features}
+
+The database supports real-time healthcare updates through Supabase Realtime subscriptions.
+
+Real-time features include:
+
+\begin{itemize}
+    \item Live notifications
+    \item Real-time chat updates
+    \item Appointment updates
+    \item Live doctor availability
+\end{itemize}
+\textbf{Partitioned Audit}\textbf{                                                                                                                            }Partitioned audit logs improve scalability and allow efficient long-term storage of healthcare audit information.
+

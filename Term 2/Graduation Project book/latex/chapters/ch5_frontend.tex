@@ -1,0 +1,679 @@
+%% Chapter 5: Frontend Implementation
+\chapter{Frontend Implementation}\label{ch:frontend_implementation}
+\markboth{CHAPTER 5 FRONTEND IMPLEMENTATION}{CHAPTER 5 FRONTEND IMPLEMENTATION}
+
+\section{Overview}\label{sec:frontend_overview}
+
+This chapter presents the practical implementation of the frontend components of the El-Mostawsaf system. The frontend is divided into two primary patient-facing and provider-facing layers: the patient mobile application UI (developed using Flutter) and the doctor web dashboard UI (developed as a responsive web portal).
+
+The frontend was designed to provide a modern, highly responsive, and accessible healthcare experience. It connects patients and healthcare providers with backend medical databases, AI diagnostics, and smart wearable hardware. To ensure long-term maintainability, the mobile client adopts Clean Architecture principles, while the web portal utilizes standard web technologies with a full-stack Supabase backend. Both interfaces feature extensive Arabic localization to suit the local Egyptian target user base.
+
+\section{Patient Mobile Application Implementation}\label{sec:patient_mobile_application_implementation}
+
+\subsection{Introduction}\label{sec:mobile_introduction}
+
+The \textbf{El-Mostawsaf} mobile application was developed using Flutter as a modern cross-platform healthcare platform designed for smart healthcare environments and Arabic-speaking users. The application serves as the primary interface connecting patients, healthcare providers, wearable medical devices, AI healthcare services, and backend medical infrastructure within a unified healthcare ecosystem.
+
+The mobile application integrates multiple healthcare functionalities including real-time biomedical monitoring, AI-assisted healthcare interaction, telemedicine communication, secure Electronic Health Record management, appointment scheduling, and cloud synchronization services. The system was designed to improve healthcare accessibility and provide continuous healthcare monitoring through intelligent and responsive healthcare workflows.
+
+A major objective of the implementation was to create an Arabic-first healthcare experience capable of supporting users with different technical backgrounds and accessibility requirements. Therefore, the application incorporates full Right-to-Left (RTL) rendering support, responsive healthcare layouts, adaptive typography, and accessibility-oriented interaction components optimized for elderly users and Arabic-speaking patients.
+
+The implementation also focuses on reliability and responsiveness by utilizing offline-first synchronization mechanisms, secure BLE communication, modular healthcare workflows, and Provider-based state management architecture. These mechanisms improve system stability, healthcare data persistence, and synchronization reliability during unstable network conditions.
+
+Furthermore, the application integrates intelligent healthcare services including AI-powered medical consultation, OCR-assisted laboratory analysis, wearable healthcare monitoring, and secure telemedicine communication to provide a modern and scalable healthcare ecosystem capable of supporting remote healthcare delivery.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.55\textwidth]{figures/image31.png}
+\caption{Main user interfaces of the El-Mostawsaf mobile application including real-time health monitoring, AI-assisted medical consultation, electronic health record analysis, and telemedicine appointment management.}\label{fig:mobile_ui}
+\end{figure}
+
+\subsection{Clean Architecture \& Application Design}\label{sec:clean_architecture__application_design}
+
+To ensure long-term maintainability, scalability, modularity, and separation of concerns, the \textbf{El-Mostawsaf} mobile application follows Clean Architecture principles. The implemented architecture separates the application into independent layers responsible for presentation, business logic, and data management, allowing each layer to operate independently while maintaining organized communication between system components.
+
+The architecture consists of three primary layers:
+
+\begin{itemize}
+    \item \textbf{Presentation Layer:}
+Responsible for healthcare UI rendering, user interaction, responsive layouts, localization, navigation, and reactive state management. 
+    \item \textbf{Domain Layer:}
+Contains healthcare business logic, synchronization workflows, healthcare entities, validation rules, and medical processing services. 
+    \item \textbf{Data Layer:}
+Handles BLE communication, backend APIs, encrypted local databases, AI services, cloud synchronization, and repository management. 
+\end{itemize}
+The implemented architecture utilizes the Repository Pattern to isolate business logic from external data sources and improve offline-first synchronization reliability. The repository layer acts as an intermediate communication layer between remote healthcare services and local encrypted persistence systems.
+
+When healthcare data is requested, the repository first checks the encrypted local database before communicating with remote healthcare APIs. This strategy significantly improves responsiveness and ensures continuous healthcare functionality even during unstable internet connectivity scenarios.
+
+Additionally, the implementation incorporates a dedicated Sync Manager responsible for monitoring network connectivity and automatically synchronizing pending healthcare records with backend infrastructure once stable internet connectivity becomes available.
+
+Provider-based state management was utilized to maintain responsive healthcare interaction and synchronize UI rendering efficiently across the application. This approach improves modularity and reduces unnecessary UI rebuilding during continuous healthcare monitoring operations.
+
+The modular Clean Architecture approach significantly improves scalability, maintainability, and healthcare workflow stability while supporting future integration with additional AI services, wearable devices, and telemedicine infrastructure.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.0\textwidth]{figures/image32.png}
+\caption{Layered architecture of the mobile healthcare application demonstrating presentation, domain, and data layer separation with integrated AI, BLE, and synchronization services.}\label{fig:layered_architecture}
+\end{figure}
+
+\subsection{Technology Stack}\label{sec:technology_stack}
+
+The \textbf{El-Mostawsaf} healthcare application was implemented using a modern Flutter-based technology stack optimized for healthcare reliability, cross-platform compatibility, security, scalability, and responsive healthcare interaction.
+
+Flutter SDK was selected as the primary development framework due to its high-performance rendering engine, cross-platform capabilities, responsive UI infrastructure, and strong support for Arabic localization and RTL rendering. The use of Flutter allowed the implementation of both Android and iOS healthcare interfaces from a unified codebase while maintaining high UI responsiveness and visual consistency.
+
+The implementation integrates multiple frameworks, libraries, and development tools responsible for BLE communication, telemedicine infrastructure, encrypted local persistence, AI interaction, cloud synchronization, healthcare localization, and secure authentication workflows.
+
+Provider-based state management was utilized to maintain scalable healthcare workflows and responsive UI synchronization across the application. The flutter\_blue\_plus library was integrated to manage Bluetooth Low Energy (BLE) communication with wearable healthcare devices and continuously stream biomedical telemetry.
+
+The telemedicine infrastructure was implemented using Agora RTC Engine to support secure real-time video consultation and healthcare communication workflows between patients and healthcare providers.
+
+To improve healthcare data confidentiality and offline persistence reliability, SQLCipher encrypted local databases were utilized alongside secure token management and biometric authentication frameworks such as Local Auth.
+
+The implementation also incorporates Dio and RESTful API communication services for backend integration, synchronization services, AI healthcare communication, and secure cloud interaction.
+
+Additional technologies utilized within the implementation include:
+
+\begin{itemize}
+    \item Flutter SDK 
+    \item Dart Programming Language 
+    \item Provider State Management 
+    \item Flutter Blue Plus 
+    \item Agora RTC Engine 
+    \item SQLCipher 
+    \item Dio \& RESTful APIs 
+    \item Local Auth 
+    \item Connectivity Plus 
+    \item Flutter Localizations 
+    \item Shared Preferences 
+    \item Firebase Integration Services 
+\end{itemize}
+Furthermore, the backend infrastructure was implemented using FastAPI-based microservices integrated with AI healthcare processing services, OCR-assisted healthcare analysis, synchronization infrastructure, and secure healthcare communication workflows.
+
+\subsection{Integrated Healthcare Services}\label{sec:integrated_healthcare_services}
+
+The implemented mobile healthcare ecosystem integrates multiple intelligent healthcare services including BLE-based monitoring, AI-assisted medical analysis, telemedicine communication, secure EHR management, OCR-assisted document processing, appointment scheduling, and synchronization infrastructure.
+
+\subsubsection{BLE Monitoring \& IoMT Integration}\label{sec:ble_monitoring__iomt_integration}
+
+The wearable healthcare integration layer utilizes Bluetooth Low Energy (BLE) communication to receive biomedical telemetry from connected healthcare devices. The application continuously monitors heart rate, oxygen saturation, body temperature, sleep quality, activity metrics, and other physiological indicators in real time.
+
+The received biomedical telemetry is processed locally, visualized using responsive healthcare dashboards, and synchronized securely with backend healthcare services and cloud-based medical infrastructure.
+
+The implementation supports secure device discovery, wearable pairing workflows, real-time telemetry streaming, and healthcare data normalization to ensure compatibility between different healthcare devices and monitoring services.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[t]{0.25\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/Screenshot_20260615-013821.png}
+    \caption{Main Dashboard}
+    \label{fig:vitals_dashboard}
+\end{subfigure}%
+\hspace{1.5em}%
+\begin{subfigure}[t]{0.25\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/Screenshot_20260615-013824.png}
+    \caption{Vitals Dashboard}
+    \label{fig:vitals_details}
+\end{subfigure}%
+\hspace{1.5em}%
+\begin{subfigure}[t]{0.25\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/Screenshot_20260615-013835.png}
+    \caption{Vitals History Graph}
+    \label{fig:vitals_history_single}
+\end{subfigure}
+\\ \vspace{1em}
+\begin{subfigure}[t]{0.25\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/Screenshot_20260615-013838.png}
+    \caption{Vitals History Graph}
+    \label{fig:vitals_history_multi}
+\end{subfigure}%
+\hspace{1.5em}%
+\begin{subfigure}[t]{0.25\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/Screenshot_20260615-014021.png}
+    \caption{BLE Connection Status}
+    \label{fig:ble_connection}
+\end{subfigure}%
+\hspace{1.5em}%
+\begin{subfigure}[t]{0.25\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/Screenshot_20260615-014456.png}
+    \caption{BLE Scanner}
+    \label{fig:ble_scanner}
+\end{subfigure}
+\caption{Bluetooth Low Energy (BLE) scanning, device connection, real-time vitals monitoring dashboard, and historical physiological telemetry graphs.}\label{fig:ble_vitals_monitoring}
+\end{figure}
+
+\subsubsection{AI-Assisted Healthcare Services}\label{sec:aiassisted_healthcare_services}
+
+The application integrates AI-powered healthcare services capable of symptom analysis, conversational healthcare assistance, OCR-assisted healthcare extraction, and medical document interpretation using Arabic-first healthcare interaction models.
+
+Users can upload laboratory reports, prescriptions, or medical documents in image or PDF format. The AI layer extracts healthcare information, analyzes medical content, and provides contextual healthcare recommendations and preliminary healthcare guidance.
+
+Additionally, the conversational AI healthcare assistant enables patients to communicate naturally in Arabic and receive immediate healthcare assistance, symptom interpretation, and healthcare recommendations through responsive AI-driven interaction workflows.
+
+The implemented AI services improve healthcare accessibility and provide users with faster access to preliminary healthcare information before direct consultation with healthcare providers.
+
+\subsubsection{Telemedicine \& Appointment Management}\label{sec:telemedicine__appointment_management}
+
+The telemedicine infrastructure enables secure appointment scheduling, real-time video consultation, synchronized healthcare communication, and remote healthcare delivery.
+
+Patients can search for healthcare providers, schedule appointments, track healthcare sessions, and conduct secure video consultations directly through the mobile application.
+
+The implementation integrates appointment management services, consultation workflows, secure communication infrastructure, and healthcare synchronization mechanisms to improve remote healthcare interaction quality and accessibility.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.28\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/Screenshot_20260615-013928.png}
+    \caption{Specialty Doctors List}
+    \label{fig:doctors_specialty_list}
+\end{subfigure}
+\hspace{2.5em}
+\begin{subfigure}[b]{0.28\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/Screenshot_20260615-014012.png}
+    \caption{Doctor Booking}
+    \label{fig:doctor_booking_screen}
+\end{subfigure}
+\\ \vspace{1em}
+\begin{subfigure}[b]{0.28\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/Screenshot_20260615-013957.png}
+    \caption{Patient Schedule}
+    \label{fig:patient_schedule}
+\end{subfigure}
+\hspace{2.5em}
+\begin{subfigure}[b]{0.28\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/Screenshot_20260615-014019.png}
+    \caption{App Settings}
+    \label{fig:account_settings}
+\end{subfigure}
+\caption{Specialist search and doctor selection, booking flow, scheduled appointment tracking, and user profile settings.}\label{fig:ai_interpretation_booking}
+\end{figure}
+
+\subsubsection{Electronic Health Record (EHR)}\label{sec:electronic_health_record_ehr}
+
+The Electronic Health Record infrastructure provides encrypted healthcare persistence, structured medical history management, healthcare reporting, PDF medical export generation, and secure cloud synchronization.
+
+Patient healthcare history, wearable telemetry, medications, AI healthcare interactions, laboratory reports, consultations, and healthcare analytics are stored securely and synchronized continuously across the healthcare ecosystem.
+
+The implemented healthcare services collectively improve healthcare accessibility, continuous monitoring, intelligent healthcare interaction, and patient-centered remote healthcare delivery.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.0\textwidth]{figures/image34.png}
+\caption{Integrated healthcare workflow demonstrating BLE monitoring, AI-assisted medical analysis, telemedicine communication, secure EHR management, and cloud synchronization services.}\label{fig:integrated_workflow}
+\end{figure}
+
+\subsection{Security, Accessibility \& Localization}\label{sec:security_accessibility__localization}
+
+Given the sensitive nature of healthcare information, the application incorporates multiple security and privacy mechanisms to ensure secure storage, transmission, processing, and synchronization of medical data.
+
+The implemented security infrastructure utilizes SQLCipher-based encrypted local databases, biometric authentication workflows, secure session handling, TLS-protected communication channels, secure token management, and consent-oriented healthcare access control mechanisms.
+
+Authentication workflows support fingerprint and Face ID verification using Local Auth integration, while backend communication utilizes encrypted HTTPS communication and secure API validation mechanisms to improve protection against unauthorized access and data interception.
+
+Healthcare records are stored locally using encrypted persistence systems capable of maintaining healthcare data confidentiality even during offline operation.
+
+The application was also designed using an Arabic-first localization strategy with full Right-to-Left (RTL) rendering support, adaptive typography, responsive healthcare layouts, and accessibility-oriented interaction components.
+
+Accessibility features include scalable UI rendering, large interaction areas, responsive healthcare navigation, adaptive healthcare cards, and healthcare workflows optimized for elderly users and Arabic-speaking patients.
+
+The localization and accessibility infrastructure significantly improves healthcare usability, accessibility, patient interaction quality, and healthcare workflow simplicity across multiple healthcare scenarios and device sizes.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[t]{0.17\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/Screenshot_20260615-014031.png}
+    \caption{\fontsize{8.5}{10}\selectfont Login Screen}
+    \label{fig:auth_lang}
+\end{subfigure}%
+\hspace{1.5em}%
+\begin{subfigure}[t]{0.17\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/Screenshot_20260615-014036.png}
+    \caption{\fontsize{8.5}{10}\selectfont Sign Up}
+    \label{fig:auth_login}
+\end{subfigure}%
+\hspace{1.5em}%
+\begin{subfigure}[t]{0.17\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/Screenshot_20260615-014302.png}
+    \caption{\fontsize{8.5}{10}\selectfont OTP Input}
+    \label{fig:auth_register}
+\end{subfigure}%
+\hspace{1.5em}%
+\begin{subfigure}[t]{0.17\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/Screenshot_20260615-014054.png}
+    \caption{\fontsize{8.5}{10}\selectfont Forgot Password}
+    \label{fig:auth_forgot}
+\end{subfigure}
+\\ \vspace{1em}
+\begin{subfigure}[t]{0.47\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/Screenshot_20260615-014325.png}
+    \caption{\fontsize{8.5}{10}\selectfont OTP Email}
+    \label{fig:auth_otp_email}
+\end{subfigure}%
+\hspace{1.5em}%
+\begin{subfigure}[t]{0.17\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/Screenshot_20260615-014332.png}
+    \caption{\fontsize{8.5}{10}\selectfont Profile Setup}
+    \label{fig:auth_otp_verify}
+\end{subfigure}%
+\hspace{1.5em}%
+\begin{subfigure}[t]{0.17\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/Screenshot_20260615-014336.png}
+    \caption{\fontsize{8.5}{10}\selectfont Profile Setup}
+    \label{fig:auth_complete_profile}
+\end{subfigure}
+\caption{Patient onboarding, authentication, and security verification workflow inside the mobile application.}\label{fig:patient_auth_flow}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.0\textwidth]{figures/image35.png}
+\caption{Security and healthcare infrastructure illustrating encrypted persistence, biometric authentication, localization support, accessibility-oriented healthcare interfaces, and EHR synchronization services.}\label{fig:security_infra}
+\end{figure}
+
+\subsection{Security \& Privacy Layer}\label{sec:security__privacy_layer}
+
+Given the sensitive nature of medical information, the El-Mostawsaf mobile application was designed with multiple security and privacy mechanisms to ensure secure storage, transmission, and processing of healthcare data.
+
+The implemented security architecture incorporates encrypted local persistence, secure API communication, biometric authentication, token-based authorization, and privacy-preserving medical data handling. The application follows a defense-oriented design approach to reduce unauthorized access risks and improve patient data confidentiality.
+
+The implemented security mechanisms include:
+
+\begin{itemize}
+    \item \textbf{Biometric Authentication:}
+The application supports fingerprint and Face ID authentication to improve account protection and simplify secure login workflows. 
+    \item \textbf{Encrypted Local Storage:}
+Medical records and sensitive user information are stored using SQLCipher-based encrypted databases and secure local storage mechanisms. 
+    \item \textbf{Secure API Communication:}
+All backend communication is protected using HTTPS/TLS protocols alongside secure token-based authentication workflows. 
+    \item \textbf{Certificate Pinning:}
+The networking layer validates server certificates and SHA-256 fingerprints to reduce man-in-the-middle attack risks. 
+    \item \textbf{Secure Token Management:}
+Authentication tokens are securely stored and refreshed automatically using interceptor-based session management. 
+    \item \textbf{Privacy-preserving Data Processing:}
+Sensitive medical identifiers are sanitized before AI processing to improve privacy protection and reduce exposure of personally identifiable information. 
+\end{itemize}
+Additionally, the application implements role-aware access control and consent-oriented healthcare data sharing mechanisms to ensure that sensitive patient information remains accessible only to authorized healthcare providers.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.0\textwidth]{figures/image37.png}
+\caption{Security and privacy workflow illustrating biometric authentication, encrypted local storage, secure token management, and TLS-protected communication with backend and AI services.}\label{fig:security_privacy_workflow}
+\end{figure}
+
+\subsection{Localization \& Accessibility}\label{sec:localization__accessibility}
+
+The \textit{El-Mostawsaf} mobile application was designed using an Arabic-first user experience approach to improve usability and accessibility for Arabic-speaking patients and elderly users. The implementation incorporates full internationalization support, adaptive typography, RTL rendering, and accessibility-oriented interaction components.
+
+The localization infrastructure was implemented using Flutter internationalization frameworks and dynamic localization delegates, enabling seamless switching between Arabic and English interfaces while preserving responsive layouts and medical terminology consistency.
+
+The implemented localization and accessibility features include:
+
+\begin{itemize}
+    \item \textbf{RTL/LTR Support:}
+Full Right-to-Left rendering support was implemented across all screens, forms, navigation components, and healthcare interfaces. 
+    \item \textbf{Arabic-first UI Design:}
+The interface utilizes Cairo typography and responsive Arabic layouts optimized for healthcare readability and user comfort. 
+    \item \textbf{Adaptive Typography:}
+Dynamic text scaling and overflow prevention mechanisms were implemented to improve readability across different screen sizes and accessibility settings. 
+    \item \textbf{Accessibility-oriented Components:}
+The application supports large touch targets, semantic widgets, and accessibility-friendly interaction patterns to improve usability for elderly and visually impaired users. 
+    \item \textbf{Dynamic Localization:}
+User interface labels, healthcare terminology, appointment statuses, and medical notifications are dynamically localized according to the selected application language. 
+    \item \textbf{Responsive UI Design:}
+Adaptive layouts and scalable UI components were implemented to ensure consistent rendering across Android and iOS devices. 
+\end{itemize}
+The implemented accessibility strategy improves healthcare usability, reduces interaction complexity, and supports inclusive healthcare interaction for a wider range of users.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.0\textwidth]{figures/image38.png}
+\caption{Localization and accessibility architecture demonstrating Arabic-first responsive healthcare interfaces, adaptive typography, and accessibility-oriented UI components.}\label{fig:localization_accessibility}
+\end{figure}
+
+\subsection{Electronic Health Record (EHR) \& Medical Reporting}\label{sec:electronic_health_record_ehr__medical_reporting}
+
+\textit{The El-Mostawsaf} mobile application implements an integrated Electronic Health Record (EHR) infrastructure designed to securely manage patient medical information, consultation history, vital signs, medications, allergies, and healthcare reports.
+
+The implemented EHR system allows patients to maintain persistent medical profiles that remain synchronized across the healthcare ecosystem while supporting offline access through encrypted local storage mechanisms.
+
+The EHR infrastructure includes the following functionalities:
+
+\begin{itemize}
+    \item \textbf{Medical Profile Management:}
+Patients can store and update chronic diseases, allergies, medications, and personal healthcare information through structured onboarding workflows. 
+    \item \textbf{Vital Signs Persistence:}
+Health telemetry received from wearable devices is continuously stored and associated with patient medical records. 
+    \item \textbf{Medical History Integration:}
+Previous consultations, AI interactions, laboratory reports, and appointment history are integrated into a unified healthcare timeline. 
+    \item \textbf{PDF Medical Report Generation:}
+The application supports generation of printable healthcare reports including medical summaries, AI-assisted recommendations, and consultation information. 
+    \item \textbf{Secure Local Persistence:}
+Healthcare records are stored using encrypted local databases to improve offline availability and patient data confidentiality. 
+    \item \textbf{Cloud Synchronization:}
+Medical records are synchronized securely with backend services and doctor dashboards whenever internet connectivity becomes available. 
+\end{itemize}
+Additionally, the implemented reporting system supports Arabic-compatible PDF rendering, structured healthcare formatting, and secure report sharing workflows.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{figures/image39.png}
+\caption{Electronic Health Record workflow demonstrating secure medical data management, encrypted storage, cloud synchronization, and medical report generation.}\label{fig:ehr_workflow}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[t]{0.28\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/Screenshot_20260615-013909.png}
+    \caption{\fontsize{8.5}{10}\selectfont AI Analyzed Reports}
+    \label{fig:ai_lab_interpreter}
+\end{subfigure}%
+\hspace{1.5em}%
+\begin{subfigure}[t]{0.28\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/Screenshot_20260615-013841.png}
+    \caption{\fontsize{8.5}{10}\selectfont AI Chatbot Screen}
+    \label{fig:ehr_hub}
+\end{subfigure}%
+\hspace{1.5em}%
+\begin{subfigure}[t]{0.28\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/Screenshot_20260615-013856.png}
+    \caption{\fontsize{8.5}{10}\selectfont Patient Medical Profile}
+    \label{fig:patient_profile}
+\end{subfigure}
+\\ \vspace{1em}
+\begin{subfigure}[t]{0.28\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/Screenshot_20260615-013850.png}
+    \caption{\fontsize{8.5}{10}\selectfont AI Chatbot History}
+    \label{fig:ai_chat_history}
+\end{subfigure}%
+\hspace{1.5em}%
+\begin{subfigure}[t]{0.28\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/Screenshot_20260615-013923.png}
+    \caption{\fontsize{8.5}{10}\selectfont PDF Report Viewer}
+    \label{fig:pdf_report_viewer}
+\end{subfigure}%
+\hspace{1.5em}%
+\begin{subfigure}[t]{0.28\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/Screenshot_20260615-013914.png}
+    \caption{\fontsize{8.5}{10}\selectfont Consultation Visit Summary}
+    \label{fig:consultation_summary}
+\end{subfigure}
+\caption{Electronic Health Record (EHR) and AI interfaces: AI-powered laboratory test interpreter (AI Analyzed Reports), chatbot interface, medical profile demographics, chatbot history, PDF report preview, and consultation updates.}\label{fig:ehr_hub_interfaces}
+\end{figure}
+
+\subsection{Discussion}\label{sec:mobile_discussion}
+
+The implementation results demonstrate that the proposed \textbf{El-Mostawsaf} platform successfully integrates multiple healthcare services into a unified mobile healthcare ecosystem. The developed application combines real-time health monitoring, AI-assisted healthcare interaction, telemedicine communication, secure medical persistence, and accessibility-oriented healthcare interfaces within a single cross-platform environment.
+
+The implemented architecture provided high modularity and maintainability through the adoption of Clean Architecture principles, Provider-based state management, and service-oriented modularization. In addition, the offline-first strategy improved application reliability during unstable connectivity scenarios by preserving healthcare data locally and synchronizing records automatically once connectivity was restored.
+
+The BLE monitoring infrastructure achieved stable biomedical telemetry streaming and continuous background health tracking, while the AI layer successfully integrated conversational healthcare assistance, contextual medical reasoning, and medical document analysis workflows.
+
+Furthermore, the telemedicine infrastructure enabled secure real-time consultation sessions with synchronized appointment management and healthcare record integration. The implemented security mechanisms also improved protection of sensitive medical information through encrypted persistence, biometric authentication, and TLS-secured communication.
+
+The localization and accessibility infrastructure enhanced usability for Arabic-speaking users and elderly patients by providing responsive RTL interfaces, adaptive typography, and accessibility-oriented interaction components.
+
+Overall, the implementation demonstrates the feasibility of combining IoMT technologies, AI-assisted healthcare services, secure telemedicine communication, and modern mobile software engineering practices into a scalable smart healthcare platform.
+
+\subsection{Conclusion}\label{sec:mobile_conclusion}
+
+This section presented the implementation and evaluation of the \textbf{El-Mostawsaf} mobile healthcare application and its integrated healthcare infrastructure. The developed system successfully combined AI-assisted healthcare services, BLE-based real-time health monitoring, telemedicine communication, Electronic Health Record management, secure cloud synchronization, and accessibility-oriented Arabic user interfaces into a unified cross-platform environment.
+
+The implementation demonstrated the effectiveness of integrating IoMT technologies, conversational AI services, secure mobile architectures, and offline-first synchronization strategies within modern healthcare applications. In addition, the adoption of Clean Architecture principles and modular service-oriented design improved system scalability, maintainability, and reliability.
+
+The evaluation results confirmed the successful operation of the implemented healthcare workflows including biomedical telemetry streaming, secure authentication, encrypted local persistence, AI-assisted healthcare interaction, telemedicine consultation management, and medical report generation.
+
+Overall, the developed platform provides a scalable foundation for digital healthcare services and demonstrates the potential of combining mobile technologies, AI, and wearable healthcare systems to improve healthcare accessibility, responsiveness, and patient engagement.
+
+\subsection{Problem Statement (Original Requirements)}\label{sec:problem_statement_original_requirements}
+
+Arab users of global healthcare applications face several technical and usability challenges:
+
+\begin{itemize}
+    \item Linguistic barrier: Most international health platforms lack full and accurate support for the Arabic language, making symptom checkers and medical guidance ineffective for users who are not fluent in English.
+    \item Fragmented user experience: Patients often need to use multiple isolated applications (for booking, health records, and wearables), which leads to scattered and hard-to-manage medical data.
+    \item Lack of visual diagnostic tools: Traditional applications rely mainly on text input and do not provide image-based analysis for injuries (such as burns) or automatic digitization of paper lab reports.
+\end{itemize}
+
+\subsection{Proposed Solution}\label{sec:proposed_solution}
+
+El-Mostawsaf addresses these challenges through a comprehensive patient-centric super app designed with an Arabic-first methodology. The mobile application:
+
+\begin{itemize}
+    \item Integrates advanced AI modules to analyze both text and images.
+    \item Acts as a bridge between external hardware (smart band) and cloud services via Bluetooth Low Energy.
+    \item Provides immediate medical guidance in Arabic and synchronizes critical data in real time with the doctor web dashboard.
+\end{itemize}
+
+\subsection{Application Features}\label{sec:application_features}
+
+\subsubsection{Intelligent Vitals Dashboard}\label{sec:intelligent_vitals_dashboard}
+
+The Intelligent Vitals Dashboard is an interactive interface that visualizes physiological data received from the smart band in real time.
+
+\begin{itemize}
+    \item Functionality: Displays dynamic charts for heart rate, oxygen saturation (SpO$_2$), and body temperature to help users understand their current health status at a glance.
+    \item Alerts: Local algorithms run on the device to trigger visual notifications when readings exceed safety thresholds, even in offline scenarios without internet connectivity.
+\end{itemize}
+
+\subsubsection{Native Arabic AI Chatbot}\label{sec:native_arabic_ai_chatbot}
+
+The application includes a specialized conversational interface powered by an NLP model fine-tuned on Arabic medical datasets.
+
+\begin{itemize}
+    \item Functionality: Enables users to describe symptoms and complaints in their native Arabic language without translation or complex medical terminology.
+    \item Triage logic: The chatbot categorizes cases, providing behavioral advice for stable conditions and directing critical cases immediately to booking or teleconsultation.
+\end{itemize}
+
+\subsubsection{Multimodal Diagnostic Modules}\label{sec:multimodal_diagnostic_modules}
+
+Dedicated interfaces support AI-based analysis of both images and documents.
+
+\begin{itemize}
+    \item Burn and fracture analysis: Users can capture or upload images of injuries, which are sent securely to an inference engine that returns a classification result (e. g., “Second-degree burn”) along with first-aid recommendations.
+    \item Lab OCR scanner: A module scans physical paper lab reports, converts them into digital structured data, and explains the results to the patient in understandable language.
+\end{itemize}
+
+\subsubsection{Smart Booking and Referral System}\label{sec:smart_booking_and_referral_system}
+
+Based on the AI assessment, the app suggests the appropriate medical specialty and offers integrated booking options.
+
+\begin{itemize}
+    \item Telemedicine: Video consultations can be conducted directly within the application.
+    \item Physical visits: Location-based booking helps users find and schedule appointments with nearby clinics or hospitals.
+\end{itemize}
+
+\subsubsection{Comprehensive Electronic Health Record (EHR)}\label{sec:comprehensive_electronic_health_record_ehr}
+
+The application maintains a secure, persistent EHR profile where users can store medical history, allergies, and chronic diseases. This information is readily accessible to doctors during clinical consultations, ensuring context-aware treatment.
+
+\subsection{Future Enhancements}\label{sec:future_enhancements}
+
+Several enhancements are planned to extend the capabilities of the mobile application:
+
+\begin{itemize}
+    \item Offline AI: Integrating TensorFlow Lite models to perform basic on-device analysis without requiring internet access.
+    \item Medication reminders: An intelligent notification system to improve medication adherence.
+\end{itemize}
+
+\pagebreak
+
+\section{Doctor Web Dashboard \& Full-Stack Implementation}\label{sec:doctor_web_dashboard__fullstack_implementation}
+
+\textbf{Front-End \& Full-Stack Development Section}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/image18.jpeg}
+\caption{El-Mostawsaf Landing Page — Portal selection screen (Arabic \& English)}\label{fig:landing_page}
+\end{figure}
+
+\subsection{Project Overview}\label{sec:project_overview}
+
+El-Mostawsaf (\textarabic{المستوصف}) is a fully delivered, full-stack healthcare management ecosystem. The system consists of three integrated components: the Admin Portal for system-wide management, the Doctor Portal for clinical workflow, and a Patient Mobile Application. Together they cover the complete journey of a healthcare interaction — from administrative oversight, through the doctor's clinical session, to the patient managing their own appointments and records.
+
+This section covers the web portal component (Admin + Doctor), implemented as a Full-Stack web application using HTML, CSS, Bootstrap, JavaScript, Node.js, and PostgreSQL database integration through Supabase. The system focuses on performance, security, responsiveness, and usability across all user roles.
+
+\subsection{Technologies Used}\label{sec:technologies_used}
+
+\begin{itemize}
+    \item HTML5 was used to structure all application pages and organize the interface elements across both portals.
+    \item CSS3 was used to design modern and responsive layouts, including the complete dark mode and light mode theming system using CSS custom properties.
+    \item Bootstrap 5 framework was integrated to improve responsiveness, UI consistency, and to utilize ready-made components such as modals, cards, tables, and navigation bars.
+    \item JavaScript (ES6+) was implemented to create dynamic interactions, handle Fetch API calls, manage local state, and control real-time DOM updates.
+    \item Node.js was used in the backend to manage REST APIs, JWT-based authentication, and all server-side business logic through Express.js.
+    \item PostgreSQL database was integrated via Supabase to store and manage user accounts, patient records, appointments, and medical data with Row-Level Security (RLS) enforced.
+    \item RESTful APIs were developed to enable structured communication between the frontend and backend components.
+    \item JWT (JSON Web Tokens) were used to implement stateless authentication and role-based access control across admin, doctor, and patient roles.
+    \item Supabase Storage was used to handle profile photo uploads with client-side validation (max 2 MB per file).
+\end{itemize}
+
+\subsection{System Architecture}\label{sec:system_architecture}
+
+El-Mostawsaf follows a three-tier client-server architecture. The presentation layer (HTML/CSS/JS pages) communicates exclusively with the application layer (Express.js REST API) over HTTPS. The application layer in turn queries and mutates the PostgreSQL database managed by Supabase.
+
+Authentication is handled through JWT tokens signed by the Express.js server upon login. Each token carries the user's ID, full name, and role (admin, doctor, or patient). At the database level, Supabase Row-Level Security (RLS) policies provide a second enforcement layer, ensuring data isolation between users regardless of the request origin. All medical data is encrypted at rest using AES-256, and all data in transit is secured via HTTPS/TLS.
+
+\subsection{Admin Portal}\label{sec:admin_portal}
+
+The Admin Portal provides full visibility and control over the entire El-Mostawsaf ecosystem. Administrators can manage users, monitor system-wide appointments, configure system settings, and maintain their own profile — all from a unified dark-themed dashboard secured by JWT authentication.
+
+\subsubsection{Users Management}\label{sec:users_management}
+
+The Users Management page is the operational heart of the Admin Portal. It lists all 35 registered users across four roles: Doctors (10), Patients (16), Admins, and Deleted accounts. Administrators can search users in real time, filter by specialization or role using tab navigation, create new Doctor / Patient / Admin accounts, edit user information, deactivate accounts, delete users permanently, and schedule a doctor's availability directly from the list.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.80\textwidth]{figures/image19.jpeg}
+\caption{Admin Portal — Users Management Page (35 users across all roles)}\label{fig:admin_users_mgmt}
+\end{figure}
+
+\subsubsection{Appointments Overview}\label{sec:appointments_overview}
+
+The Appointments Overview page gives the admin a bird's-eye view of every appointment in the system. Key statistics are surfaced immediately: 38 total appointments, 1 scheduled, 20 completed, and 6 cancelled at the time of the demo snapshot. The admin can filter by doctor name, patient name, date, and status, and can book new appointments or cancel existing ones from this single page.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{figures/image20.jpeg}
+\caption{Admin Portal — Appointments Overview (38 total appointments)}\label{fig:admin_appointments}
+\end{figure}
+
+\subsubsection{System Settings}\label{sec:system_settings}
+
+The System Settings page exposes both operational configuration and real-time system health information. It includes System Info (name, version, backend, database, API status, total doctors and specializations), System Configuration (Telemedicine toggle for video consultations, Maintenance Mode toggle), and Security Configuration (AES-256 encryption, HIGH security level, Row Level Security enabled, 7-day JWT session timeout).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/image21.jpeg}
+\caption{Admin Portal — System Settings Page (System Info, Configuration, Security)}\label{fig:admin_settings}
+\end{figure}
+
+\subsubsection{Admin Profile Settings}\label{sec:admin_profile_settings}
+
+Each administrator can update their personal information — full name, phone number, date of birth, and profile photo (max 2 MB) — and change their password through the dedicated Profile Settings page. The page uses a left-rail tab system separating Basic Info from Security settings.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/image22.jpeg}
+\caption{Admin Portal — Profile Settings Page}\label{fig:admin_profile}
+\end{figure}
+
+\subsection{Doctor Portal}\label{sec:doctor_portal}
+
+The Doctor Portal is a purpose-built clinical interface tailored to the daily workflow of a physician. Doctors can view their personal dashboard, manage scheduled appointments, access comprehensive patient medical records (including AI-powered analysis), and update their professional profile. The portal fully supports both Dark Mode and Light Mode switching.
+
+\subsubsection{Doctor Dashboard — Light Mode}\label{sec:doctor_dashboard__light_mode}
+
+The same dashboard rendered in Light Mode. The dark/light theme switch is accessible via the moon icon in the navigation bar and switches all colors, backgrounds, and borders instantly via CSS custom properties without any page reload. Both modes are fully supported across all Doctor Portal pages.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/image23.jpeg}
+\caption{Doctor Portal — Dashboard in Light Mode}\label{fig:doctor_dashboard_light}
+\end{figure}
+
+\subsubsection{Doctor Dashboard — Dark Mode}\label{sec:doctor_dashboard__dark_mode}
+
+Upon login, the doctor is greeted with a personalized dashboard displaying their name, real-time appointment statistics for the current day, and quick-access buttons for schedule and appointment views. Three KPI cards show: Today's Appointments, Upcoming, and Completed Today. The Today's Schedule table lists all appointments booked for the current date with patient, date \& time, type, duration, and status columns.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/image24.jpeg}
+\caption{Doctor Portal — Dashboard in Dark Mode}\label{fig:doctor_dashboard_dark}
+\end{figure}
+
+\subsection{My Appointments}\label{sec:my_appointments}
+
+The Appointments page lists all appointments assigned to the logged-in doctor, filterable by date and status. From this page, the doctor can book new appointments and access full patient records through the Patient Records button on each appointment row. Appointment types include Disclosure and Consultation, with statuses covering Completed, Scheduled, Ignored, and Cancelled.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/image25.jpeg}
+\caption{Doctor Portal — My Appointments Page}\label{fig:doctor_appointments}
+\end{figure}
+
+\subsection{Patient Medical Records}\label{sec:patient_medical_records}
+
+Clicking Patient Records on any appointment opens a full-screen modal with five tabs: Medical History (age, gender, blood type, BMI, height, weight, occupation, marital status, insurance, emergency contact, chronic diseases, and allergies), AI Analysis (AI-generated clinical insights based on the patient's stored health data), Lab Results (upload and view laboratory test results), New Record (add a new medical record or clinical note), and Schedule (manage the patient's future appointment schedule).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/image26.jpeg}
+\caption{Doctor Portal — Patient Medical Records Modal (Medical History Tab)}\label{fig:doctor_patient_records}
+\end{figure}
+
+\subsection{Doctor Profile Settings}\label{sec:doctor_profile_settings}
+
+Doctors manage their profile through a three-tab settings page: Basic Info (name, phone number, date of birth), Professional Info (career start date for experience calculation, consultation fee in EGP, clinic address, and professional bio), and Security (password update). The page supports both dark and light themes.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.60\textwidth]{figures/image27.jpeg}
+\caption{Doctor Portal — Profile Settings Page (Basic Info \& Professional Info)}\label{fig:doctor_profile}
+\end{figure}
+
+\subsection{Key Features \& UX Design}\label{sec:key_features__ux_design}
+
+The doctor dashboard is organized into several core pages:
+
+\begin{itemize}
+    \item Login and Authentication: Secure login form with email/password and support for multi-factor authentication when integrated with the backend. Backend-side role checks ensure only authorized doctors access clinical views.
+    \item Patient List and Profiles: A searchable table of registered patients with filters by name, ID, condition, or alert status. Each patient profile displays demographics, chronic diseases, recent vitals, lab results, and AI summaries.
+    \item Real-Time Monitoring Dashboard: Aggregated view of patients with active alerts (e. g., tachycardia, low SpO$_2$, or flagged lab trends). Color-coded cards (green/amber/red) indicate patient risk levels and allow quick navigation to detailed views.
+    \item EHR and Reports Viewer: Web interface to view uploaded lab reports, radiology images, and AI interpretations. Integrates with the lab knowledge base to show normal ranges and “High/Low Meaning” explanations for key tests (e. g., high WBC $\rightarrow$ infection suspicion).
+    \item Consultations and Appointments: Calendar-based view of scheduled telemedicine and physical appointments synchronized with the mobile app bookings. Allows doctors to update appointment status (confirmed, completed, cancelled) and add visit notes.
+\end{itemize}
+
+\subsubsection{Responsiveness and UX}\label{sec:responsiveness_and_ux}
+
+Using Bootstrap’s grid system and JavaScript components, the dashboard adapts to different screen resolutions:
+
+\begin{itemize}
+    \item On large screens, the doctor sees multiple panels simultaneously (patient list, live vitals, alert feed).
+    \item On tablets, panels collapse into stacked sections with navigation tabs to preserve usability.
+    \item Form validation and inline feedback reduce data entry errors when updating records or writing notes.
+\end{itemize}

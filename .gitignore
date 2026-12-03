@@ -1,0 +1,54 @@
+# Environment & Secrets
+*.env
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+**/local.properties
+Project/Database/backup.sql
+Project/Database/backup.dump
+Project/Database/supabase/
+*.dump
+
+# Dependencies & Build Caches
+node_modules/
+build/
+.dart_tool/
+.gradle/
+.kotlin/
+.flutter-plugins
+.flutter-plugins-dependencies
+**/ios/Flutter/ephemeral/
+**/ios/Flutter/.last_build_id
+*.hprof
+*.hprof.*
+__pycache__/
+.ipynb_checkpoints/
+*.pyc
+*.class
+*.log
+
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.brf
+*.fdb_latexmk
+*.fls
+*.lof
+*.lot
+*.out
+*.toc
+*.synctex.gz
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
+*.swp

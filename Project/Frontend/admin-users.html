@@ -1,0 +1,2510 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Users Management - El-Mostawsaf Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+        crossorigin="anonymous" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@23.0.12/build/css/intlTelInput.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <link rel="stylesheet" href="css/main.css">
+    <style>
+        @media print {
+            body {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            @page {
+                margin: 0; /* Removes browser headers/footers */
+            }
+            body * {
+                visibility: hidden;
+            }
+            #flutterPdfTemplate, #flutterPdfTemplate * {
+                visibility: visible;
+            }
+            #flutterPdfTemplate {
+                display: block !important;
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                margin: 0 !important;
+                padding: 1in !important; /* Add padding inside since @page margin is 0 */
+                border: none !important;
+                box-shadow: none !important;
+                background-color: #ffffff !important;
+                font-family: 'Inter', sans-serif;
+                direction: rtl;
+                text-align: right;
+            }
+            .modal {
+                position: absolute;
+                left: 0;
+                top: 0;
+                margin: 0;
+                padding: 0;
+                min-height: auto;
+            }
+            .btn, .btn-close, .ai-report-view-btn {
+                display: none !important;
+            }
+            .badge {
+                border: 1px solid currentColor !important;
+            }
+            .ai-report-details {
+                display: block !important;
+                border: 1px solid #e0e0e0 !important;
+                background: #f8fafc !important;
+                padding: 15px !important;
+                margin-top: 10px !important;
+                border-radius: 8px !important;
+                white-space: pre-wrap !important;
+                page-break-inside: avoid;
+                font-size: 1.1rem !important;
+                line-height: 1.8 !important;
+                color: #333 !important;
+            }
+            h5, h6, strong {
+                color: #00BCD4 !important;
+                font-size: 1.3rem !important;
+            }
+            .list-group-item {
+                font-size: 1.1rem !important;
+                padding-top: 15px !important;
+                padding-bottom: 15px !important;
+            }
+
+        }
+        
+        body.pdf-exporting #userDetailsPrintable {
+            max-height: none !important;
+            overflow: visible !important;
+            background: #ffffff !important;
+            color: #000000 !important;
+        }
+        body.pdf-exporting #userDetailsPrintable * {
+            color: #000000 !important;
+            border-color: #dddddd !important;
+        }
+        body.pdf-exporting #userDetailsPrintable table,
+        body.pdf-exporting #userDetailsPrintable th,
+        body.pdf-exporting #userDetailsPrintable td,
+        body.pdf-exporting #userDetailsPrintable tr {
+            background: transparent !important;
+            --bs-table-color: #000000 !important;
+            --bs-table-bg: transparent !important;
+        }
+
+        /* Force expand AI reports during PDF export */
+        body.pdf-exporting .ai-report-details {
+            display: block !important;
+        }
+        body.pdf-exporting .ai-report-view-btn {
+            display: none !important;
+        }
+
+        .admin-badge-nav {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 0.2rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .users-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            min-width: 1000px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .users-table thead {
+            background: linear-gradient(135deg, #0288D1, #00BCD4);
+            color: white;
+        }
+
+        .users-table th {
+            padding: 1rem 1.25rem;
+            text-align: center;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .users-table td {
+            padding: 0.875rem 1.25rem;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.875rem;
+            color: var(--text-primary);
+            vertical-align: middle;
+            text-align: center;
+        }
+
+        .users-table tbody tr:hover {
+            background: var(--gray-light);
+        }
+
+        .users-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .role-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .role-doctor {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .role-patient {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .role-admin {
+            background: #ede9fe;
+            color: #5b21b6;
+        }
+
+        .filter-bar {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-bar input,
+        .filter-bar select {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+
+        .tab-btns {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 0.5rem 1.25rem;
+            border-radius: 20px;
+            border: 2px solid var(--border-color);
+            background: var(--card-bg);
+            color: var(--text-primary);
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #0288D1, #00BCD4);
+            color: white;
+            border-color: transparent;
+        }
+
+        .tab-btn:hover:not(.active) {
+            border-color: #00BCD4;
+            color: #00BCD4;
+        }
+
+        .tag-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            padding: 0.5rem;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            min-height: 42px;
+            align-items: center;
+        }
+
+        .tag-chip {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(2, 136, 209, 0.1);
+            color: #0288D1;
+            padding: 0.25rem 0.6rem;
+            border-radius: 16px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            border: 1px solid rgba(2, 136, 209, 0.2);
+        }
+
+        .tag-chip .tag-close {
+            margin-left: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            line-height: 1;
+            opacity: 0.6;
+            transition: 0.2s;
+        }
+
+        .tag-chip .tag-close:hover {
+            opacity: 1;
+            color: #ef4444;
+        }
+
+        .tag-input-field {
+            border: none;
+            background: transparent;
+            outline: none;
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            flex-grow: 1;
+            min-width: 120px;
+        }
+
+        /* Fix intl-tel-input dropdown colors */
+        .iti__country-list {
+            background-color: var(--card-bg) !important;
+            color: var(--text-primary) !important;
+            border: 1px solid var(--border-color) !important;
+        }
+        .iti__country:hover, .iti__country.iti__highlight {
+            background-color: var(--bg-primary) !important;
+        }
+        .iti__country-name {
+            color: var(--text-primary) !important;
+        }
+        .iti__dial-code {
+            color: var(--text-secondary) !important;
+        }
+
+        /* Modal Fixes */
+        .modal {
+            z-index: 1055 !important;
+        }
+
+        .modal-backdrop {
+            z-index: 1050 !important;
+        }
+
+        .schedule-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .schedule-row label {
+            width: 100px;
+            margin: 0;
+            font-weight: 500;
+        }
+    </style>
+</head>
+
+<body>
+    <script>
+
+
+        function getDateFromSplit(prefix) {
+            const d = document.getElementById(prefix + '-day').value;
+            const m = document.getElementById(prefix + '-month').value;
+            const y = document.getElementById(prefix + '-year').value;
+            if (d && m && y) {
+                return `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
+            }
+            return '';
+        }
+
+        function setSplitDate(prefix, dateString) {
+            if (!dateString) {
+                document.getElementById(prefix + '-day').value = '';
+                document.getElementById(prefix + '-month').value = '';
+                document.getElementById(prefix + '-year').value = '';
+                return;
+            }
+            const d = new Date(dateString);
+            if (!isNaN(d.getTime())) {
+                document.getElementById(prefix + '-day').value = String(d.getDate()).padStart(2, '0');
+                document.getElementById(prefix + '-month').value = String(d.getMonth() + 1).padStart(2, '0');
+                document.getElementById(prefix + '-year').value = d.getFullYear();
+            }
+        }
+
+        (function () {
+            const token = localStorage.getItem('admin_token');
+            const user = JSON.parse(localStorage.getItem('admin_user') || '{}');
+            if (!token || user.role !== 'admin') window.location.href = 'admin-login.html';
+            localStorage.setItem('active_portal', 'admin');
+        })();
+    </script>
+
+    <div class="container mt-3">
+        <nav class="navbar admin-navbar">
+            <div class="nav-left">
+                <div style="display:flex;align-items:center;gap:0.75rem;">
+                    <h4 class="logo">El-Mostawsaf</h4>
+                    <span class="admin-badge-nav" style="margin:0;">ADMIN</span>
+                </div>
+                <ul class="nav-links" style="margin-left:1.5rem;">
+                    <li><a href="admin-dashboard.html" style="color:white;">Dashboard</a></li>
+                    <li class="active"><a href="admin-users.html" style="color:white;">Users</a></li>
+                    <li><a href="admin-appointments.html" style="color:white;">Appointments</a></li>
+                    <li><a href="admin-profile.html" style="color:white;">Profile</a></li>
+                </ul>
+            </div>
+            <div class="nav-right" style="display:flex; align-items:center; gap: 1rem;">
+                <span
+                    style="color:white; font-weight: 600; font-size: 0.95rem; display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fas fa-user-shield" style="font-size: 1.1rem; color: #E0F7FA;"></i>
+                    <span id="nav-admin-name">Admin</span>
+                </span>
+                <div style="width: 1px; height: 24px; background: rgba(255,255,255,0.2);"></div>
+                <button class="theme-toggle" onclick="toggleTheme()">
+                    <i class="fas fa-moon" id="theme-icon"></i>
+                </button>
+                <i class="fa-solid fa-gear" onclick="window.location.href='admin-settings.html'" style="cursor:pointer; margin-left:0.5rem;" title="System Settings"></i>
+                <i class="fa-solid fa-right-from-bracket" onclick="adminLogout()"
+                    style="cursor:pointer; margin-left:0.5rem;" title="Logout"></i>
+            </div>
+        </nav>
+    </div>
+
+    <div class="page-header">
+        <div class="container">
+            <h1>Users Management</h1>
+            <p>Manage all doctors and patients in the system</p>
+        </div>
+    </div>
+
+    <section class="container mt-4">
+        <!-- Stats -->
+        <div class="doctor-stats mb-4">
+            <div class="stat-card fade-in">
+                <i class="fas fa-users" style="color:#00BCD4;"></i>
+                <h3 id="stat-all">—</h3>
+                <p>Total Users</p>
+            </div>
+            <div class="stat-card fade-in">
+                <i class="fas fa-user-md" style="color:var(--primary-blue);"></i>
+                <h3 id="stat-docs">—</h3>
+                <p>Doctors</p>
+            </div>
+            <div class="stat-card fade-in">
+                <i class="fas fa-procedures" style="color:var(--success-green);"></i>
+                <h3 id="stat-pats">—</h3>
+                <p>Patients</p>
+            </div>
+            <div class="stat-card fade-in">
+                <i class="fas fa-stethoscope" style="color:var(--warning-orange);"></i>
+                <h3 id="stat-specs">—</h3>
+                <p>Specializations</p>
+            </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="filter-bar" style="display: flex; justify-content: space-between; align-items: center;">
+            <div style="display:flex; align-items:center; gap:0.5rem;">
+                <i class="fas fa-filter" style="color:#00BCD4;"></i>
+                <input type="text" id="search-input" placeholder="Search by name..." style="width:220px;"
+                    oninput="filterUsers()">
+                <select id="filter-spec" style="width:200px;" onchange="filterUsers()">
+                    <option value="">All Specializations</option>
+                </select>
+            </div>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap; justify-content:flex-end;">
+                <button class="btn-primary-custom"
+                    style="background:linear-gradient(135deg,#0288D1,#00BCD4); padding:0.5rem 1rem; border-radius:8px; border:none; color:white; font-weight:600; cursor:pointer;"
+                    onclick="openCreateDoctorModal()">
+                    <i class="fas fa-plus"></i> Create Doctor
+                </button>
+                <button class="btn-primary-custom"
+                    style="background:linear-gradient(135deg,#0288D1,#00BCD4); padding:0.5rem 1rem; border-radius:8px; border:none; color:white; font-weight:600; cursor:pointer;"
+                    onclick="openCreatePatientModal()">
+                    <i class="fas fa-user"></i> Create Patient
+                </button>
+                <button class="btn-primary-custom"
+                    style="background:linear-gradient(135deg,#0288D1,#00BCD4); padding:0.5rem 1rem; border-radius:8px; border:none; color:white; font-weight:600; cursor:pointer;"
+                    onclick="openCreateAdminModal()">
+                    <i class="fas fa-user-shield"></i> Create Admin
+                </button>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tab-btns">
+            <button class="tab-btn active" onclick="switchTab('all')">All Users</button>
+            <button class="tab-btn" onclick="switchTab('doctor')">Doctors</button>
+            <button class="tab-btn" onclick="switchTab('patient')">Patients</button>
+            <button class="tab-btn" onclick="switchTab('admin')">Admins</button>
+            <button class="tab-btn" onclick="switchTab('deleted')" style="border-color: #dc3545; color: #dc3545;"><i class="fas fa-trash-alt"></i> Deleted</button>
+        </div>
+
+        <!-- Table -->
+        <div class="card fade-in" style="padding:0;overflow:hidden;">
+            <table class="users-table">
+                <!-- Replace the existing thead -->
+                <thead>
+                    <tr>
+                        <th style="padding-left:1.25rem;">User</th>
+                        <th>Role</th>
+                        <th>Phone</th>
+                        <th style="max-width:140px;">Email</th>
+                        <th>Specialization</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="users-tbody">
+                    <tr>
+                        <td colspan="7" style="text-align:center;padding:2rem;">
+                            <i class="fas fa-spinner fa-spin"></i> Loading users...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div id="load-more-container" style="text-align:center; padding:1rem; display:none;">
+            <button id="load-more-btn" class="btn" onclick="loadMoreUsers()" style="background:var(--accent-color); color:white; border:none; border-radius:20px; padding:0.5rem 1.5rem; font-weight:600;">
+                <i class="fas fa-chevron-down"></i> Load More
+            </button>
+        </div>
+    </section>
+
+    <!-- Create Doctor Modal -->
+    <div class="modal fade" id="createDoctorModal" tabindex="-1" aria-labelledby="createDoctorModalLabel"
+        aria-hidden="true" style="z-index: 1055;">
+        <div class="modal-dialog">
+            <div class="modal-content" style="background:var(--card-bg); color:var(--text-primary);">
+                <div class="modal-header" style="border-bottom:1px solid var(--border-color);">
+                    <h5 class="modal-title" id="createDoctorModalLabel" style="color:#00BCD4;"><i
+                            class="fas fa-user-md"></i> Create Doctor</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
+                        style="filter: invert(var(--invert-icon, 0));"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="createDoctorForm">
+                        <div class="mb-3">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" class="form-control" id="cd-fullname" required autocapitalize="words"
+                                style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Profile Photo</label>
+                            <input type="file" class="form-control" id="cd-photo" accept="image/*"
+                                style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" id="cd-email" required
+                                style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Phone</label>
+                            <input type="text" class="form-control" id="cd-phone" required
+                                style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            <input type="password" class="form-control" id="cd-password" required minlength="8"
+                                style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Date of Birth <small style="color:var(--text-secondary);">(DD/MM/YYYY)</small></label>
+                            <div style="display:flex; gap:8px;">
+                                <input type="text" id="cd-dob-day" placeholder="DD" maxlength="2" class="form-control" style="width:33%; text-align:center; background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                                <input type="text" id="cd-dob-month" placeholder="MM" maxlength="2" class="form-control" style="width:33%; text-align:center; background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                                <input type="text" id="cd-dob-year" placeholder="YYYY" maxlength="4" class="form-control" style="width:33%; text-align:center; background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Specialization</label>
+                            <select class="form-select" id="cd-specialization" required
+                                style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);">
+                                <!-- populated via js -->
+                            </select>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Career Start Date <small style="color:var(--text-secondary);">(DD/MM/YYYY)</small></label>
+                                <div style="display:flex; gap:8px;">
+                                    <input type="text" id="cd-csd-day" placeholder="DD" maxlength="2" class="form-control" style="width:33%; text-align:center; background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                                    <input type="text" id="cd-csd-month" placeholder="MM" maxlength="2" class="form-control" style="width:33%; text-align:center; background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                                    <input type="text" id="cd-csd-year" placeholder="YYYY" maxlength="4" class="form-control" style="width:33%; text-align:center; background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Consultation Fee</label>
+                                <input type="number" min="0" step="50" class="form-control" id="cd-fee" value="0"
+                                    required
+                                    style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);">
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer" style="border-top:1px solid var(--border-color);">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary"
+                        style="background:linear-gradient(135deg,#0288D1,#00BCD4); border:none;"
+                        onclick="submitCreateDoctor()">Create</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Admin Modal -->
+    <div class="modal fade" id="createAdminModal" tabindex="-1" aria-hidden="true" style="z-index: 1055;">
+        <div class="modal-dialog">
+            <div class="modal-content" style="background:var(--card-bg); color:var(--text-primary);">
+                <div class="modal-header" style="border-bottom:1px solid var(--border-color);">
+                    <h5 class="modal-title" style="color:#00BCD4;"><i class="fas fa-user-shield"></i> Create Admin</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
+                        style="filter: invert(var(--invert-icon, 0));"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="createAdminForm">
+                        <div class="mb-3">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" class="form-control" id="ca-fullname" required autocapitalize="words"
+                                style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" id="ca-email" required
+                                style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Phone</label>
+                            <input type="text" class="form-control" id="ca-phone" required
+                                style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            <input type="password" class="form-control" id="ca-password" required minlength="8"
+                                style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer" style="border-top:1px solid var(--border-color);">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary"
+                        style="background:linear-gradient(135deg,#0288D1,#00BCD4); border:none;"
+                        onclick="submitCreateAdmin()">Create</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Patient Modal -->
+    <div class="modal fade" id="createPatientModal" tabindex="-1" aria-hidden="true" style="z-index: 1055;">
+        <div class="modal-dialog">
+            <div class="modal-content" style="background:var(--card-bg); color:var(--text-primary);">
+                <div class="modal-header" style="border-bottom:1px solid var(--border-color);">
+                    <h5 class="modal-title" style="color:#00BCD4;"><i class="fas fa-user"></i> Create Patient</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
+                        style="filter: invert(var(--invert-icon, 0));"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="createPatientForm">
+                        <div class="mb-3">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" class="form-control" id="cp-fullname" required autocapitalize="words"
+                                style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Profile Photo</label>
+                            <input type="file" class="form-control" id="cp-photo" accept="image/*"
+                                style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" id="cp-email" required
+                                style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Phone</label>
+                            <input type="text" class="form-control" id="cp-phone" required
+                                style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            <input type="password" class="form-control" id="cp-password" required minlength="8"
+                                style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);">
+                        </div>
+                        <div style="margin-top: 15px; border-top: 1px solid var(--border-color); padding-top: 15px;">
+                            <h6 style="color:var(--text-secondary); margin-bottom: 15px;">Patient Medical Profile</h6>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Date of Birth <small style="color:var(--text-secondary);">(DD/MM/YYYY)</small></label>
+                                    <div style="display:flex; gap:8px;">
+                                        <input type="text" id="cp-dob-day" placeholder="DD" maxlength="2" class="form-control" style="width:33%; text-align:center; background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                                        <input type="text" id="cp-dob-month" placeholder="MM" maxlength="2" class="form-control" style="width:33%; text-align:center; background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                                        <input type="text" id="cp-dob-year" placeholder="YYYY" maxlength="4" class="form-control" style="width:33%; text-align:center; background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Gender</label>
+                                    <select class="form-select" id="cp-gender"
+                                        style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);">
+                                        <option value="">Select</option>
+                                        <option value="male">Male</option>
+                                        <option value="female">Female</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">Height (cm)</label>
+                                    <input type="number" class="form-control" id="cp-height"
+                                        style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">Weight (kg)</label>
+                                    <input type="number" class="form-control" id="cp-weight"
+                                        style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">Blood Type</label>
+                                    <select class="form-select" id="cp-blood"
+                                        style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);">
+                                        <option value="">Select</option>
+                                        <option value="A+">A+</option>
+                                        <option value="A-">A-</option>
+                                        <option value="B+">B+</option>
+                                        <option value="B-">B-</option>
+                                        <option value="AB+">AB+</option>
+                                        <option value="AB-">AB-</option>
+                                        <option value="O+">O+</option>
+                                        <option value="O-">O-</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Occupation</label>
+                                    <input type="text" class="form-control" id="cp-occupation"
+                                        style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Marital Status</label>
+                                    <select class="form-select" id="cp-marital"
+                                        style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);">
+                                        <option value="">Select</option>
+                                        <option value="single">Single</option>
+                                        <option value="married">Married</option>
+                                        <option value="divorced">Divorced</option>
+                                        <option value="widowed">Widowed</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Chronic Diseases</label>
+                                <div id="cp-tags-chronic" class="tag-container"
+                                    onclick="this.querySelector('input').focus()"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Allergies</label>
+                                <div id="cp-tags-allergies" class="tag-container"
+                                    onclick="this.querySelector('input').focus()"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Current Medications</label>
+                                <div id="cp-tags-meds" class="tag-container"
+                                    onclick="this.querySelector('input').focus()"></div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Emergency Contact Name</label>
+                                    <input type="text" class="form-control" id="cp-em-name"
+                                        style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Emergency Contact Phone</label>
+                                    <input type="text" class="form-control" id="cp-em-phone"
+                                        style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);">
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Emergency Contact Relation</label>
+                                <input type="text" class="form-control" id="cp-em-relation"
+                                    style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);">
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Insurance Provider</label>
+                                    <input type="text" class="form-control" id="cp-ins-provider"
+                                        style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Insurance Number</label>
+                                    <input type="text" class="form-control" id="cp-ins-number"
+                                        style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);">
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Additional Notes</label>
+                                <textarea class="form-control" id="cp-notes" rows="2"
+                                    style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);"></textarea>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer" style="border-top:1px solid var(--border-color);">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary"
+                        style="background:linear-gradient(135deg,#0288D1,#00BCD4); border:none;"
+                        onclick="submitCreatePatient()">Create</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Details Modal -->
+    <div class="modal fade" id="userDetailsModal" tabindex="-1" aria-hidden="true" style="z-index: 1055;">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content" style="background:var(--card-bg); color:var(--text-primary);">
+                <div class="modal-header" style="border-bottom:1px solid var(--border-color);">
+                    <h5 class="modal-title" style="color:#00BCD4;"><i class="fas fa-id-card"></i> User Details</h5>
+                    <div>
+                        <button type="button" class="btn btn-primary btn-sm" onclick="exportPatientPdf()" style="margin-right: 10px;"><i class="fas fa-file-pdf"></i> Export PDF</button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="filter: invert(var(--invert-icon, 0));"></button>
+                    </div>
+                </div>
+                <div class="modal-body" id="userDetailsPrintable" style="max-height: 70vh; overflow-y: auto;">
+                    <div id="ud-loading" style="text-align:center; padding: 20px; display: none;">
+                        <i class="fas fa-spinner fa-spin fa-2x"></i>
+                    </div>
+                    <div id="ud-content" style="display: none;">
+                        <div style="display: flex; gap: 20px; align-items: flex-start; margin-bottom: 20px;">
+                            <img id="ud-photo" src="" style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 2px solid #00BCD4; display: none;" onerror="this.style.display='none';">
+                            <div id="ud-photo-fallback" style="width: 100px; height: 100px; border-radius: 50%; background: #00BCD4; color: white; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: bold;"></div>
+                            <div style="flex: 1;">
+                                <h3 id="ud-name" style="margin: 0; color: #00BCD4;"></h3>
+                                <p id="ud-role-badge" style="margin: 5px 0 0 0;"></p>
+                            </div>
+                        </div>
+
+                        <h6 style="border-bottom: 1px solid var(--border-color); padding-bottom: 5px; color: #0288D1;">Personal Information</h6>
+                        <table class="table table-sm table-borderless" style="--bs-table-bg: transparent; --bs-table-color: var(--text-primary);">
+                            <tbody>
+                                <tr><th style="width: 30%;">Email:</th><td id="ud-email"></td></tr>
+                                <tr><th>Phone:</th><td id="ud-phone"></td></tr>
+                                <tr><th>Date of Birth / Age:</th><td id="ud-dob"></td></tr>
+                                <tr><th>Joined:</th><td id="ud-joined"></td></tr>
+                            </tbody>
+                        </table>
+
+                        <div id="ud-patient-section" style="display: none;">
+                            <h6 style="border-bottom: 1px solid var(--border-color); padding-bottom: 5px; color: #0288D1; margin-top: 20px;">Medical Profile</h6>
+                            <table class="table table-sm table-borderless" style="--bs-table-bg: transparent; --bs-table-color: var(--text-primary);">
+                                <tbody>
+                                    <tr><th style="width: 30%;">Height/Weight:</th><td id="ud-vitals"></td></tr>
+                                    <tr><th>Blood Type:</th><td id="ud-blood"></td></tr>
+                                    <tr><th>Chronic Diseases:</th><td id="ud-diseases"></td></tr>
+                                    <tr><th>Allergies:</th><td id="ud-allergies"></td></tr>
+                                    <tr><th>Current Meds:</th><td id="ud-meds"></td></tr>
+                                    <tr><th>Emergency Contact:</th><td id="ud-emergency"></td></tr>
+                                </tbody>
+                            </table>
+
+                            <h6 style="border-bottom: 1px solid var(--border-color); padding-bottom: 5px; color: #0288D1; margin-top: 20px;">Medical Records</h6>
+                            <div id="ud-records-list"></div>
+
+                            <h6 style="border-bottom: 1px solid var(--border-color); padding-bottom: 5px; color: #0288D1; margin-top: 20px;">AI Analysis Reports</h6>
+                            <div id="ud-ai-list"></div>
+                        </div>
+                        
+                        <div id="ud-appointments-section">
+                            <h6 style="border-bottom: 1px solid var(--border-color); padding-bottom: 5px; color: #0288D1; margin-top: 20px;">Recent Appointments</h6>
+                            <div id="ud-appts-list"></div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit User Modal -->
+    <div class="modal fade" id="editUserModal" tabindex="-1" aria-hidden="true" style="z-index: 1055;">
+        <div class="modal-dialog">
+            <div class="modal-content" style="background:var(--card-bg); color:var(--text-primary);">
+                <div class="modal-header" style="border-bottom:1px solid var(--border-color);">
+                    <h5 class="modal-title" style="color:#00BCD4;"><i class="fas fa-edit"></i> Edit User</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
+                        style="filter: invert(var(--invert-icon, 0));"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editUserForm">
+                        <input type="hidden" id="eu-id">
+                        <input type="hidden" id="eu-role">
+                        <div class="mb-3">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" class="form-control" id="eu-fullname" required autocapitalize="words"
+                                style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Update Profile Photo</label>
+                            <input type="file" class="form-control" id="eu-photo" accept="image/*"
+                                style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" id="eu-email" required
+                                style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Phone</label>
+                            <input type="text" class="form-control" id="eu-phone" required
+                                style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">New Password <small style="color:var(--text-secondary);">(leave
+                                    blank to keep unchanged)</small></label>
+                            <input type="password" class="form-control" id="eu-password"
+                                placeholder="Enter new password..." minlength="8" autocomplete="new-password"
+                                style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);">
+                        </div>
+                        <div id="eu-doctor-fields" style="display:none;">
+                            <div class="mb-3">
+                                <label class="form-label">Specialization</label>
+                                <select class="form-select" id="eu-specialization"
+                                    style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);">
+                                    <!-- populated via js -->
+                                </select>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Career Start Date <small style="color:var(--text-secondary);">(DD/MM/YYYY)</small></label>
+                                    <div style="display:flex; gap:8px;">
+                                        <input type="text" id="eu-csd-day" placeholder="DD" maxlength="2" class="form-control" style="width:33%; text-align:center; background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                                        <input type="text" id="eu-csd-month" placeholder="MM" maxlength="2" class="form-control" style="width:33%; text-align:center; background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                                        <input type="text" id="eu-csd-year" placeholder="YYYY" maxlength="4" class="form-control" style="width:33%; text-align:center; background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Consultation Fee</label>
+                                    <input type="number" min="0" step="50" class="form-control" id="eu-fee"
+                                        style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);">
+                                </div>
+                            </div>
+                        </div>
+                        <div id="eu-patient-fields"
+                            style="display:none; margin-top: 15px; border-top: 1px solid var(--border-color); padding-top: 15px;">
+                            <h6 style="color:var(--text-secondary); margin-bottom: 15px;">Patient Medical Profile</h6>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Date of Birth <small style="color:var(--text-secondary);">(DD/MM/YYYY)</small></label>
+                                    <div style="display:flex; gap:8px;">
+                                        <input type="text" id="eu-dob-day" placeholder="DD" maxlength="2" class="form-control" style="width:33%; text-align:center; background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                                        <input type="text" id="eu-dob-month" placeholder="MM" maxlength="2" class="form-control" style="width:33%; text-align:center; background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                                        <input type="text" id="eu-dob-year" placeholder="YYYY" maxlength="4" class="form-control" style="width:33%; text-align:center; background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Gender</label>
+                                    <select class="form-select" id="eu-gender"
+                                        style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);">
+                                        <option value="">Select</option>
+                                        <option value="male">Male</option>
+                                        <option value="female">Female</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">Height (cm)</label>
+                                    <input type="number" class="form-control" id="eu-height"
+                                        style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">Weight (kg)</label>
+                                    <input type="number" class="form-control" id="eu-weight"
+                                        style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">Blood Type</label>
+                                    <select class="form-select" id="eu-blood"
+                                        style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);">
+                                        <option value="">Select</option>
+                                        <option value="A+">A+</option>
+                                        <option value="A-">A-</option>
+                                        <option value="B+">B+</option>
+                                        <option value="B-">B-</option>
+                                        <option value="AB+">AB+</option>
+                                        <option value="AB-">AB-</option>
+                                        <option value="O+">O+</option>
+                                        <option value="O-">O-</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Occupation</label>
+                                    <input type="text" class="form-control" id="eu-occupation"
+                                        style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Marital Status</label>
+                                    <select class="form-select" id="eu-marital"
+                                        style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);">
+                                        <option value="">Select</option>
+                                        <option value="single">Single</option>
+                                        <option value="married">Married</option>
+                                        <option value="divorced">Divorced</option>
+                                        <option value="widowed">Widowed</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Chronic Diseases</label>
+                                <div id="eu-tags-chronic" class="tag-container"
+                                    onclick="this.querySelector('input').focus()"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Allergies</label>
+                                <div id="eu-tags-allergies" class="tag-container"
+                                    onclick="this.querySelector('input').focus()"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Current Medications</label>
+                                <div id="eu-tags-meds" class="tag-container"
+                                    onclick="this.querySelector('input').focus()"></div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Emergency Contact Name</label>
+                                    <input type="text" class="form-control" id="eu-em-name"
+                                        style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Emergency Contact Phone</label>
+                                    <input type="text" class="form-control" id="eu-em-phone"
+                                        style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);">
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Emergency Contact Relation</label>
+                                <input type="text" class="form-control" id="eu-em-relation"
+                                    style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);">
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Insurance Provider</label>
+                                    <input type="text" class="form-control" id="eu-ins-provider"
+                                        style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Insurance Number</label>
+                                    <input type="text" class="form-control" id="eu-ins-number"
+                                        style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);">
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Additional Notes</label>
+                                <textarea class="form-control" id="eu-notes" rows="2"
+                                    style="background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color);"></textarea>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer" style="border-top:1px solid var(--border-color);">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary"
+                        style="background:linear-gradient(135deg,#0288D1,#00BCD4); border:none;"
+                        onclick="submitEditUser()">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Manage Schedule Modal -->
+    <div class="modal fade" id="manageScheduleModal" tabindex="-1" aria-hidden="true" style="z-index: 1055;">
+        <div class="modal-dialog">
+            <div class="modal-content" style="background:var(--card-bg); color:var(--text-primary);">
+                <div class="modal-header" style="border-bottom:1px solid var(--border-color);">
+                    <h5 class="modal-title" style="color:#00BCD4;"><i class="fas fa-calendar-alt"></i> Manage Schedule
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
+                        style="filter: invert(var(--invert-icon, 0));"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="ms-doctor-id">
+                    <div id="schedule-container">
+                        <!-- populated via js -->
+                    </div>
+                </div>
+                <div class="modal-footer" style="border-top:1px solid var(--border-color);">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary"
+                        style="background:linear-gradient(135deg,#0288D1,#00BCD4); border:none;"
+                        onclick="submitManageSchedule()">Save Schedule</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@23.0.12/build/js/intlTelInput.min.js"></script>
+    <script>
+        const API = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' ? 'http://localhost:5000/api' : 'https://el-mostawsaf-backend.vercel.app/api';
+
+        // Override standard alert with beautiful SweetAlert2 toast
+        window.alert = function(msg) {
+            Swal.fire({
+                text: msg,
+                icon: msg.toLowerCase().includes('success') ? 'success' : (msg.toLowerCase().includes('error') || msg.toLowerCase().includes('fail') || msg.toLowerCase().includes('invalid')) ? 'error' : 'info',
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 3000,
+                timerProgressBar: true,
+                background: document.body.getAttribute('data-theme') === 'dark' ? '#1e293b' : '#ffffff',
+                color: document.body.getAttribute('data-theme') === 'dark' ? '#f8fafc' : '#333333'
+            });
+        };
+
+        const TOKEN = localStorage.getItem('admin_token');
+
+        // Global fetch override to handle 401/403
+        const originalFetch = window.fetch;
+        window.fetch = async function() {
+            const res = await originalFetch.apply(this, arguments);
+            if (res.status === 401 || res.status === 403) {
+                if (typeof adminLogout === 'function') {
+                    adminLogout();
+                } else {
+                    localStorage.removeItem('admin_token');
+                    localStorage.removeItem('admin_user');
+                    window.location.href = 'admin-login.html';
+                }
+            }
+            return res;
+        };
+
+        let allUsers = [];
+        let allSpecs = [];
+        let currentTab = 'all';
+
+        let currentOffset = 0;
+
+        function loadMoreUsers() {
+            currentOffset += 15;
+            loadUsers(currentTab === 'deleted', false);
+        }
+
+        let cdPhoneIti, cpPhoneIti, euPhoneIti, caPhoneIti;
+        let cpEmPhoneIti, euEmPhoneIti;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const itiConfig = {
+                initialCountry: "eg",
+                separateDialCode: true,
+                utilsScript: "https://cdn.jsdelivr.net/npm/intl-tel-input@23.0.12/build/js/utils.js",
+            };
+            cdPhoneIti = window.intlTelInput(document.querySelector("#cd-phone"), itiConfig);
+            cpPhoneIti = window.intlTelInput(document.querySelector("#cp-phone"), itiConfig);
+            euPhoneIti = window.intlTelInput(document.querySelector("#eu-phone"), itiConfig);
+            caPhoneIti = window.intlTelInput(document.querySelector("#ca-phone"), itiConfig);
+            cpEmPhoneIti = window.intlTelInput(document.querySelector("#cp-em-phone"), itiConfig);
+            euEmPhoneIti = window.intlTelInput(document.querySelector("#eu-em-phone"), itiConfig);
+
+            // Add real-time visual validation
+            function setupPhoneValidation(inputEl, itiInstance) {
+                const validate = () => {
+                    if (inputEl.value.trim()) {
+                        if (!itiInstance.isValidNumber()) {
+                            inputEl.style.border = '2px solid #ef4444'; // Red for invalid
+                            inputEl.style.boxShadow = '0 0 0 0.2rem rgba(239,68,68,0.25)';
+                        } else {
+                            inputEl.style.border = '2px solid #10b981'; // Green for valid
+                            inputEl.style.boxShadow = 'none';
+                        }
+                    } else {
+                        inputEl.style.border = '1px solid var(--border-color)';
+                        inputEl.style.boxShadow = 'none';
+                    }
+                };
+                inputEl.addEventListener('blur', validate);
+                inputEl.addEventListener('keyup', validate);
+                inputEl.addEventListener('countrychange', validate);
+            }
+
+            setupPhoneValidation(document.querySelector("#cd-phone"), cdPhoneIti);
+            setupPhoneValidation(document.querySelector("#cp-phone"), cpPhoneIti);
+            setupPhoneValidation(document.querySelector("#eu-phone"), euPhoneIti);
+            setupPhoneValidation(document.querySelector("#ca-phone"), caPhoneIti);
+            setupPhoneValidation(document.querySelector("#cp-em-phone"), cpEmPhoneIti);
+            setupPhoneValidation(document.querySelector("#eu-em-phone"), euEmPhoneIti);
+        });
+
+        async function fileToBase64(file) {
+            if (file.name.toLowerCase().endsWith('.heic') || file.type === 'image/heic') {
+                if (typeof heic2any !== 'undefined') {
+                    try {
+                        const convertedBlob = await heic2any({
+                            blob: file,
+                            toType: "image/jpeg",
+                            quality: 0.7
+                        });
+                        const blobToUse = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob;
+                        file = new File([blobToUse], file.name.replace(/\.heic$/i, '.jpg'), { type: 'image/jpeg' });
+                    } catch (e) {
+                        console.error("HEIC conversion failed", e);
+                    }
+                }
+            }
+            // Compress to fit under 2MB
+            return compressImageFile(file, 2 * 1024 * 1024);
+        }
+
+        function compressImageFile(file, maxBytes) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                const url = URL.createObjectURL(file);
+
+                img.onload = () => {
+                    URL.revokeObjectURL(url);
+
+                    let { width, height } = img;
+                    const MAX_DIMENSION = 1600;
+                    if (width > MAX_DIMENSION || height > MAX_DIMENSION) {
+                        const ratio = Math.min(MAX_DIMENSION / width, MAX_DIMENSION / height);
+                        width = Math.round(width * ratio);
+                        height = Math.round(height * ratio);
+                    }
+
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    const qualities = [0.92, 0.85, 0.78, 0.7, 0.6, 0.5];
+                    let scaleFactor = 1;
+
+                    for (let attempt = 0; attempt < 12; attempt++) {
+                        const w = Math.round(width * scaleFactor);
+                        const h = Math.round(height * scaleFactor);
+                        canvas.width = w;
+                        canvas.height = h;
+                        ctx.clearRect(0, 0, w, h);
+                        ctx.drawImage(img, 0, 0, w, h);
+
+                        const quality = qualities[Math.min(attempt, qualities.length - 1)];
+                        const dataUrl = canvas.toDataURL('image/jpeg', quality);
+
+                        const base64Length = dataUrl.length - dataUrl.indexOf(',') - 1;
+                        const byteSize = Math.ceil(base64Length * 3 / 4);
+
+                        if (byteSize <= maxBytes) {
+                            resolve(dataUrl);
+                            return;
+                        }
+
+                        if (attempt >= qualities.length - 1) {
+                            scaleFactor *= 0.75;
+                        }
+                    }
+
+                    resolve(canvas.toDataURL('image/jpeg', 0.4));
+                };
+
+                img.onerror = () => {
+                    URL.revokeObjectURL(url);
+                    // Fallback: just read as-is
+                    const reader = new FileReader();
+                    reader.readAsDataURL(file);
+                    reader.onload = () => resolve(reader.result);
+                    reader.onerror = error => reject(error);
+                };
+
+                img.src = url;
+            });
+        }
+
+        // Auto-capitalize words as user types (works on all browsers including desktop)
+        function applyWordCapitalize(inputEl) {
+            inputEl.addEventListener('input', function () {
+                const start = this.selectionStart;
+                const end = this.selectionEnd;
+                this.value = this.value.replace(/\b\w/g, c => c.toUpperCase());
+                this.setSelectionRange(start, end);
+            });
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            ['cd-fullname', 'ca-fullname', 'cp-fullname', 'eu-fullname'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) applyWordCapitalize(el);
+            });
+        });
+
+        // --- Tag Logic for Medical Profile ---
+        let cpTagsState = { chronic: [], allergies: [], meds: [] };
+        let euTagsState = { chronic: [], allergies: [], meds: [] };
+
+        function renderAdminTagInput(prefix, stateKey) {
+            const stateObj = prefix === 'cp' ? cpTagsState : euTagsState;
+            const containerId = `${prefix}-tags-${stateKey}`;
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            let html = '';
+            stateObj[stateKey].forEach((tag, index) => {
+                html += `
+                    <div class="tag-chip">
+                        ${tag}
+                        <span class="tag-close" onclick="removeAdminTag('${prefix}', '${stateKey}', ${index})">&times;</span>
+                    </div>
+                `;
+            });
+            html += `<input type="text" class="tag-input-field" placeholder="${stateObj[stateKey].length === 0 ? 'Type and press enter...' : 'Add more...'}" onkeypress="handleAdminTagInput(event, '${prefix}', '${stateKey}')">`;
+            container.innerHTML = html;
+        }
+
+        function handleAdminTagInput(e, prefix, stateKey) {
+            if (e.key === 'Enter' || e.key === ',') {
+                e.preventDefault();
+                const input = e.target;
+                const val = input.value.trim().replace(/^,|,$/g, '');
+                const stateObj = prefix === 'cp' ? cpTagsState : euTagsState;
+                if (val && !stateObj[stateKey].includes(val)) {
+                    stateObj[stateKey].push(val);
+                    renderAdminTagInput(prefix, stateKey);
+                }
+                input.value = '';
+            }
+        }
+
+        function removeAdminTag(prefix, stateKey, index) {
+            const stateObj = prefix === 'cp' ? cpTagsState : euTagsState;
+            stateObj[stateKey].splice(index, 1);
+            renderAdminTagInput(prefix, stateKey);
+        }
+
+        function adminLogout() { localStorage.removeItem('admin_token'); localStorage.removeItem('admin_user'); window.location.href = 'admin-login.html'; }
+
+        function toggleTheme() {
+            const body = document.body; const icon = document.getElementById('theme-icon');
+            if (body.getAttribute('data-theme') === 'dark') { body.removeAttribute('data-theme'); icon.className = 'fas fa-moon'; localStorage.setItem('theme', 'light'); }
+            else { body.setAttribute('data-theme', 'dark'); icon.className = 'fas fa-sun'; localStorage.setItem('theme', 'dark'); }
+        }
+
+        async function apiFetch(endpoint) {
+            const res = await fetch(`${API}${endpoint}`, {
+                headers: { 'Authorization': `Bearer ${TOKEN}`, 'Content-Type': 'application/json' }
+            });
+            return res.json();
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab-btn').forEach((b, i) => {
+                b.classList.toggle('active', ['all', 'doctor', 'patient', 'admin', 'deleted'][i] === tab);
+            });
+            loadUsers(tab === 'deleted');
+        }
+
+        function filterUsers() {
+            loadUsers(currentTab === 'deleted', true);
+        }
+
+        function renderTable(data) {
+            const tbody = document.getElementById('users-tbody');
+            if (!data.length) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--text-secondary);">No users found</td></tr>';
+                return;
+            }
+            tbody.innerHTML = data.map((u, i) => `
+            <tr onclick="openUserDetails('${u.id}')" style="cursor: pointer;">
+                <td style="padding-left:1.25rem; padding-right:1.5rem;">
+                    <div style="display:flex;align-items:center;gap:0.6rem;">
+                        <div class="patient-avatar" style="width:36px;height:36px;font-size:0.9rem; flex-shrink:0; overflow:hidden;">
+                            ${u.profile_photo ? `<img src="${u.profile_photo}" style="width:100%;height:100%;object-fit:cover;">` : u.initial}
+                        </div>
+                        <div style="min-width: 0;">
+                            <div style="font-weight:600; max-width:100px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${u.name}">${u.name}</div>
+                            <div style="font-size:0.78rem;color:var(--text-secondary);">${u.joined}</div>
+                        </div>
+                    </div>
+                </td>
+                <td><span class="role-badge role-${u.role}">${u.role}</span></td>
+                <td>${u.phone || '—'}</td>
+                <td style="max-width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:0.8rem;" title="${u.email || ''}">${u.email || '—'}</td>
+                <td>${u.specialization || '—'}</td>
+                <td>
+                    <span class="badge-status ${u.is_active ? 'badge-stable' : 'badge-critical'}">
+                        ${u.is_active ? 'Active' : 'Inactive'}
+                    </span>
+                </td>
+                <td>
+                    <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:nowrap; white-space:nowrap;">
+                        ${currentTab === 'deleted' ? `
+                        <button class="btn-sm-action"
+                            onclick="event.stopPropagation(); adminRestoreUser('${u.id}')" style="background:#10B981;color:white;border:none;padding:0.3rem 0.6rem;border-radius:6px;cursor:pointer;font-size:0.78rem;" title="Restore User">
+                            <i class="fas fa-undo"></i> Restore
+                        </button>
+                        ` : `
+                        <button class="btn-sm-action"
+                            onclick="event.stopPropagation(); openEditUserModal('${u.id}')" style="background:#0288D1;color:white;border:none;padding:0.3rem 0.6rem;border-radius:6px;cursor:pointer;font-size:0.78rem;" title="Edit User">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                        <button class="btn-sm-action ${u.is_active ? 'btn-cancel' : 'btn-complete'}"
+                            onclick="event.stopPropagation(); toggleUserActive('${u.id}', ${u.is_active})" style="border:none;padding:0.3rem 0.6rem;border-radius:6px;cursor:pointer;font-size:0.78rem;">
+                            ${u.is_active ? 'Deactivate' : 'Activate'}
+                        </button>
+                        <button class="btn-sm-action"
+                            onclick="event.stopPropagation(); adminDeleteUser('${u.id}')" style="background:var(--danger-red, #dc3545);color:white;border:none;padding:0.3rem 0.6rem;border-radius:6px;cursor:pointer;font-size:0.78rem;" title="Delete User">
+                            Delete
+                        </button>
+                        ${u.role === 'doctor' ? `
+                        <button class="btn-sm-action" style="background:#f3f4f6;color:#374151;border:1px solid #d1d5db;padding:0.3rem 0.6rem;border-radius:6px;cursor:pointer;font-size:0.78rem;" onclick="event.stopPropagation(); openManageSchedule('${u.id}', '${u.name}')">
+                            <i class="fas fa-clock"></i> Schedule
+                        </button>
+                        ` : ''}
+                        `}
+                    </div>
+                </td>
+            </tr>
+        `).join('');
+        }
+
+        function toggleUserActive(userId, currentStatus) {
+            Swal.fire({
+                title: currentStatus ? 'Deactivate User?' : 'Activate User?',
+                text: `Are you sure you want to ${currentStatus ? 'deactivate' : 'activate'} this user?`,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: currentStatus ? '#f59e0b' : '#10B981',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Yes, do it!',
+                background: document.body.getAttribute('data-theme') === 'dark' ? '#1e293b' : '#ffffff',
+                color: document.body.getAttribute('data-theme') === 'dark' ? '#f8fafc' : '#333333'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    fetch(`${API}/admin/users/${userId}/toggle`, {
+                        method: 'PATCH',
+                        headers: { 'Authorization': `Bearer ${TOKEN}` }
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.success) {
+                            loadUsers(currentTab === 'deleted');
+                        } else {
+                            alert(data.message || 'Error updating user');
+                        }
+                    })
+                    .catch(err => alert('Network error'));
+                }
+            });
+        }
+
+        let restoreIti = null;
+
+        function adminRestoreUser(userId) {
+            const isDark = document.body.getAttribute('data-theme') === 'dark';
+            const inputBg = isDark ? 'rgba(0, 0, 0, 0.2)' : '#ffffff';
+            const inputBorder = isDark ? 'rgba(255, 255, 255, 0.1)' : 'var(--border-color)';
+            const inputColor = isDark ? '#f8fafc' : '#0f172a';
+            const placeholderColor = isDark ? 'rgba(255, 255, 255, 0.4)' : 'rgba(0, 0, 0, 0.4)';
+            const inputStyle = `color: ${inputColor}; background: ${inputBg}; border: 1px solid ${inputBorder}; outline: none;`;
+
+            Swal.fire({
+                title: 'Restore User Account',
+                html: `
+                    <style>
+                        .swal-custom-placeholder::placeholder {
+                            color: ${placeholderColor} !important;
+                            opacity: 1 !important;
+                        }
+                    </style>
+                    <div style="text-align: left; font-size: 0.9rem;">
+                        <p style="margin-bottom: 1rem; color: var(--text-secondary);">Please provide the user's details to restore their account securely.</p>
+                        <div class="form-group mb-3">
+                            <label class="form-label" style="color: var(--text-primary);">Full Name</label>
+                            <input type="text" id="swal-restore-name" class="form-control swal-custom-placeholder" placeholder="John Doe" oninput="this.value = this.value.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')" style="${inputStyle}">
+                        </div>
+                        <div class="form-group mb-3">
+                            <label class="form-label" style="color: var(--text-primary);">Email Address</label>
+                            <input type="email" id="swal-restore-email" class="form-control swal-custom-placeholder" placeholder="john@example.com" style="${inputStyle}">
+                        </div>
+                        <div class="form-group mb-3" style="display:flex; flex-direction:column;">
+                            <label class="form-label" style="color: var(--text-primary);">Phone Number</label>
+                            <input type="tel" id="swal-restore-phone" class="form-control swal-custom-placeholder" placeholder="+1234567890" style="width:100%; ${inputStyle}">
+                        </div>
+                        <div class="form-group mb-3">
+                            <label class="form-label" style="color: var(--text-primary);">New Password</label>
+                            <input type="password" id="swal-restore-password" class="form-control swal-custom-placeholder" placeholder="Minimum 8 characters" style="${inputStyle}">
+                        </div>
+                    </div>
+                `,
+                showCancelButton: true,
+                confirmButtonColor: '#10B981',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Restore Account',
+                background: document.body.getAttribute('data-theme') === 'dark' ? '#1e293b' : '#ffffff',
+                color: document.body.getAttribute('data-theme') === 'dark' ? '#f8fafc' : '#333333',
+                didOpen: () => {
+                    const phoneInput = document.getElementById('swal-restore-phone');
+                    restoreIti = window.intlTelInput(phoneInput, {
+                        initialCountry: "eg",
+                        preferredCountries: ["eg", "sa", "ae", "jo"],
+                        utilsScript: "https://cdn.jsdelivr.net/npm/intl-tel-input@23.0.12/build/js/utils.js",
+                        formatOnDisplay: true,
+                    });
+                },
+                willClose: () => {
+                    if (restoreIti) {
+                        restoreIti.destroy();
+                        restoreIti = null;
+                    }
+                },
+                preConfirm: () => {
+                    const full_name = document.getElementById('swal-restore-name').value.trim();
+                    const email = document.getElementById('swal-restore-email').value.trim();
+                    const password = document.getElementById('swal-restore-password').value;
+
+                    if (!full_name || !email || !password) {
+                        Swal.showValidationMessage('Please fill out all fields.');
+                        return false;
+                    }
+                    
+                    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                        Swal.showValidationMessage('Please enter a valid email address.');
+                        return false;
+                    }
+
+                    if (!restoreIti || !restoreIti.isValidNumber()) {
+                        Swal.showValidationMessage('Please enter a valid phone number for the selected country.');
+                        return false;
+                    }
+                    
+                    const phone = restoreIti.getNumber();
+
+                    if (password.length < 8) {
+                        Swal.showValidationMessage('Password must be at least 8 characters.');
+                        return false;
+                    }
+                    
+                    return { full_name, email, phone, password };
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    fetch(`${API}/admin/users/${userId}/restore`, {
+                        method: 'PATCH',
+                        headers: { 
+                            'Authorization': `Bearer ${TOKEN}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(result.value)
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.success) {
+                            loadUsers(true);
+                        } else {
+                            alert(data.message || 'Failed to restore user');
+                        }
+                    })
+                    .catch(err => alert('Network error'));
+                }
+            });
+        }
+
+        function adminDeleteUser(userId) {
+            Swal.fire({
+                title: 'Delete User?',
+                text: 'Are you sure you want to delete this user? Their account details will be scrambled and soft-deleted.',
+                icon: 'error',
+                showCancelButton: true,
+                confirmButtonColor: '#dc3545',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Yes, delete it!',
+                background: document.body.getAttribute('data-theme') === 'dark' ? '#1e293b' : '#ffffff',
+                color: document.body.getAttribute('data-theme') === 'dark' ? '#f8fafc' : '#333333'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    fetch(`${API}/admin/users/${userId}`, {
+                        method: 'DELETE',
+                        headers: { 'Authorization': `Bearer ${TOKEN}` }
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.success) {
+                            loadUsers(false);
+                        } else {
+                            alert(data.message || 'Error deleting user');
+                        }
+                    })
+                    .catch(err => alert('Network error'));
+                }
+            });
+        }
+
+        let createDoctorModalInstance;
+        async function openCreateDoctorModal() {
+            if (!createDoctorModalInstance) {
+                createDoctorModalInstance = new bootstrap.Modal(document.getElementById('createDoctorModal'));
+            }
+            document.getElementById('createDoctorForm').reset();
+
+            if (allSpecs.length === 0) {
+                try {
+                    const specsRes = await apiFetch('/doctors/specializations');
+                    allSpecs = specsRes.data || [];
+                } catch (e) {
+                    console.error('Failed to load specializations', e);
+                }
+            }
+
+            const specSelect = document.getElementById('cd-specialization');
+            specSelect.innerHTML = '<option value="">Select Specialization</option>';
+            allSpecs.forEach(spec => {
+                const opt = document.createElement('option');
+                opt.value = spec.id;
+                opt.textContent = spec.name;
+                specSelect.appendChild(opt);
+            });
+
+            createDoctorModalInstance.show();
+        }
+
+
+        async function submitCreateDoctor() {
+            const fullname = document.getElementById('cd-fullname').value;
+            const email = document.getElementById('cd-email').value;
+            const phone = cdPhoneIti.getNumber();
+
+            if (!cdPhoneIti.isValidNumber()) {
+                alert('Please enter a valid phone number for the selected country.');
+                return;
+            }
+
+            const password = document.getElementById('cd-password').value;
+            const dob = getDateFromSplit('cd-dob');
+            const specId = document.getElementById('cd-specialization').value;
+            const careerStart = getDateFromSplit('cd-csd');
+            const fee = document.getElementById('cd-fee').value;
+            const photoInput = document.getElementById('cd-photo');
+
+            if (!fullname || !email || !phone || !password || !specId) {
+                alert('Please fill all required fields.');
+                return;
+            }
+
+            let profilePhotoBase64 = null;
+            if (photoInput.files.length > 0) {
+                try {
+                    profilePhotoBase64 = await fileToBase64(photoInput.files[0]);
+                } catch (e) {
+                    alert('Failed to read image file');
+                    return;
+                }
+            }
+
+            try {
+                const res = await fetch(`${API}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        full_name: fullname,
+                        email: email,
+                        phone: phone,
+                        password: password,
+                        role: 'doctor',
+                        specialization_id: specId,
+                        career_start_date: careerStart || null,
+                        consultation_fee: parseFloat(fee) || 0,
+                        profile_photo: profilePhotoBase64
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    const newUserId = data.data.user.id;
+                    if (dob) {
+                        await fetch(`${API}/admin/users/${newUserId}`, {
+                            method: 'PUT',
+                            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${TOKEN}` },
+                            body: JSON.stringify({ date_of_birth: dob })
+                        });
+                    }
+
+                    alert('Doctor created successfully!');
+                    createDoctorModalInstance.hide();
+                    loadUsers();
+                } else {
+                    alert(data.message || 'Error creating doctor');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Network error');
+            }
+        }
+
+        let createAdminModalInstance;
+        function openCreateAdminModal() {
+            if (!createAdminModalInstance) {
+                createAdminModalInstance = new bootstrap.Modal(document.getElementById('createAdminModal'));
+            }
+            document.getElementById('createAdminForm').reset();
+            createAdminModalInstance.show();
+        }
+
+        async function submitCreateAdmin() {
+            const fullname = document.getElementById('ca-fullname').value;
+            const email = document.getElementById('ca-email').value;
+            const phone = caPhoneIti.getNumber();
+            const password = document.getElementById('ca-password').value;
+
+            if (!fullname || !email || !phone || !password) {
+                alert('Please fill all required fields.');
+                return;
+            }
+
+            if (!caPhoneIti.isValidNumber()) {
+                alert('Please enter a valid phone number for the selected country.');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        full_name: fullname,
+                        email: email,
+                        phone: phone,
+                        password: password,
+                        role: 'admin'
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    alert('Admin created successfully!');
+                    createAdminModalInstance.hide();
+                    loadUsers();
+                } else {
+                    alert(data.message || 'Error creating admin');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Network error');
+            }
+        }
+
+        let createPatientModalInstance;
+        function openCreatePatientModal() {
+            if (!createPatientModalInstance) {
+                createPatientModalInstance = new bootstrap.Modal(document.getElementById('createPatientModal'));
+            }
+            document.getElementById('createPatientForm').reset();
+
+            // Reset Tags
+            cpTagsState = { chronic: [], allergies: [], meds: [] };
+            renderAdminTagInput('cp', 'chronic');
+            renderAdminTagInput('cp', 'allergies');
+            renderAdminTagInput('cp', 'meds');
+
+            createPatientModalInstance.show();
+        }
+
+        async function submitCreatePatient() {
+            const fullname = document.getElementById('cp-fullname').value;
+            const email = document.getElementById('cp-email').value;
+            const phone = cpPhoneIti.getNumber();
+
+            if (!cpPhoneIti.isValidNumber()) {
+                alert('Please enter a valid phone number for the selected country.');
+                return;
+            }
+
+            const password = document.getElementById('cp-password').value;
+            const photoInput = document.getElementById('cp-photo');
+
+            if (!fullname || !phone || !password) {
+                alert('Please fill all required fields.');
+                return;
+            }
+
+            let profilePhotoBase64 = null;
+            if (photoInput.files.length > 0) {
+                try {
+                    profilePhotoBase64 = await fileToBase64(photoInput.files[0]);
+                } catch (e) {
+                    alert('Failed to read image file');
+                    return;
+                }
+            }
+
+            try {
+                const res = await fetch(`${API}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        full_name: fullname,
+                        email: email,
+                        phone: phone,
+                        password: password,
+                        role: 'patient',
+                        profile_photo: profilePhotoBase64
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    const newUserId = data.data.user.id;
+
+                    const patData = {
+                        date_of_birth: getDateFromSplit('cp-dob') || null,
+                        gender: document.getElementById('cp-gender').value || null,
+                        height: parseFloat(document.getElementById('cp-height').value) || null,
+                        weight: parseFloat(document.getElementById('cp-weight').value) || null,
+                        blood_type: document.getElementById('cp-blood').value || null,
+                        occupation: document.getElementById('cp-occupation').value || null,
+                        marital_status: document.getElementById('cp-marital').value || null,
+                        chronic_diseases: cpTagsState.chronic,
+                        allergies: cpTagsState.allergies,
+                        current_medications: cpTagsState.meds,
+                        emergency_contact_name: document.getElementById('cp-em-name').value || null,
+                        emergency_contact_phone: cpEmPhoneIti.getNumber() || null,
+                        emergency_contact_relation: document.getElementById('cp-em-relation').value || null,
+                        insurance_provider: document.getElementById('cp-ins-provider').value || null,
+                        insurance_number: document.getElementById('cp-ins-number').value || null,
+                        notes: document.getElementById('cp-notes').value || null,
+                    };
+
+                    // Only update history if at least one field is filled
+                    const hasHistoryData = Object.values(patData).some(v => v !== null && (Array.isArray(v) ? v.length > 0 : true));
+
+                    if (hasHistoryData) {
+                        await fetch(`${API}/patients/${newUserId}/history`, {
+                            method: 'PUT',
+                            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${TOKEN}` },
+                            body: JSON.stringify(patData)
+                        });
+                    }
+
+                    alert('Patient created successfully!');
+                    createPatientModalInstance.hide();
+                    loadUsers();
+                } else {
+                    alert(data.message || 'Error creating patient');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Network error');
+            }
+        }
+
+        let editUserModalInstance;
+        function openEditUserModal(userId) {
+            const user = allUsers.find(u => u.id === userId);
+            if (!user) return;
+            if (!editUserModalInstance) {
+                editUserModalInstance = new bootstrap.Modal(document.getElementById('editUserModal'));
+            }
+
+            document.getElementById('eu-id').value = user.id;
+            document.getElementById('eu-role').value = user.role;
+            document.getElementById('eu-fullname').value = user.name || '';
+            document.getElementById('eu-email').value = user.email || '';
+            euPhoneIti.setNumber(user.phone || '');
+            document.getElementById('eu-password').value = ''; // always clear password field
+
+            const docFields = document.getElementById('eu-doctor-fields');
+            const patFields = document.getElementById('eu-patient-fields');
+
+            docFields.style.display = 'none';
+            patFields.style.display = 'none';
+
+            if (user.role === 'doctor') {
+                docFields.style.display = 'block';
+                const specSelect = document.getElementById('eu-specialization');
+                specSelect.innerHTML = '<option value="">Select Specialization</option>';
+                allSpecs.forEach(spec => {
+                    const opt = document.createElement('option');
+                    opt.value = spec.id;
+                    opt.textContent = spec.name;
+                    if (user.specialization === spec.name) opt.selected = true;
+                    specSelect.appendChild(opt);
+                });
+
+                fetch(`${API}/doctors/${user.id}`, { headers: { 'Authorization': `Bearer ${TOKEN}` } })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.success) {
+                            if (data.data.career_start_date) {
+                                setSplitDate('eu-csd', data.data.career_start_date);
+                            } else {
+                                setSplitDate('eu-csd', '');
+                            }
+                            document.getElementById('eu-fee').value = data.data.consultation_fee || 0;
+                        }
+                    });
+            } else if (user.role === 'patient') {
+                patFields.style.display = 'block';
+                // Reset fields
+                ['eu-gender', 'eu-height', 'eu-weight', 'eu-blood', 'eu-occupation', 'eu-marital', 'eu-em-name', 'eu-em-phone', 'eu-em-relation', 'eu-ins-provider', 'eu-ins-number', 'eu-notes'].forEach(id => {
+                    document.getElementById(id).value = '';
+                });
+                setSplitDate('eu-dob', '');
+
+                euTagsState = { chronic: [], allergies: [], meds: [] };
+                renderAdminTagInput('eu', 'chronic');
+                renderAdminTagInput('eu', 'allergies');
+                renderAdminTagInput('eu', 'meds');
+
+                fetch(`${API}/patients/${user.id}`, { headers: { 'Authorization': `Bearer ${TOKEN}` } })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.success && data.data) {
+                            if (data.data.date_of_birth) {
+                                setSplitDate('eu-dob', data.data.date_of_birth);
+                            }
+                        }
+                    });
+
+                fetch(`${API}/patients/${user.id}/history`, { headers: { 'Authorization': `Bearer ${TOKEN}` } })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.success && data.data) {
+                            const d = data.data;
+                            document.getElementById('eu-gender').value = d.gender || '';
+                            document.getElementById('eu-height').value = d.height || '';
+                            document.getElementById('eu-weight').value = d.weight || '';
+                            document.getElementById('eu-blood').value = d.blood_type || '';
+                            document.getElementById('eu-occupation').value = d.occupation || '';
+                            document.getElementById('eu-marital').value = d.marital_status || '';
+
+                            euTagsState.chronic = d.chronic_diseases || [];
+                            euTagsState.allergies = d.allergies || [];
+                            euTagsState.meds = d.current_medications || [];
+                            renderAdminTagInput('eu', 'chronic');
+                            renderAdminTagInput('eu', 'allergies');
+                            renderAdminTagInput('eu', 'meds');
+
+                            document.getElementById('eu-em-name').value = d.emergency_contact_name || '';
+                            euEmPhoneIti.setNumber(d.emergency_contact_phone || '');
+                            document.getElementById('eu-em-relation').value = d.emergency_contact_relation || '';
+                            document.getElementById('eu-ins-provider').value = d.insurance_provider || '';
+                            document.getElementById('eu-ins-number').value = d.insurance_number || '';
+                            document.getElementById('eu-notes').value = d.notes || '';
+                        }
+                    });
+            }
+            editUserModalInstance.show();
+        }
+
+        async function submitEditUser() {
+            const userId = document.getElementById('eu-id').value;
+            const role = document.getElementById('eu-role').value;
+            const photoInput = document.getElementById('eu-photo');
+            const data = {
+                full_name: document.getElementById('eu-fullname').value,
+                email: document.getElementById('eu-email').value,
+                phone: euPhoneIti.getNumber(),
+            };
+
+            if (data.phone && !euPhoneIti.isValidNumber()) {
+                alert('Please enter a valid phone number for the selected country.');
+                return;
+            }
+
+            if (photoInput.files.length > 0) {
+                try {
+                    data.profile_photo = await fileToBase64(photoInput.files[0]);
+                } catch (e) {
+                    alert('Failed to read image file');
+                    return;
+                }
+            }
+
+            if (role === 'doctor') {
+                data.specialization_id = document.getElementById('eu-specialization').value;
+                data.career_start_date = getDateFromSplit('eu-csd') || null;
+                data.consultation_fee = parseFloat(document.getElementById('eu-fee').value) || 0;
+            }
+
+            const newPassword = document.getElementById('eu-password').value.trim();
+            if (newPassword) {
+                if (newPassword.length < 8) {
+                    alert('Password must be at least 8 characters.');
+                    return;
+                }
+                data.new_password = newPassword;
+            }
+
+            try {
+                const res = await fetch(`${API}/admin/users/${userId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${TOKEN}` },
+                    body: JSON.stringify(data)
+                });
+                const result = await res.json();
+
+                if (role === 'patient') {
+                    const patData = {
+                        date_of_birth: getDateFromSplit('eu-dob') || null,
+                        gender: document.getElementById('eu-gender').value || null,
+                        height: parseFloat(document.getElementById('eu-height').value) || null,
+                        weight: parseFloat(document.getElementById('eu-weight').value) || null,
+                        blood_type: document.getElementById('eu-blood').value || null,
+                        occupation: document.getElementById('eu-occupation').value || null,
+                        marital_status: document.getElementById('eu-marital').value || null,
+                        chronic_diseases: euTagsState.chronic,
+                        allergies: euTagsState.allergies,
+                        current_medications: euTagsState.meds,
+                        emergency_contact_name: document.getElementById('eu-em-name').value || null,
+                        emergency_contact_phone: euEmPhoneIti.getNumber() || null,
+                        emergency_contact_relation: document.getElementById('eu-em-relation').value || null,
+                        insurance_provider: document.getElementById('eu-ins-provider').value || null,
+                        insurance_number: document.getElementById('eu-ins-number').value || null,
+                        notes: document.getElementById('eu-notes').value || null,
+                    };
+
+                    await fetch(`${API}/patients/${userId}/history`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${TOKEN}` },
+                        body: JSON.stringify(patData)
+                    });
+                }
+
+                if (result.success) {
+                    alert('User updated successfully!');
+                    editUserModalInstance.hide();
+                    loadUsers();
+                } else {
+                    alert(result.message || 'Error updating user');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Network error');
+            }
+        }
+
+        let manageScheduleModalInstance;
+        const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+        async function openManageSchedule(doctorId, doctorName) {
+            if (!manageScheduleModalInstance) {
+                manageScheduleModalInstance = new bootstrap.Modal(document.getElementById('manageScheduleModal'));
+            }
+            document.getElementById('ms-doctor-id').value = doctorId;
+            const container = document.getElementById('schedule-container');
+            container.innerHTML = '<div style="text-align:center"><i class="fas fa-spinner fa-spin"></i> Loading...</div>';
+
+            manageScheduleModalInstance.show();
+
+            try {
+                const res = await fetch(`${API}/doctors/${doctorId}`, {
+                    headers: { 'Authorization': `Bearer ${TOKEN}` }
+                });
+                const data = await res.json();
+
+                let existingSchedule = [];
+                if (data.success && data.data.available_days) {
+                    existingSchedule = data.data.available_days;
+                }
+
+                let html = `<p>Set availability for <strong>${doctorName}</strong></p>`;
+
+                daysOfWeek.forEach((dayName, idx) => {
+                    const existing = existingSchedule.find(s => s.day === idx);
+                    const isChecked = !!existing;
+                    const start = existing ? existing.start : '09:00:00';
+                    const end = existing ? existing.end : '17:00:00';
+
+                    html += `
+                    <div class="schedule-row">
+                        <input type="checkbox" id="day-${idx}" ${isChecked ? 'checked' : ''} class="form-check-input" style="background-color:var(--bg-primary); border-color:var(--border-color);">
+                        <label for="day-${idx}">${dayName}</label>
+                        <input type="time" id="start-${idx}" value="${start}" class="form-control" style="width:120px; background:var(--bg-primary); color:var(--text-primary); border-color:var(--border-color);" ${!isChecked ? 'disabled' : ''}>
+                        <span style="color:var(--text-secondary)">to</span>
+                        <input type="time" id="end-${idx}" value="${end}" class="form-control" style="width:120px; background:var(--bg-primary); color:var(--text-primary); border-color:var(--border-color);" ${!isChecked ? 'disabled' : ''}>
+                    </div>
+                `;
+                });
+                container.innerHTML = html;
+
+                daysOfWeek.forEach((_, idx) => {
+                    const cb = document.getElementById(`day-${idx}`);
+                    cb.addEventListener('change', (e) => {
+                        document.getElementById(`start-${idx}`).disabled = !e.target.checked;
+                        document.getElementById(`end-${idx}`).disabled = !e.target.checked;
+                    });
+                });
+
+            } catch (err) {
+                container.innerHTML = '<div style="color:red">Error loading schedule</div>';
+            }
+        }
+
+        async function submitManageSchedule() {
+            const doctorId = document.getElementById('ms-doctor-id').value;
+            const schedule = [];
+
+            daysOfWeek.forEach((_, idx) => {
+                const isChecked = document.getElementById(`day-${idx}`).checked;
+                if (isChecked) {
+                    schedule.push({
+                        day_of_week: idx,
+                        start_time: document.getElementById(`start-${idx}`).value,
+                        end_time: document.getElementById(`end-${idx}`).value
+                    });
+                }
+            });
+
+            try {
+                const res = await fetch(`${API}/admin/doctors/${doctorId}/availability`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${TOKEN}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ schedule })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    alert('Schedule saved successfully!');
+                    manageScheduleModalInstance.hide();
+                } else {
+                    alert(data.message || 'Error saving schedule');
+                }
+            } catch (err) {
+                alert('Network error');
+            }
+        }
+
+        async function loadUsers(isDeleted = false, reset = true) {
+            if (reset) {
+                currentOffset = 0;
+                document.getElementById('users-tbody').innerHTML = '<tr><td colspan="7" style="text-align:center;padding:2rem;"><i class="fas fa-spinner fa-spin fa-2x" style="color:var(--accent-color);"></i></td></tr>';
+            }
+            
+            const search = document.getElementById('search-input').value;
+            // Note: specialization filtering on backend is not natively supported yet, so it may not filter perfectly via API if used.
+            let queryParams = `?limit=15&offset=${currentOffset}`;
+            if (isDeleted) queryParams += '&is_deleted=true';
+            if (currentTab !== 'all' && currentTab !== 'deleted') queryParams += `&role=${currentTab}`;
+            if (search) queryParams += `&search=${encodeURIComponent(search)}`;
+            
+            try {
+                const usersRes = await apiFetch(`/admin/users${queryParams}`);
+                const newUsers = usersRes.data || [];
+                
+                if (reset) {
+                    allUsers = newUsers;
+                } else {
+                    allUsers = [...allUsers, ...newUsers];
+                }
+                
+                renderTable(allUsers);
+                
+                const btnContainer = document.getElementById('load-more-container');
+                if (btnContainer) {
+                    if (newUsers.length === 15) {
+                        btnContainer.style.display = 'block';
+                    } else {
+                        btnContainer.style.display = 'none';
+                    }
+                }
+            } catch (err) { console.error(err); }
+        }
+
+        async function fetchInitialData() {
+            try {
+                const [specsRes, statsRes] = await Promise.all([
+                    apiFetch('/doctors/specializations'),
+                    apiFetch('/admin/stats'),
+                ]);
+
+                allSpecs = specsRes.data || [];
+                const stats = statsRes.data;
+
+                document.getElementById('stat-all').textContent = stats.users.total;
+                document.getElementById('stat-docs').textContent = stats.users.doctors;
+                document.getElementById('stat-pats').textContent = stats.users.patients;
+                document.getElementById('stat-specs').textContent = stats.specializations;
+
+                // Populate specialization filter
+                const sel = document.getElementById('filter-spec');
+                if (sel.options.length <= 1) {
+                    allSpecs.forEach(s => {
+                        const opt = document.createElement('option');
+                        opt.value = s.name; opt.textContent = s.name;
+                        sel.appendChild(opt);
+                    });
+                }
+            } catch (error) { console.error(error); }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('theme') === 'dark') { document.body.setAttribute('data-theme', 'dark'); document.getElementById('theme-icon').className = 'fas fa-sun'; }
+
+            const userObj = JSON.parse(localStorage.getItem('admin_user') || '{}');
+            const navNameEl = document.getElementById('nav-admin-name');
+            if (navNameEl) navNameEl.textContent = userObj.name || userObj.full_name || 'Admin';
+
+            fetchInitialData();
+            loadUsers();
+        });
+
+        async function openUserDetails(userId) {
+            const modalEl = document.getElementById('userDetailsModal');
+            const modal = new bootstrap.Modal(modalEl);
+            modal.show();
+
+            document.getElementById('ud-loading').style.display = 'block';
+            document.getElementById('ud-content').style.display = 'none';
+
+            try {
+                const res = await apiFetch(`/admin/users/${userId}/full-profile`);
+                if (res.success === true && res.data) {
+                    populateUserDetails(res.data);
+                    document.getElementById('ud-loading').style.display = 'none';
+                    document.getElementById('ud-content').style.display = 'block';
+                } else {
+                    Swal.fire('Error', res.message || 'Failed to fetch user details', 'error');
+                    modal.hide();
+                }
+            } catch (err) {
+                console.error(err);
+                Swal.fire('Error', 'An error occurred while fetching user details.', 'error');
+                modal.hide();
+            }
+        }
+
+        function populateUserDetails(data) {
+            window.currentProfileData = data;
+            const u = data.personal;
+            document.getElementById('ud-name').textContent = u.full_name;
+            document.getElementById('ud-role-badge').innerHTML = `<span class="role-badge role-${u.role}">${u.role.toUpperCase()}</span>`;
+            document.getElementById('ud-email').textContent = u.email || '—';
+            document.getElementById('ud-phone').textContent = u.phone || '—';
+            const joined = new Date(u.created_at).toLocaleDateString();
+            document.getElementById('ud-joined').textContent = joined;
+            
+            let dobText = '—';
+            if (u.date_of_birth) {
+                const d = new Date(u.date_of_birth);
+                dobText = `${d.toLocaleDateString()} (${u.age || '?'} years old)`;
+            }
+            document.getElementById('ud-dob').textContent = dobText;
+
+            const photoEl = document.getElementById('ud-photo');
+            const fallbackEl = document.getElementById('ud-photo-fallback');
+            if (u.profile_photo) {
+                photoEl.src = u.profile_photo;
+                photoEl.style.display = 'block';
+                fallbackEl.style.display = 'none';
+            } else {
+                photoEl.style.display = 'none';
+                fallbackEl.textContent = u.full_name.charAt(0).toUpperCase();
+                fallbackEl.style.display = 'flex';
+            }
+
+            if (u.role === 'patient') {
+                document.getElementById('ud-patient-section').style.display = 'block';
+                
+                const h = data.history || {};
+                document.getElementById('ud-vitals').textContent = (h.height_cm && h.weight_kg) ? `${h.height_cm} cm / ${h.weight_kg} kg` : '—';
+                document.getElementById('ud-blood').textContent = h.blood_type || '—';
+                
+                const parseArr = (val) => {
+                    if (!val) return '—';
+                    if (Array.isArray(val)) return val.length > 0 ? val.join(', ') : '—';
+                    try { const a = JSON.parse(val); return Array.isArray(a) && a.length ? a.join(', ') : '—'; } 
+                    catch { return val; }
+                };
+                
+                document.getElementById('ud-diseases').textContent = parseArr(h.chronic_diseases);
+                document.getElementById('ud-allergies').textContent = parseArr(h.allergies);
+                document.getElementById('ud-meds').textContent = parseArr(h.current_medications);
+                
+                let emergency = '—';
+                if (h.emergency_contact_name) {
+                    emergency = `${h.emergency_contact_name} (${h.emergency_contact_relation || 'No relation'}) - ${h.emergency_contact_phone || 'No phone'}`;
+                }
+                document.getElementById('ud-emergency').textContent = emergency;
+
+                const recordsDiv = document.getElementById('ud-records-list');
+                if (data.medical_records && data.medical_records.length > 0) {
+                    recordsDiv.innerHTML = data.medical_records.map(r => `
+                        <div style="border: 1px solid var(--border-color); padding: 10px; border-radius: 8px; margin-bottom: 10px;">
+                            <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+                                <strong style="color: #00BCD4;">${r.record_type || 'General'}</strong>
+                                <small>${new Date(r.created_at).toLocaleDateString()}</small>
+                            </div>
+                            <div style="font-size: 0.9em; margin-bottom: 3px;"><b>Doctor:</b> Dr. ${r.doctor_name || 'Unknown'}</div>
+                            <div style="font-size: 0.9em; margin-bottom: 3px;"><b>Diagnosis:</b> ${r.diagnosis || '—'}</div>
+                            <div style="font-size: 0.9em;"><b>Notes:</b> ${r.notes || '—'}</div>
+                        </div>
+                    `).join('');
+                } else {
+                    recordsDiv.innerHTML = '<p style="color: var(--text-secondary); font-size: 0.9em;">No medical records found.</p>';
+                }
+
+                const aiDiv = document.getElementById('ud-ai-list');
+                if (data.ai_reports && data.ai_reports.length > 0) {
+                    aiDiv.innerHTML = '<ul class="list-group list-group-flush" style="padding-left: 0;">' + data.ai_reports.map((r, i) => {
+                        let riskColor = '#10b981'; // low
+                        let riskBg = 'rgba(16, 185, 129, 0.1)';
+                        if (r.risk_level === 'high' || r.risk_level === 'critical') {
+                            riskColor = '#ef4444';
+                            riskBg = 'rgba(239, 68, 68, 0.1)';
+                        } else if (r.risk_level === 'medium') {
+                            riskColor = '#f59e0b';
+                            riskBg = 'rgba(245, 158, 11, 0.1)';
+                        }
+                        
+                        // Extract text body just like the doctor portal
+                        let bodyText = r.summary || r.doctor_notes;
+                        if (!bodyText && r.details) {
+                            bodyText = typeof r.details === 'string' ? r.details : (r.details.raw || r.details.text || JSON.stringify(r.details, null, 2));
+                        }
+                        if (!bodyText) bodyText = 'No details available.';
+                        
+                        return `
+                        <li class="list-group-item px-0" style="background:transparent; border-bottom:1px solid var(--border-color); padding-top:1rem; padding-bottom:1rem; list-style-type: none;">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <div>
+                                    <span class="badge" style="background:rgba(124, 58, 237, 0.1); color:#7c3aed; font-size:0.75rem;"><i class="fas fa-robot me-1"></i>${r.analysis_type || 'General'}</span>
+                                    <span class="badge ms-1" style="background:${riskBg}; color:${riskColor}; font-size:0.75rem;"><i class="fas fa-exclamation-triangle me-1"></i>${(r.risk_level || 'low').toUpperCase()} RISK</span>
+                                    <small class="ms-2 text-secondary">${new Date(r.created_at).toLocaleString()}</small>
+                                </div>
+                                <div>
+                                    <button class="btn btn-sm btn-outline-primary ai-report-view-btn" onclick="document.getElementById('ai-details-${i}').style.display = document.getElementById('ai-details-${i}').style.display === 'none' ? 'block' : 'none'" style="font-size:0.7rem; padding:0.2rem 0.5rem;"><i class="fas fa-eye"></i> View</button>
+                                </div>
+                            </div>
+                            <div id="ai-details-${i}" class="ai-report-details" style="display:none; margin-top:1rem; padding:1.25rem; background:var(--bg-card); border:1px solid var(--border-color); border-radius:8px; font-size:0.9rem; color:var(--text-primary); white-space:pre-wrap; line-height: 1.6;">${bodyText}</div>
+                        </li>
+                    `}).join('') + '</ul>';
+                } else {
+                    aiDiv.innerHTML = '<p style="color: var(--text-secondary); font-size: 0.9em;">No AI reports found.</p>';
+                }
+            } else {
+                document.getElementById('ud-patient-section').style.display = 'none';
+            }
+
+            const apptDiv = document.getElementById('ud-appts-list');
+            if (data.appointments && data.appointments.length > 0) {
+                apptDiv.innerHTML = data.appointments.map(a => `
+                    <div style="border: 1px solid var(--border-color); padding: 10px; border-radius: 8px; margin-bottom: 10px; display:flex; justify-content:space-between; align-items:center;">
+                        <div>
+                            <div style="font-weight: 600;">Dr. ${a.doctor_name}</div>
+                            <div style="font-size: 0.85em; color: var(--text-secondary);">${new Date(a.appointment_time).toLocaleString()}</div>
+                            ${a.notes ? `<div style="font-size: 0.85em; margin-top: 4px;">Notes: ${a.notes}</div>` : ''}
+                        </div>
+                        <div>
+                            <span class="badge-status badge-stable" style="background:${a.status === 'scheduled' ? '#00BCD4' : a.status === 'completed' ? '#10B981' : '#dc3545'}; color:white;">${a.status.toUpperCase()}</span>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                apptDiv.innerHTML = '<p style="color: var(--text-secondary); font-size: 0.9em;">No recent appointments found.</p>';
+            }
+        }
+
+        function exportPatientPdf() {
+            if (!window.currentProfileData) {
+                Swal.fire('Error', 'No profile data loaded', 'error');
+                return;
+            }
+            const data = window.currentProfileData;
+            const u = data.personal || {};
+            const m = data.history || {};
+            const ai = data.ai_reports || [];
+            const dr = data.medical_records || [];
+
+            document.getElementById('fp-date').textContent = 'تاريخ الإنشاء: ' + new Date().toLocaleString('en-GB').replace(',', ' -');
+            
+            // Personal Data
+            document.getElementById('fp-name').textContent = u.full_name || '—';
+            document.getElementById('fp-age').textContent = u.age ? u.age + ' سنة' : '—';
+            document.getElementById('fp-gender').textContent = m.gender === 'male' ? 'ذكر' : (m.gender === 'female' ? 'أنثى' : '—');
+            document.getElementById('fp-dob').textContent = u.date_of_birth ? new Date(u.date_of_birth).toISOString().split('T')[0] : 'غير محدد';
+            document.getElementById('fp-occupation').textContent = m.occupation || 'غير محدد';
+            document.getElementById('fp-marital').textContent = m.marital_status || 'غير محدد';
+            
+            const emergencyStr = m.emergency_contact_name 
+                ? `${m.emergency_contact_name} - ${m.emergency_contact_phone || ''} (${m.emergency_contact_relation || ''})` 
+                : '—';
+            document.getElementById('fp-emergency').textContent = emergencyStr;
+
+            // Physical Data
+            document.getElementById('fp-height').textContent = m.height_cm ? m.height_cm + ' سم' : '—';
+            document.getElementById('fp-weight').textContent = m.weight_kg ? m.weight_kg + ' كجم' : '—';
+            document.getElementById('fp-blood').textContent = m.blood_type || '—';
+            
+            let bmiStr = '—';
+            if (m.weight_kg && m.height_cm) {
+                const hM = m.height_cm / 100;
+                const bmi = m.weight_kg / (hM * hM);
+                bmiStr = bmi.toFixed(1);
+            }
+            document.getElementById('fp-bmi').textContent = bmiStr;
+            
+            const joinAr = val => { if (Array.isArray(val) && val.length > 0) return val.join('، '); if (typeof val === 'string' && val.trim().length > 0) return val; return 'لا يوجد'; };
+            document.getElementById('fp-chronic').textContent = joinAr(m.chronic_diseases);
+            document.getElementById('fp-allergies').textContent = joinAr(m.allergies);
+            document.getElementById('fp-meds').textContent = joinAr(m.current_medications);
+
+            // Render AI reports
+            let aiHtml = '';
+            if (ai.length === 0) aiHtml = '<p style="color: #666; font-size: 22px;">لا يوجد تقارير للذكاء الاصطناعي</p>';
+            else {
+                ai.forEach(r => {
+                    let text = r.summary || r.doctor_notes;
+                    if (!text && r.details) text = typeof r.details === 'string' ? r.details : JSON.stringify(r.details, null, 2);
+                    aiHtml += `<div style="border: 1px solid #E0E0E0; border-radius: 8px; padding: 12px; margin-bottom: 12px;">
+                        <div style="font-weight: bold; font-size: 22px; margin-bottom: 8px; color: #333;">التاريخ: ${r.created_at}</div>
+                        <div style="font-size: 18px; white-space: pre-wrap; line-height: 1.8; color: #333;">${text || 'لا يوجد تفاصيل'}</div>
+                    </div>`;
+                });
+            }
+            document.getElementById('fp-ai-reports').innerHTML = aiHtml;
+
+            // Render Dr reports
+            let drHtml = '';
+            const drFiltered = dr.filter(d => d.diagnosis || d.notes);
+            if (drFiltered.length === 0) drHtml = '<p style="color: #666; font-size: 22px;">لا يوجد تقارير معتمدة من الطبيب</p>';
+            else {
+                drFiltered.forEach(d => {
+                    drHtml += `<div style="border: 2px solid #005EB8; border-radius: 8px; padding: 12px; margin-bottom: 12px;">
+                        <div style="font-weight: bold; font-size: 22px; color: #005EB8; margin-bottom: 8px;">الطبيب: ${d.doctor_name || 'غير معروف'} - التاريخ: ${new Date(d.created_at).toLocaleString('en-GB').replace(',', '')}</div>
+                        <div style="font-weight: bold; font-size: 18px; margin-bottom: 4px; color: #333;">التشخيص: ${d.diagnosis || '—'}</div>
+                        <div style="font-size: 18px; white-space: pre-wrap; color: #333; line-height: 1.6;">ملاحظات: ${d.notes || '—'}</div>
+                    </div>`;
+                });
+            }
+            document.getElementById('fp-doctor-reports').innerHTML = drHtml;
+
+            const originalTitle = document.title;
+            document.title = `Medical_Report_${u.full_name ? u.full_name.replace(/\s+/g, '_') : 'Patient'}`;
+
+            setTimeout(() => { 
+                window.print(); 
+                document.title = originalTitle;
+            }, 300);
+        }
+    </script>
+    <!-- Flutter PDF Template (Hidden) -->
+    <div id="flutterPdfTemplate" dir="rtl" style="display: none;">
+        <!-- Header -->
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+            <div>
+                <h2 style="color: #005EB8; margin: 0; font-weight: bold; font-size: 30px;">مستوصف الذكاء الاصطناعي</h2>
+                <p style="color: #666666; margin: 4px 0 0 0; font-size: 22px;">تقرير طبي شامل</p>
+            </div>
+            <div style="background-color: #005EB8; color: white; width: 60px; height: 60px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: bold;">AI</div>
+        </div>
+        
+        <p style="color: #666666; font-size: 12px; margin-bottom: 8px;" id="fp-date"></p>
+        <div style="height: 2px; background-color: #005EB8; width: 100%; margin-bottom: 20px;"></div>
+
+        <!-- Personal Data -->
+        <div style="background-color: #005EB8; color: white; padding: 8px 12px; font-weight: bold; font-size: 22px; margin-bottom: 12px; display: inline-block;">البيانات الشخصية</div>
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; border: 1px solid #E0E0E0;">
+            <tr>
+                <td style="background-color: #F5F5F5; color: #333333; font-weight: bold; border: 1px solid #E0E0E0; padding: 8px; width: 30%; font-size: 22px;">الاسم الكامل</td>
+                  <td style="border: 1px solid #E0E0E0; padding: 8px; font-size: 22px; color:#000;" id="fp-name"></td>
+            </tr>
+            <tr>
+                <td style="background-color: #F5F5F5; color: #333333; font-weight: bold; border: 1px solid #E0E0E0; padding: 8px; font-size: 22px;">العمر</td>
+                  <td style="border: 1px solid #E0E0E0; padding: 8px; font-size: 22px; color:#000;" id="fp-age"></td>
+            </tr>
+            <tr>
+                <td style="background-color: #F5F5F5; color: #333333; font-weight: bold; border: 1px solid #E0E0E0; padding: 8px; font-size: 22px;">الجنس</td>
+                  <td style="border: 1px solid #E0E0E0; padding: 8px; font-size: 22px; color:#000;" id="fp-gender"></td>
+            </tr>
+            <tr>
+                <td style="background-color: #F5F5F5; color: #333333; font-weight: bold; border: 1px solid #E0E0E0; padding: 8px; font-size: 22px;">تاريخ الميلاد</td>
+                  <td style="border: 1px solid #E0E0E0; padding: 8px; font-size: 22px; color:#000;" id="fp-dob"></td>
+            </tr>
+            <tr>
+                <td style="background-color: #F5F5F5; color: #333333; font-weight: bold; border: 1px solid #E0E0E0; padding: 8px; font-size: 22px;">المهنة</td>
+                  <td style="border: 1px solid #E0E0E0; padding: 8px; font-size: 22px; color:#000;" id="fp-occupation"></td>
+            </tr>
+            <tr>
+                <td style="background-color: #F5F5F5; color: #333333; font-weight: bold; border: 1px solid #E0E0E0; padding: 8px; font-size: 22px;">الحالة الاجتماعية</td>
+                  <td style="border: 1px solid #E0E0E0; padding: 8px; font-size: 22px; color:#000;" id="fp-marital"></td>
+            </tr>
+            <tr>
+                <td style="background-color: #F5F5F5; color: #333333; font-weight: bold; border: 1px solid #E0E0E0; padding: 8px; font-size: 22px;">جهة اتصال الطوارئ</td>
+                  <td style="border: 1px solid #E0E0E0; padding: 8px; font-size: 22px; color:#000;" id="fp-emergency"></td>
+            </tr>
+        </table>
+
+        <!-- Medical History -->
+        <div style="background-color: #005EB8; color: white; padding: 8px 12px; font-weight: bold; font-size: 22px; margin-bottom: 12px; display: inline-block;">القياسات الجسدية والتاريخ الطبي</div>
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; border: 1px solid #E0E0E0;">
+            <tr>
+                <td style="background-color: #F5F5F5; color: #333333; font-weight: bold; border: 1px solid #E0E0E0; padding: 8px; width: 30%; font-size: 22px;">الطول</td>
+                  <td style="border: 1px solid #E0E0E0; padding: 8px; font-size: 22px; color:#000;" id="fp-height"></td>
+            </tr>
+            <tr>
+                <td style="background-color: #F5F5F5; color: #333333; font-weight: bold; border: 1px solid #E0E0E0; padding: 8px; font-size: 22px;">الوزن</td>
+                  <td style="border: 1px solid #E0E0E0; padding: 8px; font-size: 22px; color:#000;" id="fp-weight"></td>
+            </tr>
+            <tr>
+                <td style="background-color: #F5F5F5; color: #333333; font-weight: bold; border: 1px solid #E0E0E0; padding: 8px; font-size: 22px;">فصيلة الدم</td>
+                  <td style="border: 1px solid #E0E0E0; padding: 8px; font-size: 22px; color:#000;" id="fp-blood"></td>
+            </tr>
+            <tr>
+                <td style="background-color: #F5F5F5; color: #333333; font-weight: bold; border: 1px solid #E0E0E0; padding: 8px; font-size: 22px;">مؤشر كتلة الجسم</td>
+                  <td style="border: 1px solid #E0E0E0; padding: 8px; font-size: 22px; color:#000;" id="fp-bmi"></td>
+            </tr>
+            <tr>
+                <td style="background-color: #F5F5F5; color: #333333; font-weight: bold; border: 1px solid #E0E0E0; padding: 8px; font-size: 22px;">الأمراض المزمنة</td>
+                  <td style="border: 1px solid #E0E0E0; padding: 8px; font-size: 22px; color:#000;" id="fp-chronic"></td>
+            </tr>
+            <tr>
+                <td style="background-color: #F5F5F5; color: #333333; font-weight: bold; border: 1px solid #E0E0E0; padding: 8px; font-size: 22px;">الحساسيات</td>
+                  <td style="border: 1px solid #E0E0E0; padding: 8px; font-size: 22px; color:#000;" id="fp-allergies"></td>
+            </tr>
+            <tr>
+                <td style="background-color: #F5F5F5; color: #333333; font-weight: bold; border: 1px solid #E0E0E0; padding: 8px; font-size: 22px;">الأدوية الحالية</td>
+                  <td style="border: 1px solid #E0E0E0; padding: 8px; font-size: 22px; color:#000;" id="fp-meds"></td>
+            </tr>
+        </table>
+
+        <!-- AI Reports -->
+        <div style="background-color: #005EB8; color: white; padding: 8px 12px; font-weight: bold; font-size: 22px; margin-bottom: 12px; display: inline-block;">تقارير الذكاء الاصطناعي السابقة</div>
+        <div id="fp-ai-reports" style="margin-bottom: 20px;"></div>
+
+        <!-- Doctor Reports -->
+        <div style="background-color: #005EB8; color: white; padding: 8px 12px; font-weight: bold; font-size: 22px; margin-bottom: 12px; display: inline-block;">تقارير الطبيب المعتمدة</div>
+        <div id="fp-doctor-reports" style="margin-bottom: 40px;"></div>
+
+        <!-- Footer -->
+        <div style="border-top: 1px solid #E0E0E0; margin-top: 20px; padding-top: 10px; text-align: center;">
+            <div style="background-color: #FFEBEE; border: 1px solid #F44336; color: #B71C1C; padding: 8px; border-radius: 6px; font-size: 12px; display: inline-block;">
+                ⚠️ تنويه: هذا التقرير تم توليده بواسطة الذكاء الاصطناعي ويجب مراجعته من قبل طبيب مختص
+            </div>
+            <div style="color: #666666; font-size: 10px; margin-top: 8px;">صفحة 1 من 1</div>
+        </div>
+    </div>
+</body>
+</html>
+
+
+
+
+

@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بوابة مستوصف - El-Mostawsaf Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" crossorigin="anonymous"/>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        (async function() {
+            if (window.location.href.includes('maintenance.html')) return;
+            try {
+                const res = await fetch('https://el-mostawsaf-backend.vercel.app/api/settings/public');
+                const data = await res.json();
+                if (data.success) {
+                    const settings = JSON.parse(localStorage.getItem('system_settings') || '{}');
+                    data.data.forEach(s => settings[s.key] = (s.value === 'true' || s.value === true));
+                    localStorage.setItem('system_settings', JSON.stringify(settings));
+                    if (settings['maintenance_mode_enabled']) {
+                        window.location.href = 'maintenance.html';
+                    }
+                }
+            } catch(e) {}
+        })();
+    </script>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #311042 100%);
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --color-admin: #a78bfa;
+            --color-doctor: #38bdf8;
+            --color-active: #34d399;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', 'Outfit', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Ambient Glowing Orbs */
+        .glowing-orb {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            filter: blur(150px);
+            opacity: 0.15;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .orb-1 {
+            background: #7c3aed;
+            top: -100px;
+            left: -100px;
+            animation: floatOrb 12s infinite alternate ease-in-out;
+        }
+        .orb-2 {
+            background: #0ea5e9;
+            bottom: -150px;
+            right: -100px;
+            animation: floatOrb 12s infinite alternate-reverse ease-in-out 2s;
+        }
+
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(50px, 50px) scale(1.1); }
+        }
+
+        /* Container & Layout */
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            padding: 2.5rem;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        /* Brand / Header */
+        .brand-header {
+            text-align: center;
+            margin-bottom: 3.5rem;
+            animation: fadeInUp 0.8s ease forwards;
+        }
+
+        .brand-logo {
+            font-size: 3rem;
+            background: linear-gradient(135deg, #38bdf8, #a78bfa, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 0.75rem;
+        }
+        
+        .brand-logo i {
+            background: linear-gradient(135deg, #38bdf8, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 15px rgba(124, 58, 237, 0.4));
+        }
+
+        .brand-subtitle {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+            letter-spacing: 0.5px;
+        }
+
+        /* Grid */
+        .portal-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2.5rem;
+            width: 100%;
+            max-width: 900px;
+            margin-bottom: 2rem;
+        }
+
+        /* Glassmorphism Cards */
+        .portal-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 3rem 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            animation: fadeInUp 0.8s ease forwards;
+        }
+
+        .portal-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, rgba(255,255,255,0.03) 0%, transparent 100%);
+            pointer-events: none;
+        }
+
+        /* Card Hover Effects */
+        .portal-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+        }
+
+        .portal-card.doctor:hover {
+            box-shadow: 0 0 40px rgba(56, 189, 248, 0.15), 0 20px 45px rgba(0, 0, 0, 0.35);
+        }
+
+        .portal-card.admin:hover {
+            box-shadow: 0 0 40px rgba(167, 139, 250, 0.15), 0 20px 45px rgba(0, 0, 0, 0.35);
+        }
+
+        /* Card Elements */
+        .icon-box {
+            width: 80px;
+            height: 80px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .doctor .icon-box {
+            background: rgba(56, 189, 248, 0.1);
+            color: var(--color-doctor);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+        }
+
+        .admin .icon-box {
+            background: rgba(167, 139, 250, 0.1);
+            color: var(--color-admin);
+            border: 1px solid rgba(167, 139, 250, 0.2);
+        }
+
+        .portal-card:hover .icon-box {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .doctor:hover .icon-box {
+            background: var(--color-doctor);
+            color: #0f172a;
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.4);
+        }
+
+        .admin:hover .icon-box {
+            background: var(--color-admin);
+            color: #0f172a;
+            box-shadow: 0 0 20px rgba(167, 139, 250, 0.4);
+        }
+
+        .card-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            transition: color 0.3s ease;
+        }
+
+        .doctor:hover .card-title { color: var(--color-doctor); }
+        .admin:hover .card-title { color: var(--color-admin); }
+
+        .card-desc {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 2.5rem;
+            max-width: 250px;
+        }
+
+        .btn-enter {
+            width: 100%;
+            padding: 0.9rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Cairo', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .doctor .btn-enter {
+            background: rgba(56, 189, 248, 0.08);
+            color: var(--color-doctor);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+
+        .admin .btn-enter {
+            background: rgba(167, 139, 250, 0.08);
+            color: var(--color-admin);
+            border: 1px solid rgba(167, 139, 250, 0.3);
+        }
+
+        .doctor:hover .btn-enter {
+            background: var(--color-doctor);
+            color: #0f172a;
+            box-shadow: 0 8px 20px rgba(56, 189, 248, 0.25);
+            transform: translateY(-2px);
+        }
+
+        .admin:hover .btn-enter {
+            background: var(--color-admin);
+            color: #0f172a;
+            box-shadow: 0 8px 20px rgba(167, 139, 250, 0.25);
+            transform: translateY(-2px);
+        }
+
+        /* Auto-Detect / Floating Redirection Alert */
+        .session-alert {
+            display: none;
+            background: rgba(52, 211, 153, 0.1);
+            border: 1px solid rgba(52, 211, 153, 0.25);
+            border-radius: 16px;
+            padding: 1rem 1.5rem;
+            margin-top: 1.5rem;
+            align-items: center;
+            gap: 1rem;
+            animation: pulseBg 2s infinite ease-in-out;
+            backdrop-filter: blur(10px);
+            z-index: 20;
+        }
+
+        @keyframes pulseBg {
+            0% { background: rgba(52, 211, 153, 0.06); }
+            50% { background: rgba(52, 211, 153, 0.12); }
+            100% { background: rgba(52, 211, 153, 0.06); }
+        }
+
+        .session-text {
+            font-size: 0.9rem;
+            color: var(--color-active);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Footer */
+        footer {
+            padding: 2rem;
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            z-index: 10;
+            text-align: center;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(25px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ambient Glow background -->
+    <div class="glowing-orb orb-1"></div>
+    <div class="glowing-orb orb-2"></div>
+
+    <div class="container">
+        <!-- Brand / Logo Header -->
+        <header class="brand-header">
+            <h1 class="brand-logo">
+                <i class="fas fa-hand-holding-medical"></i>
+                <span>المستوصف</span>
+            </h1>
+            <p class="brand-subtitle">نظام المراقبة والتحليلات الطبية الذكي • El-Mostawsaf</p>
+        </header>
+
+        <!-- Dynamic Portal Grid -->
+        <main class="portal-grid">
+            
+            <!-- Doctor Card -->
+            <div class="portal-card doctor" onclick="enterDoctorPortal()">
+                <div class="icon-box">
+                    <i class="fas fa-user-md"></i>
+                </div>
+                <div>
+                    <h2 class="card-title">بوابة الأطباء</h2>
+                    <p class="card-desc">الدخول للعيادة الفورية ومتابعة التقارير والسجلات الطبية الخاصة بالمرضى.</p>
+                </div>
+                <button class="btn-enter">
+                    <span>دخول الأطباء</span>
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+            </div>
+
+            <!-- Admin Card -->
+            <div class="portal-card admin" onclick="enterAdminPortal()">
+                <div class="icon-box">
+                    <i class="fas fa-laptop-medical"></i>
+                </div>
+                <div>
+                    <h2 class="card-title">بوابة المسؤول</h2>
+                    <p class="card-desc">إدارة حسابات النظام، مراقبة الإحصائيات، ومتابعة حالة النظام والعيادات بالكامل.</p>
+                </div>
+                <button class="btn-enter">
+                    <span>دخول المسؤول</span>
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+            </div>
+
+        </main>
+
+        <!-- Session Auto-Routing alert -->
+        <div class="session-alert" id="session-alert">
+            <span class="session-text">
+                <i class="fas fa-circle-notch fa-spin"></i>
+                <span id="session-msg">تم اكتشاف جلسة نشطة، جاري تحويلك تلقائياً...</span>
+            </span>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2026 مشروع التخرج El-Mostawsaf. جميع الحقوق محفوظة.</p>
+    </footer>
+
+    <script>
+        function enterDoctorPortal() {
+            window.location.href = 'doctor-login.html';
+        }
+
+        function enterAdminPortal() {
+            window.location.href = 'admin-login.html';
+        }
+
+        // Smart Session Auto-Detection & Redirection
+        document.addEventListener('DOMContentLoaded', () => {
+            const adminToken = localStorage.getItem('admin_token');
+            const doctorToken = localStorage.getItem('token');
+            const adminUser = JSON.parse(localStorage.getItem('admin_user') || '{}');
+            const doctorUser = JSON.parse(localStorage.getItem('user') || '{}');
+
+            const alertEl = document.getElementById('session-alert');
+            const msgEl = document.getElementById('session-msg');
+
+            if (adminToken && adminUser.role === 'admin') {
+                alertEl.style.display = 'flex';
+                msgEl.textContent = 'تم العثور على جلسة مسؤول نشطة. جاري تحويلك للوحة الإشراف...';
+                setTimeout(() => {
+                    window.location.href = 'admin-dashboard.html';
+                }, 1500);
+            } else if (doctorToken && doctorUser.role === 'doctor') {
+                alertEl.style.display = 'flex';
+                msgEl.textContent = 'تم العثور على جلسة طبيب نشطة. جاري تحويلك للوحة التحكم...';
+                setTimeout(() => {
+                    window.location.href = 'doctor-dashboard.html';
+                }, 1500);
+            }
+        });
+    </script>
+</body>
+</html>

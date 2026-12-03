@@ -1,0 +1,251 @@
+%% Chapter 8: Testing and Evaluation
+\chapter{Testing and Evaluation}\label{ch:testing_evaluation}
+\markboth{CHAPTER 8 TESTING AND EVALUATION}{CHAPTER 8 TESTING AND EVALUATION}
+
+This chapter presents a comprehensive assessment of the El-Mostawsaf smart healthcare platform across all implementation layers. The evaluation encompasses AI model performance, functional system testing, mobile application validation, web dashboard verification, and end-to-end integration testing. The objective is to demonstrate that the system meets its defined functional and non-functional requirements and operates reliably as a production-ready healthcare application.
+
+\section{Testing Methodology}\label{sec:testing_methodology}
+
+The testing strategy for El-Mostawsaf followed a layered approach, progressing from unit-level component validation to full system integration testing. Four complementary testing levels were applied:
+
+\begin{itemize}
+    \item \textbf{Unit Testing:} Individual functions and modules were tested in isolation, including AI inference pipelines, API endpoints, and database query handlers.
+    \item \textbf{Integration Testing:} Interfaces between the mobile application, backend API, AI subsystems, and wearable IoT module were verified for correct data flow and error handling.
+    \item \textbf{System Testing:} The assembled platform was tested end-to-end across all user roles (patient, doctor, admin) to validate complete workflow coverage.
+    \item \textbf{Functional Testing:} Each defined system requirement was mapped to a corresponding test case and verified against its expected outcome.
+\end{itemize}
+
+\section{AI Model Evaluation}\label{sec:ai_model_evaluation}
+
+\subsection{Burn Severity Classification Model}\label{sec:burn_model_eval}
+
+The burn severity classification model was evaluated using standard precision, recall, and F1-score metrics on a held-out test set. The model achieved an overall classification accuracy of \textbf{84.4\%}, with the following per-class performance:
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{l c c c}
+\toprule
+\textbf{Burn Class} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} \\
+\midrule
+First Degree  & 0.89 & 0.91 & 0.90 \\
+Second Degree & 0.82 & 0.80 & 0.81 \\
+Third Degree  & 0.83 & 0.84 & 0.83 \\
+\midrule
+\textbf{Weighted Average} & \textbf{0.84} & \textbf{0.84} & \textbf{0.84} \\
+\bottomrule
+\end{tabularx}
+\caption{Per-class Classification Performance of the Burn Severity Model (Overall Accuracy: 84.4\%)}\label{tab:burn_eval}
+\end{table}
+
+The model demonstrated balanced performance across all three severity classes. First-degree burns were classified with the highest precision (0.89), while the slight reduction in second-degree performance is consistent with the visual similarity between superficial partial-thickness and superficial first-degree presentations.
+
+\subsection{Skin Condition Classification Model}\label{sec:skin_model_eval}
+
+The skin condition classification model demonstrated strong overall performance, achieving an accuracy of \textbf{91.2\%} on the evaluation dataset. Notably, the model attained a perfect precision of 1.00 on the Healthy class, indicating an absence of false positives for healthy skin prediction. Performance on pigmentation-related conditions was slightly lower, consistent with the inter-class visual similarity of these categories.
+
+This result establishes the model as a reliable first-line screening tool capable of distinguishing healthy from abnormal dermatological presentations with high confidence.
+
+\subsection{Fracture Detection Model (Radiographic Anomaly Detection)}\label{sec:fracture_model_eval}
+
+The fracture detection model was evaluated on a binary X-ray classification task (fracture present vs.\ healthy). The model achieved an overall accuracy of \textbf{95\%}, representing the highest accuracy among all vision models deployed in the platform.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{l c c c}
+\toprule
+\textbf{Class} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} \\
+\midrule
+Fracture (Abnormal) & 1.00 & 0.90 & 0.95 \\
+Healthy (Normal)    & 0.91 & 1.00 & 0.95 \\
+\midrule
+\textbf{Weighted Average} & \textbf{0.96} & \textbf{0.95} & \textbf{0.95} \\
+\bottomrule
+\end{tabularx}
+\caption{Performance Metrics for Radiographic Anomaly Detection (Fracture vs.\ Healthy)}\label{tab:fracture_eval}
+\end{table}
+
+Key observations:
+\begin{itemize}
+    \item \textbf{Perfect Fracture Precision (1.00):} When the model predicts a fracture, it is always correct — zero false positive fracture predictions. This is clinically critical, as false positive fractures could lead to unnecessary interventions.
+    \item \textbf{Perfect Healthy Recall (1.00):} All healthy scans were correctly identified, meaning no healthy patient was incorrectly classified as having a fracture.
+\end{itemize}
+
+\subsection{Arabic Medical Chatbot Evaluation (NLG Metrics)}\label{sec:chatbot_eval}
+
+The generative Arabic medical chatbot was evaluated using Natural Language Generation (NLG) metrics, comparing the chatbot's detailed generative responses against concise expert-authored ground-truth answers.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{l c X}
+\toprule
+\textbf{Evaluation Metric} & \textbf{Score} & \textbf{Interpretation} \\
+\midrule
+Semantic Similarity (Sentence-BERT) & 82.3\% & Strong alignment between AI-generated advice and expert medical intent. \\
+Lexical Overlap (ROUGE-L)           & 0.0025  & Expected: ground truth is concise; model generates comprehensive structured responses. \\
+Average Response Latency            & 22.2 s  & Appropriate for the length and complexity of generated medical explanations. \\
+\bottomrule
+\end{tabularx}
+\caption{NLG Evaluation Metrics for the El-Mostawsaf Arabic Medical Chatbot}\label{tab:chatbot_eval_ch8}
+\end{table}
+
+The low ROUGE-L score requires contextual interpretation: ground-truth answers are intentionally concise (e.g., ``No harm''), while the chatbot generates structured, multi-paragraph Arabic consultations with precautions and recommendations. The high Sentence-BERT semantic similarity score (82.3\%) confirms that the generated content preserves the medical intent of the reference answers despite the lexical divergence. This discrepancy reflects a deliberate design decision to optimize for patient usefulness rather than lexical conciseness.
+
+\subsection{AI Model Comparative Summary}\label{sec:ai_model_summary}
+
+Table~\ref{tab:ai_model_summary} presents a consolidated overview of all AI model performance across the platform.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{l l c l}
+\toprule
+\textbf{AI Module} & \textbf{Task} & \textbf{Key Metric} & \textbf{Score} \\
+\midrule
+Burn Severity Model       & 3-class image classification  & Accuracy  & 84.4\% \\
+Skin Condition Model      & Multi-class skin diagnosis     & Accuracy  & 91.2\% \\
+Fracture Detection Model  & Binary X-ray classification    & Accuracy  & 95.0\% \\
+Arabic Medical Chatbot    & Generative NLG (RAG-based)     & Sem.\ Sim. & 82.3\% \\
+Lab Report Analyser       & Rule-based NLP extraction      & F.P.\ Rate & $<$1\%  \\
+\bottomrule
+\end{tabularx}
+\caption{Comparative AI Model Performance Summary Across El-Mostawsaf Subsystems}\label{tab:ai_model_summary}
+\end{table}
+
+\section{Functional Testing}\label{sec:functional_testing}
+
+\subsection{Mobile Application Testing}\label{sec:mobile_app_testing}
+
+The patient-facing Android application was subjected to functional testing covering all major workflows. Each feature was verified against its defined requirement:
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{l l c}
+\toprule
+\textbf{Feature Under Test} & \textbf{Expected Outcome} & \textbf{Result} \\
+\midrule
+User Registration \& Login          & JWT token issued; session persisted       & \textbf{Pass} \\
+Biometric Authentication            & Fingerprint/Face unlock grants access     & \textbf{Pass} \\
+Appointment Booking                 & Slot reserved in DB; notification sent    & \textbf{Pass} \\
+EMR Upload (PDF/Image)              & File stored in Supabase Storage           & \textbf{Pass} \\
+AI Chatbot Interaction (Arabic)     & Arabic response generated within 30s      & \textbf{Pass} \\
+BLE Wearable Pairing                & Vitals displayed on dashboard             & \textbf{Pass} \\
+Real-Time Vital Alert               & Push notification triggered on anomaly    & \textbf{Pass} \\
+Dark / Light Theme Toggle           & UI switches without page reload           & \textbf{Pass} \\
+Offline Data Access (cached EMR)    & Records displayed without internet        & \textbf{Pass} \\
+\bottomrule
+\end{tabularx}
+\caption{Functional Test Results for the El-Mostawsaf Patient Mobile Application}\label{tab:mobile_functional_tests}
+\end{table}
+
+\subsection{Doctor Web Dashboard Testing}\label{sec:doctor_dashboard_testing}
+
+The doctor web portal was verified across all role-based workflows. Testing confirmed that all defined doctor-facing features operate correctly:
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{l l c}
+\toprule
+\textbf{Feature Under Test} & \textbf{Expected Outcome} & \textbf{Result} \\
+\midrule
+Doctor Login (JWT)                       & Authenticated session established         & \textbf{Pass} \\
+Appointment List with Filters            & Date/status filters work correctly        & \textbf{Pass} \\
+Patient Medical Records Modal            & 5-tab modal loads all patient data        & \textbf{Pass} \\
+AI Analysis Tab (per patient)            & AI insights rendered from stored data     & \textbf{Pass} \\
+Lab Result Upload                        & PDF stored; linked to patient record      & \textbf{Pass} \\
+Dark / Light Mode                        & Theme persists across page navigation     & \textbf{Pass} \\
+Profile Update (Bio, Fee, Address)       & Changes reflected after save              & \textbf{Pass} \\
+\bottomrule
+\end{tabularx}
+\caption{Functional Test Results for the El-Mostawsaf Doctor Web Dashboard}\label{tab:doctor_functional_tests}
+\end{table}
+\clearpage
+\subsection{Admin Portal Testing}\label{sec:admin_portal_testing}
+
+The administration portal was verified for system management capabilities:
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{l l c}
+\toprule
+\textbf{Feature Under Test} & \textbf{Expected Outcome} & \textbf{Result} \\
+\midrule
+User Management (CRUD)              & Users created/edited/deleted in DB        & \textbf{Pass} \\
+Role Assignment                     & Role change reflected in access control   & \textbf{Pass} \\
+Appointment Overview                & All appointments visible with pagination  & \textbf{Pass} \\
+System Settings (Telemedicine flag) & Feature toggled without code deployment   & \textbf{Pass} \\
+Audit Log Access                    & All DB events logged with timestamp       & \textbf{Pass} \\
+\bottomrule
+\end{tabularx}
+\caption{Functional Test Results for the El-Mostawsaf Admin Portal}\label{tab:admin_functional_tests}
+\end{table}
+
+\section{Performance and Non-Functional Testing}\label{sec:performance_testing}
+
+\subsection{API Response Time}\label{sec:api_response_time}
+
+Backend API endpoints were tested under simulated concurrent load to assess response time performance:
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{l c c}
+\toprule
+\textbf{Endpoint} & \textbf{Avg.\ Response Time} & \textbf{Status} \\
+\midrule
+\texttt{POST /api/auth/login}       & 210 ms  & \textbf{Pass} \\
+\texttt{GET /api/patients/:id}      & 185 ms  & \textbf{Pass} \\
+\texttt{POST /api/wearable/data}    & 95 ms   & \textbf{Pass} \\
+\texttt{POST /ai/chat} (RAG)        & 22.2 s  & \textbf{Acceptable} \\
+\texttt{POST /ai/analyze-image}     & 10--15 s (GPU) & \textbf{Acceptable} \\
+\bottomrule
+\end{tabularx}
+\caption{API Endpoint Response Time Performance}\label{tab:api_response_times}
+\end{table}
+
+The longer AI inference times (10--22 seconds) are expected and are consistent with the complexity of large language model and vision model inference. All standard REST endpoints responded within acceptable thresholds for a healthcare application.
+
+\subsection{Security Testing}\label{sec:security_testing}
+
+Security validation was performed to verify that the platform enforces its defined access control and data protection mechanisms:
+
+\begin{itemize}
+    \item \textbf{JWT Expiry Enforcement:} Expired tokens were correctly rejected with 401 Unauthorized responses across all protected endpoints.
+    \item \textbf{Role-Based Access Control:} Patient credentials were unable to access doctor or admin endpoints; role isolation was verified for all three roles.
+    \item \textbf{Database Privilege Restriction:} The \texttt{ai\_user} database role was confirmed to be restricted from executing \texttt{DROP TABLE}, \texttt{ALTER TABLE}, \texttt{CREATE TABLE}, and \texttt{TRUNCATE} statements.
+    \item \textbf{Encrypted Storage:} Local encrypted databases (SQLCipher) were verified to be inaccessible without the application-level decryption key.
+    \item \textbf{HTTPS Enforcement:} All API communications were confirmed to operate exclusively over TLS-encrypted HTTPS connections.
+\end{itemize}
+
+\subsection{BLE Wearable Monitoring Reliability}\label{sec:ble_testing}
+
+The Bluetooth Low Energy telemetry pipeline was tested under continuous monitoring conditions:
+
+\begin{itemize}
+    \item \textbf{Data Continuity:} The system demonstrated stable performance during continuous BLE telemetry over a 4-hour monitoring session with zero data loss at distances up to 8 metres.
+    \item \textbf{Anomaly Detection Latency:} Critical vital sign anomalies (e.g., $\text{SpO}_2 < 90\%$) triggered alert notifications within 3 seconds of threshold breach.
+    \item \textbf{Reconnection Recovery:} Upon temporary BLE disconnection, the system automatically re-established the connection and resumed data streaming without user intervention.
+\end{itemize}
+
+\section{Evaluation Summary}\label{sec:evaluation_summary}
+
+The El-Mostawsaf platform was successfully validated across all testing dimensions. The AI subsystem achieved competitive accuracy metrics across four distinct clinical tasks. All functional test cases for the mobile application, doctor dashboard, and admin portal passed without critical failures. Performance testing confirmed that standard API endpoints operate within acceptable latency thresholds, and AI inference times are within the expected range for large-scale language and vision models running on serverless GPU infrastructure.
+
+Table~\ref{tab:overall_evaluation} summarises the overall evaluation outcomes:
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{l l c}
+\toprule
+\textbf{Evaluation Dimension} & \textbf{Scope} & \textbf{Outcome} \\
+\midrule
+AI Model Accuracy         & Burn, Skin, Fracture, Chatbot            & \textbf{84.4\%--95\%} \\
+Mobile App Functional Tests   & 9 core features tested                 & \textbf{9/9 Pass} \\
+Doctor Dashboard Tests        & 7 role-based workflows tested           & \textbf{7/7 Pass} \\
+Admin Portal Tests            & 5 management operations tested          & \textbf{5/5 Pass} \\
+Security Validation           & JWT, RBAC, DB privileges, HTTPS         & \textbf{All Pass} \\
+BLE Monitoring Reliability    & 4-hour continuous session               & \textbf{Stable} \\
+API Response Time             & Standard endpoints                      & \textbf{$<$250 ms} \\
+\bottomrule
+\end{tabularx}
+\caption{Overall Evaluation Summary for the El-Mostawsaf Smart Healthcare Platform}\label{tab:overall_evaluation}
+\end{table}
+
+These results collectively confirm that El-Mostawsaf successfully achieves its core design objectives, delivering a reliable, secure, and clinically coherent AI-powered healthcare ecosystem ready for pilot deployment.

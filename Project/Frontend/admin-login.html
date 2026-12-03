@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بوابة المسؤول - تسجيل الدخول</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" crossorigin="anonymous"/>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0b0f19 0%, #16122b 50%, #22082b 100%);
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --color-admin: #a78bfa;
+            --color-admin-hover: #7c3aed;
+            --danger-red: #f87171;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-gradient);
+            font-family: 'Cairo', 'Outfit', sans-serif;
+            color: var(--text-primary);
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Ambient Glowing Orb */
+        .glowing-orb {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: #7c3aed;
+            filter: blur(120px);
+            opacity: 0.15;
+            z-index: 0;
+            top: 20%;
+            left: 20%;
+            pointer-events: none;
+        }
+
+        .login-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 3rem 2.5rem;
+            width: 100%;
+            max-width: 440px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            z-index: 10;
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        .login-logo {
+            text-align: center;
+            margin-bottom: 2.25rem;
+        }
+
+        .login-logo h2 {
+            color: var(--color-admin);
+            font-weight: 700;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+        }
+
+        .login-logo .admin-badge {
+            background: rgba(167, 139, 250, 0.1);
+            color: var(--color-admin);
+            border: 1px solid rgba(167, 139, 250, 0.2);
+            padding: 0.3rem 1.2rem;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            display: inline-block;
+            margin-top: 0.75rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            right: 1.2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            pointer-events: none;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            padding: 0.85rem 3rem 0.85rem 1.2rem;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.02);
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            font-family: 'Cairo', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .input-wrapper input:focus {
+            outline: none;
+            border-color: var(--color-admin);
+            background: rgba(255, 255, 255, 0.04);
+            box-shadow: 0 0 15px rgba(167, 139, 250, 0.1);
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 0.9rem;
+            background: var(--color-admin);
+            color: #0f172a;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 0.5rem;
+            font-family: 'Cairo', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-login:hover {
+            background: var(--color-admin-hover);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(167, 139, 250, 0.35);
+        }
+
+        .btn-login:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .error-msg {
+            background: rgba(248, 113, 113, 0.1);
+            border: 1px solid rgba(248, 113, 113, 0.2);
+            color: var(--danger-red);
+            padding: 0.85rem 1.2rem;
+            border-radius: 12px;
+            font-size: 0.88rem;
+            margin-bottom: 1.5rem;
+            display: none;
+            align-items: center;
+            gap: 0.6rem;
+            animation: shake 0.4s ease;
+        }
+
+        .error-msg.show {
+            display: flex;
+        }
+
+        .toggle-password {
+            position: absolute;
+            left: 1.2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: var(--text-secondary);
+            right: auto !important;
+            pointer-events: auto !important;
+        }
+
+        .back-to-portal {
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+
+        .back-to-portal a {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            text-decoration: none;
+            transition: color 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .back-to-portal a:hover {
+            color: var(--color-admin);
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="glowing-orb"></div>
+
+    <div class="login-card">
+        <div class="login-logo">
+            <h2><i class="fas fa-shield-alt"></i> بوابة المسؤول</h2>
+            <span class="admin-badge">إدارة النظام والتحليلات</span>
+        </div>
+
+        <div class="error-msg" id="error-msg">
+            <i class="fas fa-exclamation-circle"></i>
+            <span id="error-text"></span>
+        </div>
+
+        <div class="form-group">
+            <label>البريد الإلكتروني للمسؤول</label>
+            <div class="input-wrapper">
+                <i class="fas fa-envelope"></i>
+                <input type="email" id="email" placeholder="admin@elmostawsaf.com" autocomplete="email" style="direction: ltr; text-align: right;">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>كلمة المرور</label>
+            <div class="input-wrapper">
+                <i class="fas fa-lock"></i>
+                <input type="password" id="password" placeholder="أدخل كلمة المرور" autocomplete="current-password">
+                <i class="fas fa-eye toggle-password" id="toggle-password"></i>
+            </div>
+        </div>
+
+        <button class="btn-login" id="login-btn" onclick="handleLogin()">
+            <span>تسجيل الدخول</span>
+            <i class="fas fa-sign-in-alt"></i>
+        </button>
+
+        <div class="back-to-portal">
+            <a href="index.html">
+                <i class="fas fa-arrow-right"></i>
+                <span>الرجوع للبوابة الرئيسية</span>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('toggle-password').addEventListener('click', function () {
+            const input = document.getElementById('password');
+            if (input.type === 'password') {
+                input.type = 'text';
+                this.className = 'fas fa-eye-slash toggle-password';
+            } else {
+                input.type = 'password';
+                this.className = 'fas fa-eye toggle-password';
+            }
+        });
+
+        document.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleLogin(); });
+
+        function showError(msg) {
+            const el = document.getElementById('error-msg');
+            document.getElementById('error-text').textContent = msg;
+            el.classList.add('show');
+        }
+
+        function hideError() { document.getElementById('error-msg').classList.remove('show'); }
+
+        async function handleLogin() {
+            const emailInput = document.getElementById('email');
+            const passwordInput = document.getElementById('password');
+            const btn = document.getElementById('login-btn');
+            hideError();
+            
+            if (!emailInput.value.trim() || !passwordInput.value) { 
+                showError('يرجى إدخال البريد الإلكتروني وكلمة المرور'); 
+                return; 
+            }
+            
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري التحقق...';
+            
+            try {
+                const response = await fetch('https://el-mostawsaf-backend.vercel.app/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: emailInput.value.trim(),
+                        password: passwordInput.value
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok || !data.success) { 
+                    showError(data.message || 'بيانات الدخول غير صحيحة'); 
+                    btn.disabled = false;
+                    btn.innerHTML = '<span>تسجيل الدخول</span><i class="fas fa-sign-in-alt"></i>';
+                    return; 
+                }
+                
+                // Admin check
+                if (data.data.user.role !== 'admin') { 
+                    showError('عذراً، هذا الحساب ليس حساب مسؤول مصرح له'); 
+                    localStorage.clear(); 
+                    btn.disabled = false;
+                    btn.innerHTML = '<span>تسجيل الدخول</span><i class="fas fa-sign-in-alt"></i>';
+                    return; 
+                }
+                
+                // Save matching admin requirements
+                localStorage.setItem('admin_token', data.data.token);
+                localStorage.setItem('admin_user', JSON.stringify(data.data.user));
+                localStorage.setItem('active_portal', 'admin');
+                
+                window.location.href = 'admin-dashboard.html';
+            } catch (err) {
+                showError('خطأ في الاتصال بالسيرفر - تأكد من الاتصال بالإنترنت');
+                btn.disabled = false;
+                btn.innerHTML = '<span>تسجيل الدخول</span><i class="fas fa-sign-in-alt"></i>';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const token = localStorage.getItem('admin_token');
+            const user = JSON.parse(localStorage.getItem('admin_user') || '{}');
+            if (token && user.role === 'admin') window.location.href = 'admin-dashboard.html';
+        });
+    </script>
+</body>
+</html>
